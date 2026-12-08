@@ -22,6 +22,7 @@ dependencies = [
     "pymupdf==1.26.6",
     "pymupdf-layout==1.26.6",
     "pymupdf4llm==0.2.9",
+    "pyqt6>=6.12.1",
     "python-multipart>=0.0.32",
     "rank-bm25>=0.2.2",
     "rapidocr-onnxruntime>=1.4.4",
@@ -37,6 +38,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit>=4.6.0",
+    "pyinstaller>=6.22.3",
 ]
 
 [tool.black]

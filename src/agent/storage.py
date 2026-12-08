@@ -1,6 +1,7 @@
-import pickle
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+import pickle
+import shutil
+from typing import Any, Dict, List, Optional, Tuple
 import uuid
 
 import chromadb
@@ -9,6 +10,8 @@ import jieba
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 import torch
+
+from .parser import PAGE_IMAGES_DIR, get_page_image_dir
 
 current_dir = Path(__file__).parent
 EMBEDDING_MODEL_CACHE_PATH = current_dir / "embedding_models"
@@ -19,6 +22,11 @@ BM25_PATH = SPARSE_PATH / "bm25_index.pkl"
 CORPUS_PATH = SPARSE_PATH / "corpus_list.pkl"
 METADATA_PATH = SPARSE_PATH / "metadata_list.pkl"
 LEGACY_METADATA_PATH = SPARSE_PATH / "metadaat_list.pkl"  # 相容舊檔名
+
+# 永久原始檔案與轉換後 Markdown 儲存目錄
+DATA_DIR = current_dir / "data"
+RAW_FILES_DIR = DATA_DIR / "raw_files"
+PARSED_MD_DIR = DATA_DIR / "parsed_md"
 
 
 class E5EmbeddingFunction(EmbeddingFunction):
@@ -106,19 +114,58 @@ class VectorDBManager:
             return False
         return True
 
+    def source_exists(self, source: str) -> bool:
+        try:
+            res = self.collection.get(where={"source": source}, limit=1, include=[])
+            return bool(res and res.get("ids"))
+        except Exception as e:
+            print(f"[Warning][VectorDB] source_exists check failed for {source}: {e}")
+            return False
+
+    def delete_by_source(self, source: str) -> int:
+        try:
+            existing = self.collection.get(where={"source": source}, include=[])
+            ids_to_delete = existing.get("ids", []) if existing else []
+            if ids_to_delete:
+                self.collection.delete(where={"source": source})
+            print(
+                f"[VectorDB] Deleted {len(ids_to_delete)} chunk(s) for source '{source}'."
+            )
+            return len(ids_to_delete)
+        except Exception as e:
+            print(f"[Error][VectorDB] Failed to delete source '{source}': {e}")
+            raise
+
     def retrieve(
-        self, query: str, topK: int = 5
+        self,
+        query: str,
+        topK: int = 5,
+        sources: Optional[List[str]] = None,
     ) -> Tuple[List[str], List[Dict[str, Any]]]:
         total_count = self.collection.count()
         if total_count == 0:
             return [], []
 
+        where_filter = None
+        if sources:
+            clean_sources = [s.strip() for s in sources if s and s.strip()]
+            if not clean_sources:
+                return [], []
+            if len(clean_sources) == 1:
+                where_filter = {"source": clean_sources[0]}
+            else:
+                where_filter = {"source": {"$in": clean_sources}}
+
         actual_k = min(topK, total_count)
         query_vec = self.embedding_function.encode_queries([query])
-        results = self.collection.query(
-            query_embeddings=query_vec,
-            n_results=actual_k,
-        )
+        query_kwargs: Dict[str, Any] = {
+            "query_embeddings": query_vec,
+            "n_results": actual_k,
+        }
+        if where_filter is not None:
+            query_kwargs["where"] = where_filter
+
+        results = self.collection.query(**query_kwargs)
         if results["documents"] and results["documents"][0]:
             return results["documents"][0], results["metadatas"][0]
         return [], []
@@ -147,7 +194,6 @@ class SparseManager:
                     with open(meta_file, "rb") as f:
                         self._metadatas = pickle.load(f)
 
-                # 【自動修復舊資料】若先前因 Bug 導致 _metadatas 為空，自動補齊對應長度並寫回
                 if len(self._metadatas) != len(self._chunks):
                     print(
                         f"[SparseDB] Repairing metadata alignment ({len(self._metadatas)} -> {len(self._chunks)} chunks)..."
@@ -169,54 +215,119 @@ class SparseManager:
     def chunks(self):
         return self._chunks
 
+    def _rebuild_and_persist(self):
+        if not self._chunks:
+            self._bm25 = None
+            for p in [BM25_PATH, CORPUS_PATH, METADATA_PATH, LEGACY_METADATA_PATH]:
+                if p.exists():
+                    p.unlink()
+            print("[SparseDB] Corpus is empty; cleared BM25 index files.")
+            return
+
+        print(f"[SparseDB] Tokenizing {len(self._chunks)} chunks using jieba...")
+        tokenized_chunks = [list(jieba.cut(chunk)) for chunk in self._chunks]
+        self._bm25 = BM25Okapi(tokenized_chunks)
+
+        with open(BM25_PATH, "wb") as f:
+            pickle.dump(self._bm25, f)
+        with open(CORPUS_PATH, "wb") as f:
+            pickle.dump(self._chunks, f)
+        with open(METADATA_PATH, "wb") as f:
+            pickle.dump(self._metadatas, f)
+        print("[SparseDB] BM25 index successfully updated and saved.")
+
     def store(self, chunks: List[str], metadatas: List[Dict[str, Any]]):
         try:
             self._chunks = self._chunks + chunks
             self._metadatas = self._metadatas + metadatas
-            print(f"[SparseDB] Tokenizing {len(self._chunks)} chunks using jieba...")
-            tokenized_chunks = [list(jieba.cut(chunk)) for chunk in self._chunks]
-            self._bm25 = BM25Okapi(tokenized_chunks)
-
-            with open(BM25_PATH, "wb") as f:
-                pickle.dump(self._bm25, f)
-            with open(CORPUS_PATH, "wb") as f:
-                pickle.dump(self._chunks, f)
-            with open(METADATA_PATH, "wb") as f:
-                pickle.dump(self._metadatas, f)
-            print("[SparseDB] BM25 index successfully updated and saved.")
+            self._rebuild_and_persist()
         except Exception as e:
             print(f"[Error][SparseDB] Failed to update BM25: {e}")
             return False
         return True
 
+    def source_exists(self, source: str) -> bool:
+        return any(meta.get("source") == source for meta in self._metadatas)
+
+    def delete_by_source(self, source: str) -> int:
+        try:
+            kept_chunks = []
+            kept_metadatas = []
+            deleted_count = 0
+
+            for chunk, meta in zip(self._chunks, self._metadatas):
+                if meta.get("source") == source:
+                    deleted_count += 1
+                else:
+                    kept_chunks.append(chunk)
+                    kept_metadatas.append(meta)
+
+            if deleted_count > 0:
+                self._chunks = kept_chunks
+                self._metadatas = kept_metadatas
+                self._rebuild_and_persist()
+
+            print(
+                f"[SparseDB] Deleted {deleted_count} chunk(s) for source '{source}'."
+            )
+            return deleted_count
+        except Exception as e:
+            print(f"[Error][SparseDB] Failed to delete source '{source}': {e}")
+            raise
+
     def retrieve(
-        self, query: str, topK: int = 5
+        self,
+        query: str,
+        topK: int = 5,
+        sources: Optional[List[str]] = None,
     ) -> Tuple[List[str], List[Dict[str, Any]]]:
         if not self._bm25 or not self._chunks:
             return [], []
+
+        target_sources = None
+        if sources:
+            target_sources = {s.strip() for s in sources if s and s.strip()}
+            if not target_sources:
+                return [], []
+
         tokenized_query = list(jieba.cut(query))
         scores = self._bm25.get_scores(tokenized_query)
-        rank = sorted(
-            zip(self._chunks, self._metadatas, scores),
-            key=lambda x: x[2],
-            reverse=True,
-        )[:topK]
 
-        res_chunks = []
-        res_sources = []
-        for chunk, meta, score in rank:
-            if score > 0:
-                res_chunks.append(chunk)
-                res_sources.append(meta)
+        candidates = []
+        for chunk, meta, score in zip(self._chunks, self._metadatas, scores):
+            if score <= 0:
+                continue
+            if target_sources is not None and meta.get("source") not in target_sources:
+                continue
+            candidates.append((chunk, meta, score))
+
+        rank = sorted(candidates, key=lambda x: x[2], reverse=True)[:topK]
+
+        res_chunks = [item[0] for item in rank]
+        res_sources = [item[1] for item in rank]
         return res_chunks, res_sources
 
 
 class RetrievalManager:
     def __init__(self, use_reranker: bool = True):
+        RAW_FILES_DIR.mkdir(parents=True, exist_ok=True)
+        PARSED_MD_DIR.mkdir(parents=True, exist_ok=True)
+        PAGE_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+
         self.dense = VectorDBManager()
         self.sparse = SparseManager()
         self.use_reranker = use_reranker
         self.reranker = BGEReranker() if use_reranker else None
+
+    def document_exists(self, filename: str) -> bool:
+        """檢查文件是否已存在於永久目錄（raw_files / parsed_md）或任一索引庫中"""
+        stem = Path(filename).stem
+        raw_exists = (RAW_FILES_DIR / filename).exists()
+        md_exists = (PARSED_MD_DIR / f"{stem}.md").exists()
+        db_exists = self.dense.source_exists(filename) or self.sparse.source_exists(
+            filename
+        )
+        return raw_exists or md_exists or db_exists
 
     def store(self, chunks, metadata):
         if not chunks or len(chunks) == 0:
@@ -226,7 +337,12 @@ class RetrievalManager:
         if not self.dense.store(chunks, metadata, ids):
             return "Failed to update vector DB."
         if not self.sparse.store(chunks, metadata):
-            return "Failed to update BM25, but successfully update vector DB."
+            # 若 BM25 寫入失敗，同步回滾剛寫入的 ChromaDB 向量
+            try:
+                self.dense.collection.delete(ids=ids)
+            except Exception:
+                pass
+            return "Failed to update BM25, rolled back vector DB."
 
         return "Success."
 
@@ -252,16 +368,20 @@ class RetrievalManager:
         return fused_chunks, fused_sources
 
     def retrieve(
-        self, message: str, topK: int = 5, rerank_pool: int = 15
+        self,
+        message: str,
+        topK: int = 5,
+        rerank_pool: int = 15,
+        sources: Optional[List[str]] = None,
     ) -> Tuple[List[str], List[Dict[str, Any]]]:
-        # 1. 粗召回階段：BM25 與 E5 各抓 candidate_k 筆進行 RRF 融合
+        # 1. 粗召回階段：BM25 與 E5 各抓 candidate_k 筆（若指定 sources 則於此層直接過濾）
         candidate_k = max(rerank_pool, topK * 3)
 
         relevant_chunks_sparse, source_sparse = self.sparse.retrieve(
-            query=message, topK=candidate_k
+            query=message, topK=candidate_k, sources=sources
         )
         relevant_chunks_dense, source_dense = self.dense.retrieve(
-            query=message, topK=candidate_k
+            query=message, topK=candidate_k, sources=sources
         )
 
         fused_chunks, fused_sources = self._reciprocal_rank_fusion(
@@ -271,14 +391,13 @@ class RetrievalManager:
             ]
         )
 
-        # 【新增】依 (source, article) 去重，避免重複的 Part 佔用 Rerank 與 Top-K 名額
+        # 依 (source, article) 去重，避免重複的 Part 佔用 Rerank 與 Top-K 名額
         dedup_chunks: List[str] = []
         dedup_sources: List[Dict[str, Any]] = []
         seen_keys = set()
 
         for chunk, meta in zip(fused_chunks, fused_sources):
             key = (meta.get("source", ""), meta.get("article", ""))
-            # 若兩者皆空則退回用內容前 100 字當 key
             if not any(key):
                 key = chunk[:100]
             if key not in seen_keys:
@@ -298,45 +417,71 @@ class RetrievalManager:
             )
 
         return dedup_chunks[:topK], dedup_sources[:topK]
-    """def retrieve(
-        self, message: str, topK: int = 5, rerank_pool: int = 15
-    ) -> Tuple[List[str], List[Dict[str, Any]]]:
-        # 1. 粗召回階段：BM25 與 E5 各抓 candidate_k 筆進行 RRF 融合去重
-        candidate_k = max(rerank_pool, topK * 3)
 
-        relevant_chunks_sparse, source_sparse = self.sparse.retrieve(
-            query=message, topK=candidate_k
-        )
-        relevant_chunks_dense, source_dense = self.dense.retrieve(
-            query=message, topK=candidate_k
-        )
-
-        fused_chunks, fused_sources = self._reciprocal_rank_fusion(
-            [
-                (relevant_chunks_sparse, source_sparse),
-                (relevant_chunks_dense, source_dense),
-            ]
-        )
-
-        # 2. 精排階段：取 RRF 前 rerank_pool 筆送入 BGE-Reranker-v2-m3 重排序
-        if self.use_reranker and self.reranker is not None:
-            candidates_chunks = fused_chunks[:rerank_pool]
-            candidates_sources = fused_sources[:rerank_pool]
-            return self.reranker.rerank(
-                query=message,
-                chunks=candidates_chunks,
-                sources=candidates_sources,
-                topK=topK,
-            )
-
-        return fused_chunks[:topK], fused_sources[:topK]"""
-
-    def clear(self) -> str:
+    def delete_document(self, filename: str) -> Dict[str, Any]:
+        """四層同步刪除指定文件：ChromaDB、BM25、raw_files + parsed_md、page_images"""
+        stem = Path(filename).stem
         errors = []
 
+        # 1. 刪除 ChromaDB 向量
+        dense_deleted = 0
         try:
-            collection_name = self.dense.collection.name
-            self.dense.client.delete_collection(name=collection_name)
+            dense_deleted = self.dense.delete_by_source(filename)
+        except Exception as e:
+            errors.append(f"VectorDB delete error: {e}")
+
+        # 2. 刪除 BM25 索引並重建
+        sparse_deleted = 0
+        try:
+            sparse_deleted = self.sparse.delete_by_source(filename)
+        except Exception as e:
+            errors.append(f"SparseDB delete error: {e}")
+
+        # 3. 刪除永久原始檔與最終 .md 檔
+        removed_files = []
+        raw_path = RAW_FILES_DIR / filename
+        md_path = PARSED_MD_DIR / f"{stem}.md"
+
+        for target_path in [raw_path, md_path]:
+            try:
+                if target_path.exists():
+                    target_path.unlink()
+                    removed_files.append(target_path.name)
+            except Exception as e:
+                errors.append(f"File delete error ({target_path.name}): {e}")
+
+        # 4. 刪除對應的流程圖雙圖資料夾
+        img_dir = get_page_image_dir(stem)
+        removed_image_dir = False
+        try:
+            if img_dir.exists() and img_dir.is_dir():
+                shutil.rmtree(img_dir)
+                removed_image_dir = True
+        except Exception as e:
+            errors.append(f"Image dir delete error ({img_dir.name}): {e}")
+
+        return {
+            "success": len(errors) == 0,
+            "filename": filename,
+            "deleted_chunks": max(dense_deleted, sparse_deleted),
+            "removed_files": removed_files,
+            "removed_image_dir": removed_image_dir,
+            "errors": errors,
+        }
+
+    def clear(self, clear_files: bool = True) -> str:
+        errors = []
+
+        # 1. 無條件清空並重建 ChromaDB 向量資料庫（不依賴原始檔、md 或圖片是否存在）
+        try:
+            collection_name = getattr(self.dense.collection, "name", "4rag")
+            existing_names = [
+                c.name if hasattr(c, "name") else str(c)
+                for c in self.dense.client.list_collections()
+            ]
+            if collection_name in existing_names:
+                self.dense.client.delete_collection(name=collection_name)
+
             self.dense.collection = self.dense.client.get_or_create_collection(
                 name=collection_name,
                 embedding_function=self.dense.embedding_function,
@@ -346,6 +491,7 @@ class RetrievalManager:
         except Exception as e:
             errors.append(f"VectorDB clear error: {e}")
 
+        # 2. 無條件清空記憶體與磁碟上的稀疏檢索（BM25）索引
         try:
             self.sparse._chunks = []
             self.sparse._metadatas = []
@@ -353,12 +499,22 @@ class RetrievalManager:
 
             for p in [BM25_PATH, CORPUS_PATH, METADATA_PATH, LEGACY_METADATA_PATH]:
                 if p.exists():
-                    p.unlink()
+                    p.unlink(missing_ok=True)
 
             print("[SparseDB] BM25 index and corpus files deleted successfully.")
         except Exception as e:
             errors.append(f"SparseDB clear error: {e}")
 
+        # 3. 若指定清理實體檔案，僅在目錄存在時清理（不存在時直接略過，絕不報錯）
+        if clear_files:
+            for target_dir in [RAW_FILES_DIR, PARSED_MD_DIR, PAGE_IMAGES_DIR]:
+                try:
+                    if target_dir.exists() and target_dir.is_dir():
+                        shutil.rmtree(target_dir)
+                    target_dir.mkdir(parents=True, exist_ok=True)
+                except Exception as e:
+                    errors.append(f"Directory clear error ({target_dir.name}): {e}")
+
         if errors:
             return f"Clear completed with errors: {'; '.join(errors)}"
-        return "Success. All databases have been completely cleared."
+        return "Success. VectorDB and SparseDB have been completely cleared."

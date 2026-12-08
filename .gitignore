@@ -24,6 +24,7 @@ tmp/
 
 src/agent/reranker_models/
 __pycache__/
-.env
 *.safetensors
 *.bin
+
+src/agent/data/

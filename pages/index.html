@@ -185,14 +185,14 @@
 
     <!-- TopAppBar -->
     <header class="flex items-center justify-between px-4 md:px-6 py-3 border-b border-outline-variant/40 dark:border-gray-800 bg-surface-container-lowest/80 dark:bg-[#16181b]/80 backdrop-blur-md z-20">
-      <div class="flex items-center gap-3">
-        <button onclick="toggleSidebar()" class="p-2 text-on-surface-variant dark:text-gray-300 rounded-full hover:bg-surface-container-highest dark:hover:bg-gray-800 transition-colors cursor-pointer" title="Toggle Sidebar">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar()" class="p-2 text-on-surface-variant dark:text-gray-300 rounded-full hover:bg-surface-container-highest dark:hover:bg-gray-800 transition-colors cursor-pointer shrink-0" title="Toggle Sidebar">
           <span class="material-symbols-outlined text-[22px]">menu</span>
         </button>
-        <h1 id="ui-title" class="text-lg font-semibold text-on-surface dark:text-gray-100 tracking-tight">LangChain Agent</h1>
+        <h1 id="ui-title" class="text-lg font-semibold text-on-surface dark:text-gray-100 tracking-tight truncate">LangChain Agent</h1>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <button id="lang-btn" onclick="toggleLanguage()" class="bg-surface-container-low dark:bg-gray-800 hover:bg-surface-container-high dark:hover:bg-gray-700 text-on-surface dark:text-gray-200 px-3.5 py-1.5 rounded-full text-xs font-label-sm font-medium border border-outline-variant/50 dark:border-gray-700 transition-colors cursor-pointer">
           EN
         </button>
@@ -200,7 +200,7 @@
     </header>
 
     <!-- Chat Flow Area -->
-    <div id="chat-scroll-container" class="flex-1 overflow-y-auto pb-40 px-4 md:px-section-padding scroll-smooth">
+    <div id="chat-scroll-container" class="flex-1 overflow-y-auto pb-44 px-4 md:px-section-padding scroll-smooth">
       <div id="messages" class="max-w-container-max mx-auto flex flex-col gap-6 pt-6">
         <!-- Messages rendered dynamically -->
       </div>
@@ -213,36 +213,75 @@
           
           <textarea id="question" class="w-full bg-transparent border-none focus:ring-0 resize-none px-4 py-3 font-body-md text-body-md text-on-surface dark:text-gray-100 placeholder-outline min-h-[56px] max-h-[200px]" placeholder="輸入您的問題..." rows="1"></textarea>
 
-          <div class="flex justify-between items-center px-2 pb-1 pt-2 relative">
-            <!-- Left File Upload Button -->
-            <div class="flex items-center gap-1">
-              <input type="file" id="file-input" class="hidden" multiple accept=".pdf,.txt,.md" onchange="handleFileSelect(event)" />
-              <button id="upload-btn" type="button" onclick="document.getElementById('file-input').click()" title="上傳檔案" class="p-2 text-on-surface-variant dark:text-gray-400 hover:bg-surface-container-highest dark:hover:bg-gray-700 hover:text-primary rounded-full transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-40">
-                <span class="material-symbols-outlined text-[20px]">attach_file</span>
-                <span id="upload-btn-label" class="text-xs hidden sm:inline">上傳檔案</span>
-              </button>
-            </div>
-
-            <!-- Right Model Selector & Send Button -->
-            <div class="flex items-center gap-2">
-              <div class="relative" id="model-selector-wrapper">
-                <!-- Dropdown Menu -->
-                <div id="model-dropdown" class="hidden absolute bottom-full mb-3 w-[320px] sm:w-[340px] bg-surface-container-lowest dark:bg-[#1e2124] rounded-2xl shadow-xl border border-outline-variant/60 dark:border-gray-700 p-3 z-50 transition-all right-0">
-                  <div class="px-3 py-2 border-b border-surface-variant dark:border-gray-700 mb-2">
-                    <div class="flex items-center justify-between relative">
-                      <span id="model-menu-title" class="font-medium text-on-surface dark:text-gray-100 text-[14px]">選擇模型 (Select Model)</span>
-                      <span class="text-[11px] font-label-sm text-outline uppercase tracking-wider">v2.5</span>
+          <div class="flex justify-end items-center px-2 pb-1 pt-2 relative gap-2">
+            <!-- Right Document Selector & Send Button -->
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="relative" id="doc-selector-wrapper">
+                <!-- Document Dropdown Menu -->
+                <div id="doc-dropdown" class="hidden absolute bottom-full mb-3 w-[320px] sm:w-[380px] bg-surface-container-lowest dark:bg-[#1e2124] rounded-2xl shadow-xl border border-outline-variant/60 dark:border-gray-700 p-3.5 z-50 transition-all right-0">
+                  <div class="pb-2.5 border-b border-surface-variant dark:border-gray-700 mb-2.5">
+                    <div class="flex items-center justify-between">
+                      <span id="doc-menu-title" class="font-medium text-on-surface dark:text-gray-100 text-[14px]">指定問答文件範圍</span>
+                      <span id="doc-selected-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-fixed-dim font-medium">全部文件</span>
                     </div>
-                    <p id="model-menu-subtitle" class="text-[12px] text-on-surface-variant dark:text-gray-400 mt-0.5">針對不同任務選用最適合的最佳化模型</p>
+                    <p id="doc-menu-subtitle" class="text-[11px] text-on-surface-variant dark:text-gray-400 mt-0.5">勾選要進行問答的文件（未勾選時預設檢索全部）</p>
                   </div>
-                  <div id="model-options-list" class="space-y-1"></div>
+
+                  <!-- Search Bar -->
+                  <div class="relative flex items-center gap-1.5 mb-2">
+                    <div class="relative flex-1">
+                      <span class="material-symbols-outlined text-[16px] text-outline absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                      <input
+                        type="text"
+                        id="doc-search-input"
+                        oninput="handleDocSearchInput()"
+                        placeholder="搜尋文件名稱..."
+                        class="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl bg-surface-container-low dark:bg-[#16181b] border border-outline-variant/60 dark:border-gray-700 text-on-surface dark:text-gray-100 placeholder-outline focus:border-primary focus:ring-2 focus:ring-primary/15"
+                      />
+                      <button
+                        type="button"
+                        id="doc-search-clear-btn"
+                        onclick="clearDocSearch()"
+                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface dark:hover:text-white p-0.5 cursor-pointer"
+                        title="清除搜尋"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">close</span>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="fetchDocuments(document.getElementById('doc-search-input').value)"
+                      class="p-1.5 rounded-xl border border-outline-variant/60 dark:border-gray-700 text-on-surface-variant dark:text-gray-300 hover:bg-surface-container dark:hover:bg-gray-700 cursor-pointer shrink-0 flex items-center justify-center"
+                      title="重新整理列表"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">refresh</span>
+                    </button>
+                  </div>
+
+                  <!-- Quick Actions -->
+                  <div class="flex items-center justify-between text-[11px] px-1 mb-2">
+                    <div class="flex items-center gap-3">
+                      <button type="button" id="doc-select-all-btn" onclick="selectAllVisibleDocs()" class="text-primary dark:text-primary-fixed-dim hover:underline font-medium cursor-pointer">
+                        全選目前列表
+                      </button>
+                      <button type="button" id="doc-clear-sel-btn" onclick="clearSelectedDocs()" class="text-on-surface-variant dark:text-gray-400 hover:text-error hover:underline cursor-pointer">
+                        清除選取（搜全部）
+                      </button>
+                    </div>
+                    <span id="doc-total-count" class="text-outline font-label-sm">共 0 份</span>
+                  </div>
+
+                  <!-- Checkbox List -->
+                  <div id="doc-checkbox-list" class="max-h-52 overflow-y-auto rounded-xl border border-outline-variant/50 dark:border-gray-700 bg-surface-container-low/50 dark:bg-[#16181b] divide-y divide-outline-variant/30 dark:divide-gray-800">
+                    <div class="p-5 text-center text-xs text-outline">載入文件中...</div>
+                  </div>
                 </div>
 
                 <!-- Trigger Button -->
-                <button id="model-trigger-btn" type="button" class="relative flex items-center bg-primary/10 border border-primary text-primary dark:text-primary-fixed-dim rounded-full px-3 py-1.5 transition-colors cursor-pointer hover:bg-primary/15">
-                  <span id="selected-model-icon" class="material-symbols-outlined text-[18px] mr-1.5">auto_awesome</span>
-                  <span id="selected-model-name" class="text-label-sm font-label-sm font-medium pr-5">GPT-4 Omni</span>
-                  <span id="model-chevron" class="material-symbols-outlined text-[16px] absolute right-2 transition-transform duration-200">expand_less</span>
+                <button id="doc-trigger-btn" type="button" class="relative flex items-center bg-primary/10 border border-primary text-primary dark:text-primary-fixed-dim rounded-full px-3 py-1.5 transition-colors cursor-pointer hover:bg-primary/15 max-w-[200px] sm:max-w-[260px]">
+                  <span class="material-symbols-outlined text-[18px] mr-1.5 shrink-0">folder_open</span>
+                  <span id="selected-doc-label" class="text-label-sm font-label-sm font-medium pr-5 truncate">全部文件</span>
+                  <span id="doc-chevron" class="material-symbols-outlined text-[16px] absolute right-2 transition-transform duration-200 shrink-0">expand_less</span>
                 </button>
               </div>
 
@@ -262,7 +301,7 @@
     </div>
   </main>
 
-  <!-- Settings Modal (包含深色模式切換 & 清除知識庫功能) -->
+  <!-- Settings Modal (僅保留深色模式切換) -->
   <div id="settings-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-surface-container-lowest dark:bg-[#1e2124] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-outline-variant/50 dark:border-gray-700">
       <div class="flex items-center justify-between pb-4 border-b border-surface-variant dark:border-gray-700">
@@ -272,7 +311,7 @@
         </button>
       </div>
 
-      <div class="py-5 space-y-5">
+      <div class="py-5">
         <!-- Dark Mode Toggle -->
         <div class="flex items-center justify-between">
           <div>
@@ -283,17 +322,6 @@
             切換主題
           </button>
         </div>
-
-        <!-- Clear Knowledge Base (/api/clear) -->
-        <div class="flex items-center justify-between pt-4 border-t border-surface-variant/60 dark:border-gray-700/60">
-          <div class="pr-3">
-            <p id="clear-btn-text" class="font-medium text-sm text-error">清除知識庫</p>
-            <p id="clear-setting-desc" class="text-xs text-on-surface-variant dark:text-gray-400">刪除所有已上傳文本、向量庫與 BM25 索引</p>
-          </div>
-          <button id="clear-btn" onclick="clearDatabase()" class="px-3.5 py-1.5 rounded-lg bg-error/10 text-error text-xs font-medium hover:bg-error/20 disabled:opacity-40 shrink-0 cursor-pointer">
-            執行清除
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -302,18 +330,17 @@
     // ==========================================
     // 1. 狀態與多語系字典 (State & i18n)
     // ==========================================
+    const DOCUMENTS_API_URL = "http://127.0.0.1:9000/api/documents";
+
     let threadId = generateThreadId();
     let currentLang = "zh-TW";
-    let selectedModelId = "gpt-4o";
-    let isModelMenuOpen = false;
+    let isDocMenuOpen = false;
     let chatHistory = JSON.parse(localStorage.getItem("chatHistory") || "{}");
 
-    const MODELS = [
-      { id: "gpt-4o", name: "GPT-4 Omni", icon: "auto_awesome", badge: "預設", desc: "最強推理與多模態旗艦模型" },
-      { id: "gpt-4o-mini", name: "GPT-4o Mini", icon: "bolt", badge: null, desc: "輕量快速，適合日常對話任務" },
-      { id: "claude-3-5-sonnet", name: "Claude 3.5 Sonnet", icon: "terminal", badge: null, desc: "卓越程式碼生成與文字撰寫" },
-      { id: "gemini-1-5-pro", name: "Gemini 1.5 Pro", icon: "memory", badge: null, desc: "百萬級超長上下文理解" }
-    ];
+    // 指定文件 QA 狀態（儲存勾選的 filename 陣列）
+    let selectedSources = JSON.parse(localStorage.getItem("selectedSources") || "[]");
+    let currentFetchedDocs = [];
+    let docSearchDebounceTimer = null;
 
     const i18n = {
       "zh-TW": {
@@ -321,31 +348,31 @@
         title: "LangChain Agent",
         langBtn: "EN",
         resetBtn: "重整對話",
-        clearBtn: "清除知識庫",
-        clearActionBtn: "執行清除",
-        clearDesc: "刪除所有已上傳文本、向量庫與 BM25 索引",
         settingsBtn: "系統設定",
         themeTitle: "深色外觀",
         themeDesc: "切換介面亮色與暗色主題",
         themeToggle: "切換主題",
+        docMenuTitle: "指定問答文件範圍",
+        docMenuSubtitle: "勾選要進行問答的文件（未勾選時預設檢索全部）",
+        docSearchPlaceholder: "搜尋文件名稱...",
+        docSelectAll: "全選目前列表",
+        docClearSel: "清除選取（搜全部）",
+        docLoading: "載入文件中...",
+        docEmpty: "找不到符合條件的文件",
+        docFetchErr: "讀取文件列表失敗：",
+        docAllScope: "全部文件",
+        docSelectedCount: "已選 {n} 份文件",
+        docTotalCount: "共 {n} 份",
         placeholder: "輸入您的問題... (Enter 發送，Shift + Enter 換行)",
         sendBtn: "發送",
-        uploadTitle: "上傳檔案",
-        uploadLabel: "上傳檔案",
-        alertNoFile: "請先選取要上傳的檔案！",
-        uploadSuccess: "檔案儲存成功！已建立 Dense 與 Sparse 索引。",
-        uploadFail: "儲存失敗: ",
         networkErr: "網路連線異常: ",
-        clearConfirm: "確定要全面清除知識庫嗎？這會刪除所有已上傳的文本、向量庫與 BM25 索引，且無法復原！",
-        clearSuccess: "知識庫已完全清空！",
-        clearFail: "清除失敗: ",
         retrieving: "正在檢索知識庫...",
         retrieved: "參考檢索到的本地知識：",
         error: "出錯了：",
         historyTitle: "歷史紀錄",
         newThreadTitle: "新對話",
         emptyHeading: "有什麼我可以協助您的嗎？",
-        emptySub: "您可以上傳 PDF / TXT / MD 文件建立本地知識庫，或直接輸入問題開始對話。",
+        emptySub: "您可以直接輸入問題開始對話，或點擊右下角按鈕勾選指定要檢索的文件範圍。",
         disclaimer: "AI 可能會產生錯誤資訊，請核對重要內容。"
       },
       "en": {
@@ -353,31 +380,31 @@
         title: "LangChain Agent",
         langBtn: "中文",
         resetBtn: "New Chat",
-        clearBtn: "Clear Database",
-        clearActionBtn: "Clear All",
-        clearDesc: "Delete all uploaded documents, vector store & BM25 indexes",
         settingsBtn: "Settings",
         themeTitle: "Dark Appearance",
         themeDesc: "Switch between light and dark themes",
         themeToggle: "Toggle Theme",
+        docMenuTitle: "Target QA Documents",
+        docMenuSubtitle: "Select documents to query (searches all if none selected)",
+        docSearchPlaceholder: "Search filename...",
+        docSelectAll: "Select All Listed",
+        docClearSel: "Clear Selection (All)",
+        docLoading: "Loading documents...",
+        docEmpty: "No matching documents found",
+        docFetchErr: "Failed to load documents: ",
+        docAllScope: "All Documents",
+        docSelectedCount: "{n} selected",
+        docTotalCount: "{n} files",
         placeholder: "Ask a question... (Enter to send, Shift + Enter for newline)",
         sendBtn: "Send",
-        uploadTitle: "Upload Files",
-        uploadLabel: "Upload",
-        alertNoFile: "Please select files to upload!",
-        uploadSuccess: "Files stored successfully! Dense and Sparse indexes created.",
-        uploadFail: "Storage failed: ",
         networkErr: "Network error: ",
-        clearConfirm: "Are you sure you want to clear the knowledge base completely? This action cannot be undone!",
-        clearSuccess: "Knowledge base cleared successfully!",
-        clearFail: "Clear failed: ",
         retrieving: "Retrieving knowledge base...",
         retrieved: "Retrieved local context:",
         error: "Error: ",
         historyTitle: "Chat History",
         newThreadTitle: "New Chat",
         emptyHeading: "How can I help you today?",
-        emptySub: "Upload PDF, TXT, or MD files to build your knowledge base, or start asking questions below.",
+        emptySub: "Start asking questions below, or use the bottom-right selector to filter target documents.",
         disclaimer: "AI can make mistakes. Consider verifying important information."
       }
     };
@@ -400,15 +427,17 @@
       document.getElementById("theme-setting-title").innerText = t.themeTitle;
       document.getElementById("theme-setting-desc").innerText = t.themeDesc;
       document.getElementById("theme-toggle-btn").innerText = t.themeToggle;
-      document.getElementById("clear-btn-text").innerText = t.clearBtn;
-      document.getElementById("clear-setting-desc").innerText = t.clearDesc;
-      document.getElementById("clear-btn").innerText = t.clearActionBtn;
+      document.getElementById("doc-menu-title").innerText = t.docMenuTitle;
+      document.getElementById("doc-menu-subtitle").innerText = t.docMenuSubtitle;
+      document.getElementById("doc-search-input").placeholder = t.docSearchPlaceholder;
+      document.getElementById("doc-select-all-btn").innerText = t.docSelectAll;
+      document.getElementById("doc-clear-sel-btn").innerText = t.docClearSel;
       document.getElementById("question").placeholder = t.placeholder;
       document.getElementById("send-text").innerText = t.sendBtn;
-      document.getElementById("upload-btn").title = t.uploadTitle;
-      document.getElementById("upload-btn-label").innerText = t.uploadLabel;
       document.getElementById("sidebar-history-title").innerText = t.historyTitle;
       document.getElementById("disclaimer-text").innerText = t.disclaimer;
+
+      updateSelectedScopeUI();
 
       // 若目前畫面處於空對話狀態，同步更新空狀態提示文字
       if (!chatHistory[threadId] || !chatHistory[threadId].messages || chatHistory[threadId].messages.length === 0) {
@@ -420,6 +449,7 @@
       currentLang = currentLang === "zh-TW" ? "en" : "zh-TW";
       updateUI();
       renderHistoryList();
+      renderDocumentCheckboxes(currentFetchedDocs);
     }
 
     function toggleTheme() {
@@ -435,7 +465,199 @@
     }
 
     // ==========================================
-    // 3. 側邊欄與歷史紀錄管理
+    // 3. 指定文件查詢與核取方塊控制 (/api/documents)
+    // ==========================================
+    function renderDocDropdownState() {
+      const dropdown = document.getElementById("doc-dropdown");
+      const chevron = document.getElementById("doc-chevron");
+      if (isDocMenuOpen) {
+        dropdown.classList.remove("hidden");
+        chevron.style.transform = "rotate(180deg)";
+        fetchDocuments(document.getElementById("doc-search-input").value);
+      } else {
+        dropdown.classList.add("hidden");
+        chevron.style.transform = "rotate(0deg)";
+      }
+    }
+
+    document.getElementById("doc-trigger-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      isDocMenuOpen = !isDocMenuOpen;
+      renderDocDropdownState();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (isDocMenuOpen && !e.target.closest("#doc-selector-wrapper")) {
+        isDocMenuOpen = false;
+        renderDocDropdownState();
+      }
+      if (e.target === document.getElementById("settings-modal")) {
+        closeSettingsModal();
+      }
+    });
+
+    function updateSelectedScopeUI() {
+      const t = i18n[currentLang];
+      const count = selectedSources.length;
+
+      const badge = document.getElementById("doc-selected-badge");
+      const triggerLabel = document.getElementById("selected-doc-label");
+      const triggerBtn = document.getElementById("doc-trigger-btn");
+
+      if (count === 0) {
+        badge.innerText = t.docAllScope;
+        triggerLabel.innerText = t.docAllScope;
+        triggerBtn.title = t.docAllScope;
+      } else {
+        const countLabel = t.docSelectedCount.replace("{n}", count);
+        badge.innerText = countLabel;
+        triggerLabel.innerText = count === 1 ? selectedSources[0] : countLabel;
+        triggerBtn.title = selectedSources.join(", ");
+      }
+    }
+
+    function handleDocSearchInput() {
+      const input = document.getElementById("doc-search-input");
+      const clearBtn = document.getElementById("doc-search-clear-btn");
+      if (input.value.trim()) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+
+      clearTimeout(docSearchDebounceTimer);
+      docSearchDebounceTimer = setTimeout(() => {
+        fetchDocuments(input.value);
+      }, 250);
+    }
+
+    function clearDocSearch() {
+      const input = document.getElementById("doc-search-input");
+      input.value = "";
+      document.getElementById("doc-search-clear-btn").classList.add("hidden");
+      fetchDocuments("");
+    }
+
+    async function fetchDocuments(keyword = "") {
+      const t = i18n[currentLang];
+      const listEl = document.getElementById("doc-checkbox-list");
+      const countEl = document.getElementById("doc-total-count");
+
+      listEl.innerHTML = `<div class="p-5 text-center text-xs text-outline">${escapeHTML(t.docLoading)}</div>`;
+
+      try {
+        const trimmed = (keyword || "").trim();
+        const url = trimmed
+          ? `${DOCUMENTS_API_URL}?keyword=${encodeURIComponent(trimmed)}`
+          : DOCUMENTS_API_URL;
+
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (data.status !== "success") {
+          throw new Error(data.message || "Unknown error");
+        }
+
+        currentFetchedDocs = Array.isArray(data.documents) ? data.documents : [];
+        countEl.innerText = t.docTotalCount.replace("{n}", currentFetchedDocs.length);
+
+        // 若為全量查詢（無搜尋關鍵字），清理已被後端刪除的失效勾選項
+        if (!trimmed) {
+          const validSet = new Set(currentFetchedDocs.map(d => d.filename));
+          const filtered = selectedSources.filter(name => validSet.has(name));
+          if (filtered.length !== selectedSources.length) {
+            selectedSources = filtered;
+            localStorage.setItem("selectedSources", JSON.stringify(selectedSources));
+            updateSelectedScopeUI();
+          }
+        }
+
+        renderDocumentCheckboxes(currentFetchedDocs);
+      } catch (err) {
+        currentFetchedDocs = [];
+        countEl.innerText = t.docTotalCount.replace("{n}", 0);
+        listEl.innerHTML = `<div class="p-5 text-center text-xs text-error">${escapeHTML(t.docFetchErr + err.message)}</div>`;
+      }
+    }
+
+    function renderDocumentCheckboxes(docs) {
+      const t = i18n[currentLang];
+      const listEl = document.getElementById("doc-checkbox-list");
+      listEl.innerHTML = "";
+
+      if (!docs || docs.length === 0) {
+        listEl.innerHTML = `<div class="p-5 text-center text-xs text-outline">${escapeHTML(t.docEmpty)}</div>`;
+        return;
+      }
+
+      docs.forEach(doc => {
+        const isChecked = selectedSources.includes(doc.filename);
+        const label = document.createElement("label");
+        label.className = `flex items-center justify-between gap-2.5 px-3 py-2 cursor-pointer transition-colors ${
+          isChecked
+            ? "bg-primary/5 dark:bg-primary/15"
+            : "hover:bg-surface-container dark:hover:bg-white/5"
+        }`;
+
+        const leftDiv = document.createElement("div");
+        leftDiv.className = "flex items-center gap-2.5 min-w-0 flex-1";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isChecked;
+        checkbox.className = "rounded border-outline-variant text-primary focus:ring-primary/30 cursor-pointer shrink-0";
+        checkbox.onchange = () => toggleDocumentSelection(doc.filename, checkbox.checked);
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "min-w-0 flex-1";
+        infoDiv.innerHTML = `
+          <p class="text-xs font-medium text-on-surface dark:text-gray-100 truncate" title="${escapeHTML(doc.filename)}">${escapeHTML(doc.filename)}</p>
+          <p class="text-[10px] font-label-sm text-outline mt-0.5">${doc.raw_file_size_kb ?? 0} KB · ${escapeHTML(doc.updated_at || "")}</p>
+        `;
+
+        leftDiv.appendChild(checkbox);
+        leftDiv.appendChild(infoDiv);
+        label.appendChild(leftDiv);
+        listEl.appendChild(label);
+      });
+    }
+
+    function toggleDocumentSelection(filename, checked) {
+      if (checked) {
+        if (!selectedSources.includes(filename)) {
+          selectedSources.push(filename);
+        }
+      } else {
+        selectedSources = selectedSources.filter(item => item !== filename);
+      }
+      localStorage.setItem("selectedSources", JSON.stringify(selectedSources));
+      updateSelectedScopeUI();
+      renderDocumentCheckboxes(currentFetchedDocs);
+    }
+
+    function selectAllVisibleDocs() {
+      currentFetchedDocs.forEach(doc => {
+        if (!selectedSources.includes(doc.filename)) {
+          selectedSources.push(doc.filename);
+        }
+      });
+      localStorage.setItem("selectedSources", JSON.stringify(selectedSources));
+      updateSelectedScopeUI();
+      renderDocumentCheckboxes(currentFetchedDocs);
+    }
+
+    function clearSelectedDocs() {
+      selectedSources = [];
+      localStorage.setItem("selectedSources", JSON.stringify(selectedSources));
+      updateSelectedScopeUI();
+      renderDocumentCheckboxes(currentFetchedDocs);
+    }
+
+    // ==========================================
+    // 4. 側邊欄與歷史紀錄管理
     // ==========================================
     function toggleSidebar() {
       const sidebar = document.getElementById("sidebar");
@@ -551,144 +773,7 @@
     }
 
     // ==========================================
-    // 4. 模型選擇器控制
-    // ==========================================
-    function renderModelSelector() {
-      const current = MODELS.find(m => m.id === selectedModelId) || MODELS[0];
-      document.getElementById("selected-model-icon").innerText = current.icon;
-      document.getElementById("selected-model-name").innerText = current.name;
-
-      const dropdown = document.getElementById("model-dropdown");
-      const chevron = document.getElementById("model-chevron");
-      if (isModelMenuOpen) {
-        dropdown.classList.remove("hidden");
-        chevron.style.transform = "rotate(180deg)";
-      } else {
-        dropdown.classList.add("hidden");
-        chevron.style.transform = "rotate(0deg)";
-      }
-
-      const list = document.getElementById("model-options-list");
-      list.innerHTML = "";
-      MODELS.forEach(model => {
-        const isSelected = model.id === selectedModelId;
-        const item = document.createElement("div");
-        item.className = isSelected
-          ? "flex items-start justify-between p-2.5 rounded-xl bg-primary/5 dark:bg-primary/15 border border-primary/30 cursor-pointer transition-colors"
-          : "flex items-start justify-between p-2.5 rounded-xl hover:bg-surface-container-low dark:hover:bg-gray-800 transition-colors cursor-pointer";
-
-        item.innerHTML = `
-          <div class="flex items-start gap-2.5">
-            <div class="w-7 h-7 rounded-lg ${isSelected ? "bg-primary/10 text-primary" : "bg-surface-container-high dark:bg-gray-700 text-on-surface-variant dark:text-gray-300"} flex items-center justify-center shrink-0 mt-0.5">
-              <span class="material-symbols-outlined text-[18px]">${model.icon}</span>
-            </div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="font-medium text-[13px] text-on-surface dark:text-gray-100">${model.name}</span>
-                ${model.badge ? `<span class="text-[10px] px-1.5 py-0.2 bg-primary text-on-primary rounded-full font-label-sm">${model.badge}</span>` : ""}
-              </div>
-              <p class="text-[11px] text-on-surface-variant dark:text-gray-400 mt-0.5">${model.desc}</p>
-            </div>
-          </div>
-          ${isSelected ? '<span class="material-symbols-outlined text-primary text-[20px] shrink-0">check</span>' : ""}
-        `;
-
-        item.onclick = () => {
-          selectedModelId = model.id;
-          isModelMenuOpen = false;
-          renderModelSelector();
-        };
-        list.appendChild(item);
-      });
-    }
-
-    document.getElementById("model-trigger-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      isModelMenuOpen = !isModelMenuOpen;
-      renderModelSelector();
-    });
-
-    document.addEventListener("click", (e) => {
-      if (isModelMenuOpen && !e.target.closest("#model-selector-wrapper")) {
-        isModelMenuOpen = false;
-        renderModelSelector();
-      }
-      if (e.target === document.getElementById("settings-modal")) {
-        closeSettingsModal();
-      }
-    });
-
-    // ==========================================
-    // 5. 檔案上傳與清除知識庫 API (/api/store, /api/clear)
-    // ==========================================
-    async function handleFileSelect(event) {
-      const files = event.target.files;
-      if (files.length === 0) return;
-
-      await uploadFiles(files);
-      event.target.value = "";
-    }
-
-    async function uploadFiles(files) {
-      const t = i18n[currentLang];
-      const uploadBtn = document.getElementById("upload-btn");
-
-      const formData = new FormData();
-      for (let i = 0; i < files.length; i++) {
-        formData.append("files", files[i]);
-      }
-
-      uploadBtn.disabled = true;
-
-      try {
-        const response = await fetch("/api/store", {
-          method: "POST",
-          body: formData
-        });
-
-        const result = await response.json();
-        if (response.ok && result.status === "success") {
-          alert(t.uploadSuccess);
-        } else {
-          alert(t.uploadFail + (result.message || ""));
-        }
-      } catch (error) {
-        alert(t.networkErr + error.message);
-      } finally {
-        uploadBtn.disabled = false;
-      }
-    }
-
-    async function clearDatabase() {
-      const t = i18n[currentLang];
-      if (!confirm(t.clearConfirm)) {
-        return;
-      }
-
-      const clearBtn = document.getElementById("clear-btn");
-      clearBtn.disabled = true;
-
-      try {
-        const response = await fetch("/api/clear", {
-          method: "POST"
-        });
-
-        const result = await response.json();
-        if (response.ok && result.status === "success") {
-          alert(t.clearSuccess);
-          closeSettingsModal();
-        } else {
-          alert(t.clearFail + (result.message || ""));
-        }
-      } catch (error) {
-        alert(t.networkErr + error.message);
-      } finally {
-        clearBtn.disabled = false;
-      }
-    }
-
-    // ==========================================
-    // 6. 串流對話 API (/api/chat) 與訊息渲染
+    // 5. 串流對話 API (/api/chat) 與訊息渲染
     // ==========================================
     async function sendMessage() {
       const t = i18n[currentLang];
@@ -698,6 +783,12 @@
       const question = inputEl.value.trim();
 
       if (!question) return;
+
+      // 送出時若文件選單開著則自動收起
+      if (isDocMenuOpen) {
+        isDocMenuOpen = false;
+        renderDocDropdownState();
+      }
 
       // 若是第一則訊息，先清空空狀態歡迎畫面
       if (!chatHistory[threadId] || !chatHistory[threadId].messages || chatHistory[threadId].messages.length === 0) {
@@ -717,9 +808,17 @@
       let savedContextPart = "";
 
       try {
-        const response = await fetch(
-          `/api/chat?question=${encodeURIComponent(question)}&thread_id=${encodeURIComponent(threadId)}&model=${encodeURIComponent(selectedModelId)}`
-        );
+        const params = new URLSearchParams({
+          question: question,
+          thread_id: threadId
+        });
+
+        // 若有勾選指定問答文件，加入多個 sources 參數
+        if (selectedSources.length > 0) {
+          selectedSources.forEach(src => params.append("sources", src));
+        }
+
+        const response = await fetch(`/api/chat?${params.toString()}`);
 
         if (!response.ok) throw new Error(t.networkErr + response.status);
 
@@ -930,9 +1029,9 @@
 
     // Initialize
     updateUI();
-    renderModelSelector();
     renderHistoryList();
     renderEmptyState();
+    fetchDocuments("");
   </script>
 </body>
 </html>

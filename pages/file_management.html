@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>知識庫文件管理 - AI Assistant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#fffbff",
+            "on-error": "#ffffff",
+            "inverse-surface": "#2d3133",
+            "on-primary-container": "#eeefff",
+            "on-surface-variant": "#434655",
+            "surface-container-low": "#f2f4f6",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "surface": "#f7f9fb",
+            "inverse-primary": "#b4c5ff",
+            "on-tertiary-container": "#eef0ff",
+            "on-primary-fixed": "#00174b",
+            "on-surface": "#191c1e",
+            "inverse-on-surface": "#eff1f3",
+            "secondary": "#6b38d4",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#dbe1ff",
+            "surface-container-highest": "#e0e3e5",
+            "on-secondary-fixed-variant": "#5516be",
+            "on-primary": "#ffffff",
+            "tertiary": "#4d556b",
+            "primary": "#004ac6",
+            "surface-variant": "#e0e3e5",
+            "background": "#f7f9fb",
+            "tertiary-container": "#656d84",
+            "tertiary-fixed-dim": "#bec6e0",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#0053db",
+            "on-tertiary-fixed": "#131b2e",
+            "error": "#ba1a1a",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#23005c",
+            "surface-dim": "#d8dadc",
+            "on-background": "#191c1e",
+            "secondary-fixed": "#e9ddff",
+            "on-primary-fixed-variant": "#003ea8",
+            "outline": "#737686",
+            "primary-fixed-dim": "#b4c5ff",
+            "primary-container": "#2563eb",
+            "surface-container": "#eceef0",
+            "surface-container-high": "#e6e8ea",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f7f9fb",
+            "outline-variant": "#c3c6d7",
+            "secondary-container": "#8455ef",
+            "tertiary-fixed": "#dae2fd",
+            "secondary-fixed-dim": "#d0bcff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "section-padding": "2rem",
+            "sidebar-width": "280px",
+            "container-max": "1200px",
+            "stack-gap": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Geist", "sans-serif"],
+            "display-lg": ["Geist", "sans-serif"],
+            "label-sm": ["JetBrains Mono", "monospace"],
+            "body-md": ["Geist", "sans-serif"],
+            "headline-md-mobile": ["Geist", "sans-serif"],
+            "headline-md": ["Geist", "sans-serif"]
+          },
+          "fontSize": {
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .dropzone-active {
+      border-color: #004ac6 !important;
+      background-color: rgba(0, 74, 198, 0.06) !important;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex w-full">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden" onclick="closeMobileSidebar()"></div>
+
+  <!-- SideNavBar（僅保留目前資料） -->
+  <nav id="sidebar" class="fixed md:flex flex-col h-full w-[280px] bg-inverse-surface border-r border-outline-variant left-0 top-0 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+    <!-- Header -->
+    <div class="p-gutter flex items-center justify-between border-b border-outline-variant/20">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
+          <span class="material-symbols-outlined text-surface-container-lowest">database</span>
+        </div>
+        <div>
+          <h2 class="text-surface-container-lowest font-bold text-sm">AI 知識庫管理</h2>
+          <p class="text-surface-container-lowest/70 text-xs">Knowledge Base</p>
+        </div>
+      </div>
+      <button class="md:hidden text-surface-container-lowest/80 hover:text-white p-1" onclick="closeMobileSidebar()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="flex-1 py-4 flex flex-col gap-1 px-2">
+      <li>
+        <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-surface-container-lowest/5 border-l-4 border-primary text-surface-container-lowest font-bold font-body-md text-body-md" href="#documents-section">
+          <span class="material-symbols-outlined">description</span>
+          目前資料
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 ml-0 md:ml-[280px] flex flex-col min-h-screen max-w-full md:max-w-[calc(100%-280px)]">
+    <!-- TopAppBar -->
+    <header class="flex justify-between items-center w-full px-gutter h-16 backdrop-blur-md bg-surface/80 border-b border-outline-variant top-0 sticky z-20">
+      <div class="flex items-center gap-4">
+        <button class="md:hidden text-on-surface p-1 rounded-lg hover:bg-surface-container" onclick="openMobileSidebar()">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <h1 class="font-headline-md text-headline-md text-on-surface font-bold">文件管理</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[16px]">chat</span>
+          返回問答
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Canvas -->
+    <main class="flex-1 p-gutter md:p-section-padding overflow-y-auto">
+      <div class="max-w-[960px] mx-auto space-y-6">
+
+        <!-- Upload & Document List Section -->
+        <section id="documents-section" class="bg-surface-container-lowest rounded-xl p-6 shadow-[0_4px_12px_rgba(0,0,0,0.03)] border border-outline-variant/30">
+          <div class="flex items-center justify-between mb-6 border-b border-outline-variant/20 pb-4">
+            <h2 class="font-headline-md text-headline-md text-on-surface">上傳</h2>
+            <span id="upload-status-hint" class="text-xs text-on-surface-variant font-label-sm">支援多檔批次解析與索引</span>
+          </div>
+
+          <div class="space-y-8">
+            <!-- Dropzone -->
+            <div>
+              <input type="file" id="file-input" class="hidden" multiple accept=".pdf,.txt,.md" onchange="handleFileInputChange(event)" />
+              <div
+                id="dropzone"
+                onclick="triggerFileSelect()"
+                ondragover="handleDragOver(event)"
+                ondragleave="handleDragLeave(event)"
+                ondrop="handleDrop(event)"
+                class="border-2 border-dashed border-outline-variant rounded-xl p-8 flex flex-col items-center justify-center gap-4 bg-surface-container-low/50 hover:bg-surface-container-low transition-colors cursor-pointer"
+              >
+                <span id="dropzone-icon" class="material-symbols-outlined text-4xl text-primary">upload</span>
+                <div class="text-center">
+                  <p id="dropzone-title" class="font-body-lg text-on-surface font-medium">點擊或拖放檔案至此處上傳</p>
+                  <p id="dropzone-subtitle" class="font-body-md text-sm text-on-surface-variant mt-1">支援 PDF, TXT, MD（同名文件將自動阻擋不重複寫入）</p>
+                </div>
+                <button
+                  id="select-file-btn"
+                  type="button"
+                  onclick="event.stopPropagation(); triggerFileSelect();"
+                  class="px-6 py-2 bg-primary-container text-on-primary-container rounded-lg font-medium hover:bg-primary transition-colors disabled:opacity-50"
+                >
+                  選擇檔案
+                </button>
+              </div>
+
+              <!-- Per-file Upload Results Box -->
+              <div id="upload-results-box" class="hidden mt-4 rounded-xl border border-outline-variant/50 bg-surface-container-low/70 p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span id="upload-results-summary" class="text-xs font-semibold text-on-surface">上傳處理結果</span>
+                  <button type="button" onclick="document.getElementById('upload-results-box').classList.add('hidden')" class="text-outline hover:text-on-surface p-0.5 cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                  </button>
+                </div>
+                <ul id="upload-results-list" class="space-y-1.5 text-xs"></ul>
+              </div>
+            </div>
+
+            <!-- Currently Uploaded Files -->
+            <div class="pt-6 border-t border-outline-variant/20">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <h3 class="font-headline-md text-headline-md text-on-surface">目前上傳的檔案</h3>
+                  <span id="total-docs-badge" class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-label-sm font-medium">0 份</span>
+                </div>
+
+                <!-- Search Bar & Clear All -->
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1 sm:w-64">
+                    <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input
+                      type="text"
+                      id="search-input"
+                      oninput="handleSearchInput()"
+                      placeholder="搜尋檔案名稱..."
+                      class="w-full pl-9 pr-8 py-2 text-sm rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder-outline focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    />
+                    <button
+                      type="button"
+                      id="search-clear-btn"
+                      onclick="clearSearch()"
+                      class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-0.5 cursor-pointer"
+                      title="清除搜尋"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">close</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="loadDocuments(document.getElementById('search-input').value)"
+                    class="p-2 rounded-lg border border-outline-variant/60 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors cursor-pointer"
+                    title="重新整理"
+                  >
+                    <span class="material-symbols-outlined text-[20px]">refresh</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="clear-all-btn"
+                    onclick="clearAllDocuments()"
+                    class="px-3 py-2 rounded-lg bg-error/10 text-error text-xs font-medium hover:bg-error/20 transition-colors cursor-pointer shrink-0"
+                  >
+                    清空全部
+                  </button>
+                </div>
+              </div>
+
+              <!-- Files Table -->
+              <div class="overflow-x-auto border border-outline-variant/30 rounded-lg">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-container-low border-b border-outline-variant/30">
+                    <tr class="text-on-surface-variant font-medium text-sm">
+                      <th class="p-4">檔案名稱</th>
+                      <th class="p-4 whitespace-nowrap">大小</th>
+                      <th class="p-4 whitespace-nowrap">上傳日期</th>
+                      <th class="p-4 text-right whitespace-nowrap">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="documents-tbody" class="divide-y divide-outline-variant/20 text-sm">
+                    <tr>
+                      <td colspan="4" class="p-8 text-center text-outline">載入文件清單中...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Document Inspector Modal（三頁籤：轉換後 Markdown / 原始檔案 / 截取圖片） -->
+  <div id="preview-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closePreviewModal()">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-5xl w-full h-[88vh] flex flex-col shadow-2xl border border-outline-variant/50 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant/30 shrink-0">
+        <div class="min-w-0 pr-4">
+          <h3 id="preview-modal-title" class="text-base font-bold text-on-surface truncate">文件檢視</h3>
+          <p id="preview-modal-meta" class="text-xs text-on-surface-variant font-label-sm mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            id="open-raw-newtab-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors"
+          >
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            新分頁開啟原始檔
+          </a>
+          <button
+            type="button"
+            id="copy-md-btn"
+            onclick="copyPreviewMarkdown()"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[15px]">content_copy</span>
+            複製 Markdown
+          </button>
+          <button type="button" onclick="closePreviewModal()" class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container cursor-pointer">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs Bar -->
+      <div class="flex items-center gap-1 px-6 pt-2.5 border-b border-outline-variant/30 bg-surface-container-low/60 shrink-0">
+        <button
+          type="button"
+          id="tab-btn-md"
+          onclick="switchPreviewTab('md')"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold border-b-2 border-primary text-primary transition-colors cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[16px]">article</span>
+          轉換後 Markdown
+        </button>
+        <button
+          type="button"
+          id="tab-btn-raw"
+          onclick="switchPreviewTab('raw')"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+          原始檔案預覽
+        </button>
+        <button
+          type="button"
+          id="tab-btn-images"
+          onclick="switchPreviewTab('images')"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[16px]">photo_library</span>
+          <span>截取圖片</span>
+          <span id="tab-images-count" class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px] font-label-sm">0</span>
+        </button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div class="flex-1 overflow-hidden relative bg-surface-container-low/30">
+        <!-- Panel 1: Markdown -->
+        <div id="tab-panel-md" class="h-full overflow-y-auto p-6">
+          <pre id="preview-modal-content" class="whitespace-pre-wrap break-words text-xs font-label-sm text-on-surface leading-relaxed"></pre>
+        </div>
+
+        <!-- Panel 2: Raw File Viewer -->
+        <div id="tab-panel-raw" class="hidden h-full w-full flex flex-col">
+          <iframe id="raw-file-iframe" class="w-full h-full border-0 bg-white" title="原始檔案預覽"></iframe>
+          <div id="raw-file-empty" class="hidden h-full flex flex-col items-center justify-center text-outline text-sm p-6">
+            <span class="material-symbols-outlined text-4xl mb-2">file_present</span>
+            <p>找不到對應的原始檔案</p>
+          </div>
+        </div>
+
+        <!-- Panel 3: Extracted Images Gallery -->
+        <div id="tab-panel-images" class="hidden h-full overflow-y-auto p-6">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-xs text-on-surface-variant">包含文件解析時提取的 300 DPI 整頁截圖（full）與局部細節裁切圖（crop），點擊圖片可放大檢視原圖。</p>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button type="button" onclick="filterGalleryImages('all')" id="img-filter-all" class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-medium cursor-pointer">全部</button>
+              <button type="button" onclick="filterGalleryImages('full')" id="img-filter-full" class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high cursor-pointer">整頁圖</button>
+              <button type="button" onclick="filterGalleryImages('crop')" id="img-filter-crop" class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high cursor-pointer">局部裁切</button>
+            </div>
+          </div>
+          <div id="extracted-images-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Resolution Image Lightbox -->
+  <div id="image-lightbox" class="hidden fixed inset-0 bg-black/85 z-[60] flex flex-col items-center justify-center p-4" onclick="if(event.target===this) closeImageLightbox()">
+    <div class="w-full max-w-6xl flex items-center justify-between text-white pb-3">
+      <span id="lightbox-caption" class="text-xs font-label-sm truncate"></span>
+      <div class="flex items-center gap-3">
+        <a id="lightbox-open-raw" href="#" target="_blank" rel="noopener noreferrer" class="text-xs underline hover:text-primary-fixed-dim">新分頁開啟原圖</a>
+        <button type="button" onclick="closeImageLightbox()" class="p-1 rounded-lg hover:bg-white/15 cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 w-full flex items-center justify-center overflow-auto">
+      <img id="lightbox-img" src="" alt="Preview" class="max-w-full max-h-[82vh] object-contain rounded-lg shadow-2xl bg-white" />
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:9000";
+    let isUploading = false;
+    let searchTimer = null;
+    let currentPreviewDoc = null;
+    let currentGalleryFilter = "all";
+
+    // ==========================================
+    // 1. Mobile Sidebar 控制
+    // ==========================================
+    function openMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("-translate-x-full");
+      document.getElementById("sidebar-backdrop").classList.remove("hidden");
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebar-backdrop").classList.add("hidden");
+    }
+
+    // ==========================================
+    // 2. 上傳控制 (/api/store)
+    // ==========================================
+    function triggerFileSelect() {
+      if (isUploading) return;
+      document.getElementById("file-input").click();
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      if (!isUploading) {
+        document.getElementById("dropzone").classList.add("dropzone-active");
+      }
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById("dropzone").classList.remove("dropzone-active");
+    }
+
+    async function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById("dropzone").classList.remove("dropzone-active");
+      if (isUploading) return;
+
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        await uploadFiles(files);
+      }
+    }
+
+    async function handleFileInputChange(e) {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        await uploadFiles(files);
+      }
+      e.target.value = "";
+    }
+
+    function setUploadingState(uploading, count = 0) {
+      isUploading = uploading;
+      const btn = document.getElementById("select-file-btn");
+      const icon = document.getElementById("dropzone-icon");
+      const title = document.getElementById("dropzone-title");
+      const subtitle = document.getElementById("dropzone-subtitle");
+
+      btn.disabled = uploading;
+      if (uploading) {
+        icon.innerText = "hourglass_top";
+        icon.classList.add("animate-spin");
+        title.innerText = `正在解析並建立索引（共 ${count} 個檔案）...`;
+        subtitle.innerText = "PDF 文件需進行 OCR 與視覺模型圖說解析，請稍候勿關閉視窗";
+        btn.innerText = "處理中...";
+      } else {
+        icon.innerText = "upload";
+        icon.classList.remove("animate-spin");
+        title.innerText = "點擊或拖放檔案至此處上傳";
+        subtitle.innerText = "支援 PDF, TXT, MD（同名文件將自動阻擋不重複寫入）";
+        btn.innerText = "選擇檔案";
+      }
+    }
+
+    async function uploadFiles(fileList) {
+      const formData = new FormData();
+      for (let i = 0; i < fileList.length; i++) {
+        formData.append("files", fileList[i]);
+      }
+
+      setUploadingState(true, fileList.length);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/store`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        renderUploadResults(data);
+        await loadDocuments(document.getElementById("search-input").value);
+      } catch (err) {
+        renderUploadResults({
+          status: "error",
+          message: `網路連線失敗：${err.message}`,
+          results: []
+        });
+      } finally {
+        setUploadingState(false);
+      }
+    }
+
+    function renderUploadResults(data) {
+      const box = document.getElementById("upload-results-box");
+      const summary = document.getElementById("upload-results-summary");
+      const list = document.getElementById("upload-results-list");
+
+      box.classList.remove("hidden");
+      summary.innerText = data.message || "上傳結果";
+      list.innerHTML = "";
+
+      const results = Array.isArray(data.results) ? data.results : [];
+      if (results.length === 0) {
+        const li = document.createElement("li");
+        li.className = "text-error";
+        li.innerText = data.message || "未收到詳細處理結果。";
+        list.appendChild(li);
+        return;
+      }
+
+      results.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "flex items-start justify-between gap-3 p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40";
+
+        let badgeClass = "bg-green-100 text-green-800";
+        let badgeText = "成功";
+        if (item.status === "duplicate") {
+          badgeClass = "bg-amber-100 text-amber-800";
+          badgeText = "重複略過";
+        } else if (item.status !== "success") {
+          badgeClass = "bg-error-container text-on-error-container";
+          badgeText = "失敗";
+        }
+
+        li.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${badgeClass}">${badgeText}</span>
+              <span class="font-medium text-on-surface truncate">${escapeHTML(item.filename)}</span>
+            </div>
+            <p class="text-on-surface-variant mt-1">${escapeHTML(item.message || "")}</p>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    // ==========================================
+    // 3. 查詢文件清單與內容預覽 (/api/documents)
+    // ==========================================
+    function handleSearchInput() {
+      const input = document.getElementById("search-input");
+      const clearBtn = document.getElementById("search-clear-btn");
+      if (input.value.trim()) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        loadDocuments(input.value);
+      }, 250);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("search-input");
+      input.value = "";
+      document.getElementById("search-clear-btn").classList.add("hidden");
+      loadDocuments("");
+    }
+
+    function getFileIconMeta(filename) {
+      const ext = filename.split(".").pop().toLowerCase();
+      if (ext === "pdf") {
+        return { icon: "picture_as_pdf", colorClass: "text-error" };
+      }
+      if (ext === "md") {
+        return { icon: "markdown", colorClass: "text-secondary" };
+      }
+      return { icon: "description", colorClass: "text-primary" };
+    }
+
+    function formatFileSize(sizeKb) {
+      const num = Number(sizeKb) || 0;
+      if (num >= 1024) {
+        return `${(num / 1024).toFixed(2)} MB`;
+      }
+      return `${num.toFixed(1)} KB`;
+    }
+
+    async function loadDocuments(keyword = "") {
+      const tbody = document.getElementById("documents-tbody");
+      const badge = document.getElementById("total-docs-badge");
+
+      try {
+        const trimmed = (keyword || "").trim();
+        const url = trimmed
+          ? `${API_BASE}/api/documents?keyword=${encodeURIComponent(trimmed)}`
+          : `${API_BASE}/api/documents`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status !== "success") {
+          throw new Error(data.message || "查詢失敗");
+        }
+
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        badge.innerText = `${docs.length} 份`;
+        tbody.innerHTML = "";
+
+        if (docs.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="p-8 text-center text-outline">
+                ${trimmed ? `找不到包含「${escapeHTML(trimmed)}」的文件` : "目前知識庫尚無任何文件，請從上方拖放或選擇檔案上傳。"}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        docs.forEach(doc => {
+          const { icon, colorClass } = getFileIconMeta(doc.filename);
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-surface-container-low/40 transition-colors";
+          const safeArg = JSON.stringify(doc.filename).replace(/"/g, "&quot;");
+
+          tr.innerHTML = `
+            <td class="p-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined ${colorClass} shrink-0">${icon}</span>
+                <button
+                  type="button"
+                  onclick="previewDocument(${safeArg}, 'raw')"
+                  class="font-body-md text-on-surface font-medium hover:text-primary hover:underline truncate max-w-[240px] sm:max-w-[340px] text-left cursor-pointer"
+                  title="點擊檢視原始檔案：${escapeHTML(doc.filename)}"
+                >${escapeHTML(doc.filename)}</button>
+              </div>
+            </td>
+            <td class="p-4 font-body-md text-on-surface-variant whitespace-nowrap">${formatFileSize(doc.raw_file_size_kb)}</td>
+            <td class="p-4 font-body-md text-on-surface-variant whitespace-nowrap">${escapeHTML(doc.updated_at || "-")}</td>
+            <td class="p-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button
+                  type="button"
+                  onclick="previewDocument(${safeArg}, 'raw')"
+                  class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                  title="檢視原始檔案"
+                >
+                  <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="previewDocument(${safeArg}, 'md')"
+                  class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                  title="檢視轉換後 Markdown"
+                >
+                  <span class="material-symbols-outlined text-[20px]">article</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="previewDocument(${safeArg}, 'images')"
+                  class="p-1.5 rounded-lg text-on-surface-variant hover:text-secondary hover:bg-secondary/10 transition-colors cursor-pointer"
+                  title="檢視截取圖片"
+                >
+                  <span class="material-symbols-outlined text-[20px]">photo_library</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteDocument(${safeArg})"
+                  class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors cursor-pointer"
+                  title="刪除文件"
+                >
+                  <span class="material-symbols-outlined text-[20px]">delete</span>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        badge.innerText = "0 份";
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="p-8 text-center text-error">讀取文件列表失敗：${escapeHTML(err.message)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    // ==========================================
+    // 4. 三頁籤檢視器（Markdown / 原始檔案 / 截取圖片）
+    // ==========================================
+    async function previewDocument(filename, initialTab = "md") {
+      const modal = document.getElementById("preview-modal");
+      const titleEl = document.getElementById("preview-modal-title");
+      const metaEl = document.getElementById("preview-modal-meta");
+      const contentEl = document.getElementById("preview-modal-content");
+      const iframeEl = document.getElementById("raw-file-iframe");
+      const rawEmptyEl = document.getElementById("raw-file-empty");
+      const newTabBtn = document.getElementById("open-raw-newtab-btn");
+      const imgCountBadge = document.getElementById("tab-images-count");
+
+      currentPreviewDoc = null;
+      titleEl.innerText = filename;
+      metaEl.innerText = "載入資料中...";
+      contentEl.innerText = "";
+      iframeEl.src = "about:blank";
+      iframeEl.classList.add("hidden");
+      rawEmptyEl.classList.add("hidden");
+      newTabBtn.classList.add("hidden");
+      imgCountBadge.innerText = "0";
+      document.getElementById("extracted-images-grid").innerHTML = "";
+
+      modal.classList.remove("hidden");
+      switchPreviewTab(initialTab);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/documents?filename=${encodeURIComponent(filename)}`);
+        const data = await res.json();
+
+        if (!res.ok || data.status !== "success") {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+
+        const doc = data.document;
+        currentPreviewDoc = doc;
+
+        const images = Array.isArray(doc.images) ? doc.images : [];
+        imgCountBadge.innerText = String(images.length);
+        metaEl.innerText = `檔案大小：${formatFileSize(doc.raw_file_size_kb)} · 更新時間：${doc.updated_at} · 截取圖片：${images.length} 張`;
+        contentEl.innerText = doc.md_content || "（此文件無轉換文字內容）";
+
+        // 設定原始檔案預覽 iframe
+        if (doc.has_raw_file && doc.raw_url) {
+          const fullRawUrl = `${API_BASE}${doc.raw_url}`;
+          iframeEl.src = fullRawUrl;
+          iframeEl.classList.remove("hidden");
+          rawEmptyEl.classList.add("hidden");
+          newTabBtn.href = fullRawUrl;
+          newTabBtn.classList.remove("hidden");
+        } else {
+          iframeEl.classList.add("hidden");
+          rawEmptyEl.classList.remove("hidden");
+          newTabBtn.classList.add("hidden");
+        }
+
+        // 渲染截取圖片網格
+        currentGalleryFilter = "all";
+        renderGalleryGrid();
+      } catch (err) {
+        metaEl.innerText = "讀取失敗";
+        contentEl.innerText = `錯誤：${err.message}`;
+      }
+    }
+
+    function switchPreviewTab(tab) {
+      const tabs = ["md", "raw", "images"];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        if (t === tab) {
+          btn.classList.add("border-primary", "text-primary", "font-semibold");
+          btn.classList.remove("border-transparent", "text-on-surface-variant", "font-medium");
+          panel.classList.remove("hidden");
+        } else {
+          btn.classList.remove("border-primary", "text-primary", "font-semibold");
+          btn.classList.add("border-transparent", "text-on-surface-variant", "font-medium");
+          panel.classList.add("hidden");
+        }
+      });
+
+      const copyBtn = document.getElementById("copy-md-btn");
+      if (tab === "md") {
+        copyBtn.classList.remove("hidden");
+      } else {
+        copyBtn.classList.add("hidden");
+      }
+    }
+
+    function filterGalleryImages(type) {
+      currentGalleryFilter = type;
+      ["all", "full", "crop"].forEach(t => {
+        const btn = document.getElementById(`img-filter-${t}`);
+        if (t === type) {
+          btn.className = "px-2.5 py-1 rounded-full bg-primary text-on-primary font-medium cursor-pointer";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high cursor-pointer";
+        }
+      });
+      renderGalleryGrid();
+    }
+
+    function renderGalleryGrid() {
+      const grid = document.getElementById("extracted-images-grid");
+      grid.innerHTML = "";
+
+      const allImages = currentPreviewDoc && Array.isArray(currentPreviewDoc.images)
+        ? currentPreviewDoc.images
+        : [];
+      const filtered = currentGalleryFilter === "all"
+        ? allImages
+        : allImages.filter(img => img.type === currentGalleryFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center text-outline text-sm">
+            ${allImages.length === 0 ? "此文件沒有截取任何流程圖或頁面圖片。" : "此分類下無符合的圖片。"}
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(img => {
+        const fullImgUrl = `${API_BASE}${img.url}`;
+        const isFull = img.type === "full";
+        const badgeLabel = isFull ? "整頁全景圖" : "局部細節裁切";
+        const badgeStyle = isFull
+          ? "bg-primary/10 text-primary"
+          : "bg-secondary/10 text-secondary";
+
+        const card = document.createElement("div");
+        card.className = "group rounded-xl border border-outline-variant/50 bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col";
+        card.innerHTML = `
+          <div
+            onclick="openImageLightbox('${fullImgUrl}', '${escapeHTML(img.name)} (${badgeLabel})')"
+            class="aspect-[4/3] bg-surface-container-low overflow-hidden flex items-center justify-center p-2 cursor-zoom-in relative"
+          >
+            <img src="${fullImgUrl}" alt="${escapeHTML(img.name)}" loading="lazy" class="max-w-full max-h-full object-contain group-hover:scale-[1.02] transition-transform duration-200" />
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">點擊放大</span>
+          </div>
+          <div class="px-3 py-2.5 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+            <span class="text-xs font-label-sm text-on-surface truncate" title="${escapeHTML(img.name)}">${escapeHTML(img.name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${badgeStyle}">${badgeLabel}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openImageLightbox(url, caption) {
+      document.getElementById("lightbox-img").src = url;
+      document.getElementById("lightbox-caption").innerText = caption;
+      document.getElementById("lightbox-open-raw").href = url;
+      document.getElementById("image-lightbox").classList.remove("hidden");
+    }
+
+    function closeImageLightbox() {
+      document.getElementById("image-lightbox").classList.add("hidden");
+      document.getElementById("lightbox-img").src = "";
+    }
+
+    function closePreviewModal() {
+      document.getElementById("preview-modal").classList.add("hidden");
+      document.getElementById("raw-file-iframe").src = "about:blank";
+    }
+
+    function copyPreviewMarkdown() {
+      const text = document.getElementById("preview-modal-content").innerText;
+      const btn = document.getElementById("copy-md-btn");
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<span class="material-symbols-outlined text-[15px] text-green-600">check</span> 已複製`;
+        setTimeout(() => {
+          btn.innerHTML = orig;
+        }, 1500);
+      });
+    }
+
+    // ==========================================
+    // 5. 刪除單一文件 (/api/documents/{filename}) & 清空全部 (/api/clear)
+    // ==========================================
+    async function deleteDocument(filename) {
+      if (!confirm(`確定要刪除「${filename}」嗎？\n這將同步移除原始檔案、Markdown 檔、流程圖與向量/BM25 索引。`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/documents/${encodeURIComponent(filename)}`, {
+          method: "DELETE"
+        });
+        const data = await res.json();
+
+        if (res.ok && data.status === "success") {
+          await loadDocuments(document.getElementById("search-input").value);
+        } else {
+          alert(`刪除失敗：${data.message || res.status}`);
+        }
+      } catch (err) {
+        alert(`刪除時發生網路錯誤：${err.message}`);
+      }
+    }
+
+    async function clearAllDocuments() {
+      if (!confirm("確定要清空知識庫中的所有文件嗎？\n所有原始檔、轉換後 Markdown、圖片與索引皆會被永久刪除且無法復原！")) {
+        return;
+      }
+
+      const btn = document.getElementById("clear-all-btn");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/clear`, {
+          method: "POST"
+        });
+        const data = await res.json();
+
+        if (res.ok && data.status === "success") {
+          await loadDocuments("");
+        } else {
+          alert(`清空失敗：${data.message || res.status}`);
+        }
+      } catch (err) {
+        alert(`清空時發生網路錯誤：${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = String(str ?? "");
+      return div.innerHTML;
+    }
+
+    // ESC 鍵關閉燈箱或檢視視窗
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("image-lightbox").classList.contains("hidden")) {
+          closeImageLightbox();
+        } else if (!document.getElementById("preview-modal").classList.contains("hidden")) {
+          closePreviewModal();
+        }
+      }
+    });
+
+    // 頁面載入時自動取得文件列表
+    loadDocuments("");
+  </script>
+</body>
+</html>

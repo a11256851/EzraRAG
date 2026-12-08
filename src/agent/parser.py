@@ -28,6 +28,12 @@ tmp_dir = root_dir / "tmp"
 PAGE_IMAGES_DIR = current_dir / "data" / "page_images"
 
 
+def get_page_image_dir(doc_stem: str) -> Path:
+    """統一計算指定文件（不含副檔名）的永久圖片資料夾路徑"""
+    doc_hash = hashlib.md5(doc_stem.encode("utf-8")).hexdigest()[:8]
+    return PAGE_IMAGES_DIR / f"{doc_stem}_{doc_hash}"
+
+
 class Parser:
     def __init__(self, use_gpu: bool = True):
         self.agent = LangChainAgentManager()
@@ -79,26 +85,21 @@ class Parser:
         doc = fitz.open(input_pdf)
 
         for page in doc:
-            # 1. 清除常見的浮水印 XObject（如 Watermark / Artifact 命名或全頁覆蓋透明圖層）
             page_xref = page.xref
             xobjects = doc.xref_get_keys(page_xref)
             if "Resources" in xobjects:
-                res_str = doc.xref_get_key(page_xref, "Resources")
-                # 掃描頁面引用的 XObject，若名稱包含 Watermark 或 Fm0/WM 等常見浮水印標記則移除引用
                 for item in page.get_xobjects():
                     xref, name = item[0], item[1]
                     if any(k in name.lower() for k in ["watermark", "wm", "bg"]):
                         page.delete_image(xref) if hasattr(page, "delete_image") else None
 
-            # 2. 偵測並清除「斜向旋轉文字」或「淺灰色浮水印文字」（絕不蓋白底，fill=None 純粹刪字）
             text_dict = page.get_text("dict")
             watermark_found = False
 
             for block in text_dict.get("blocks", []):
-                if block.get("type") != 0:  # 僅處理文字區塊
+                if block.get("type") != 0:
                     continue
                 for line in block.get("lines", []):
-                    # 檢查文字方向（dir）：正常水平文字為 (1.0, 0.0)，斜向浮水印兩者皆非 0
                     dir_x, dir_y = line.get("dir", (1.0, 0.0))
                     is_rotated = abs(dir_x) < 0.99 and abs(dir_y) > 0.01
 
@@ -107,23 +108,22 @@ class Parser:
                         r = (color_int >> 16) & 0xFF
                         g = (color_int >> 8) & 0xFF
                         b = color_int & 0xFF
-                        # 判斷是否為淺灰色浮水印文字（RGB 三色皆大於 180，例如 #C0C0C0 / #D3D3D3）
-                        is_light_gray = (r > 180 and g > 180 and b > 180) and not (r == 255 and g == 255 and b == 255)
+                        is_light_gray = (r > 180 and g > 180 and b > 180) and not (
+                            r == 255 and g == 255 and b == 255
+                        )
 
                         if is_rotated or is_light_gray:
                             span_rect = fitz.Rect(span["bbox"])
-                            # fill=None 代表完全透明刪除文字指令，不會塗白底下的表格線條或流程圖
                             page.add_redact_annot(span_rect, fill=None)
                             watermark_found = True
 
             if watermark_found:
-                # 僅套用文字刪除，保留所有向量圖形與表格框線（graphics=0, images=0）
                 page.apply_redactions(images=0, graphics=0)
 
         doc.save(str(output_pdf), garbage=4, deflate=True)
         doc.close()
         return output_pdf
-    
+
     def _step2_docling_convert(
         self,
         pdf_path: Path,
@@ -135,13 +135,12 @@ class Parser:
         階段 2：
         1. 正常執行 Docling save_as_markdown，完整保留所有 PictureItem 與 TableItem 的文件原始閱讀順序。
         2. 依序走訪 result.document.iterate_items()：
-           - 有效 PictureItem（排除頁首 Logo 與誤判為圖片的純文字雙語區塊）：原地覆寫為 300 DPI 高畫質裁切圖。
-           - 含向量流程圖的 TableItem（雙重鐵證驗證）：在 Markdown 中該表格的原位置插入流程圖標記，確保與一般圖片嚴格按文件順序排列。
+           - 有效 PictureItem：原地覆寫為 300 DPI 高畫質裁切圖。
+           - 含向量流程圖的 TableItem：在 Markdown 中該表格的原位置插入流程圖標記。
         """
         imgs_dir.mkdir(parents=True, exist_ok=True)
         result = self.converter.convert(str(pdf_path))
 
-        # 1. 先讓 Docling 依原書順序安全匯出 Markdown，絕不修改內部 Node 引用避免 Duplicate ref
         result.document.save_as_markdown(
             filename=raw_md_path,
             artifacts_dir=imgs_dir,
@@ -155,7 +154,9 @@ class Parser:
             if isinstance(item, TableItem) and getattr(item, "prov", None):
                 tables_by_page.setdefault(item.prov[0].page_no, []).append(item)
 
-        def _expand_to_enclosing_table(pic_rect: fitz.Rect, page: fitz.Page, page_no: int) -> fitz.Rect:
+        def _expand_to_enclosing_table(
+            pic_rect: fitz.Rect, page: fitz.Page, page_no: int
+        ) -> fitz.Rect:
             pic_center = fitz.Point(
                 (pic_rect.x0 + pic_rect.x1) / 2,
                 (pic_rect.y0 + pic_rect.y1) / 2,
@@ -196,7 +197,6 @@ class Parser:
 
             for d in page.get_drawings():
                 r = d["rect"]
-                # 排除頁首（頂部 13%）與頁尾（底部 8%）的文件外框/表頭格線
                 if r.y1 < page_height * 0.13 or r.y0 > page_height * 0.92:
                     continue
                 if d.get("color") is None:
@@ -204,15 +204,14 @@ class Parser:
 
                 items = d.get("items", [])
 
-                # 不可選取的封閉向量步驟方框（排除極扁的單行欄位格線，限制高 >= 18 且寬 <= 220）
-                is_closed = d.get("closePath", False) or any(it[0] == "re" for it in items)
+                is_closed = d.get("closePath", False) or any(
+                    it[0] == "re" for it in items
+                )
                 if is_closed and (30 <= r.width <= 220) and (18 <= r.height <= 85):
                     box_text = page.get_text("text", clip=r).strip()
-                    # 排除文件代碼框（DOC-xxx）與純數字編號框，節點通常為 2~35 字的中文或英文短詞
                     if 2 <= len(box_text) <= 35 and not box_text.startswith("DOC-"):
                         step_boxes.append(r)
 
-                # 不可選取的向量箭頭斜線
                 for it in items:
                     if it[0] == "l":
                         p1, p2 = it[1], it[2]
@@ -224,14 +223,18 @@ class Parser:
             img_rects = []
             for img_info in page.get_images(full=True):
                 for r in page.get_image_rects(img_info[0]):
-                    if not r.is_empty and r.width >= 45 and r.height >= 45 and r.y1 >= page_height * 0.13:
+                    if (
+                        not r.is_empty
+                        and r.width >= 45
+                        and r.height >= 45
+                        and r.y1 >= page_height * 0.13
+                    ):
                         img_rects.append(r)
 
             page_vector_cache[page_no] = (step_boxes, arrow_diagonals, img_rects)
             return page_vector_cache[page_no]
 
-        doc_hash = hashlib.md5(doc_stem.encode("utf-8")).hexdigest()[:8]
-        permanent_save_dir = PAGE_IMAGES_DIR / f"{doc_stem}_{doc_hash}"
+        permanent_save_dir = get_page_image_dir(doc_stem)
 
         full_page_paths: Dict[int, str] = {}
         page_crop_counter: Dict[int, int] = {}
@@ -240,17 +243,25 @@ class Parser:
 
         def _is_already_captured(page_no: int, rect: fitz.Rect) -> bool:
             for existing in captured_rects_by_page.get(page_no, []):
-                if existing.contains(rect) or rect.contains(existing) or existing == rect:
+                if (
+                    existing.contains(rect)
+                    or rect.contains(existing)
+                    or existing == rect
+                ):
                     return True
             return False
 
-        def _save_visual_pair(page_no: int, page: fitz.Page, clip_rect: fitz.Rect, label: str) -> bytes:
+        def _save_visual_pair(
+            page_no: int, page: fitz.Page, clip_rect: fitz.Rect, label: str
+        ) -> bytes:
             captured_rects_by_page.setdefault(page_no, []).append(clip_rect)
             permanent_save_dir.mkdir(parents=True, exist_ok=True)
             page_crop_counter[page_no] = page_crop_counter.get(page_no, 0) + 1
             crop_idx = page_crop_counter[page_no]
 
-            perm_crop_path = permanent_save_dir / f"page_{page_no:03d}_crop_{crop_idx:02d}.png"
+            perm_crop_path = (
+                permanent_save_dir / f"page_{page_no:03d}_crop_{crop_idx:02d}.png"
+            )
             pix_crop = page.get_pixmap(clip=clip_rect, dpi=300)
             png_bytes = pix_crop.tobytes("png")
             perm_crop_path.write_bytes(png_bytes)
@@ -260,7 +271,10 @@ class Parser:
                 pix_full = page.get_pixmap(dpi=300)
                 pix_full.save(str(perm_full_path))
                 full_page_paths[page_no] = perm_full_path.as_posix()
-                print(f"[Parser] Saved permanent full-page screenshot: {perm_full_path}", flush=True)
+                print(
+                    f"[Parser] Saved permanent full-page screenshot: {perm_full_path}",
+                    flush=True,
+                )
 
             raw_page_text = page.get_text("text").strip()
             ordered_visual_meta.append(
@@ -271,26 +285,27 @@ class Parser:
                     "page_text": raw_page_text,
                 }
             )
-            print(f"[Parser] Saved permanent {label} crop (order #{len(ordered_visual_meta)}): {perm_crop_path}", flush=True)
+            print(
+                f"[Parser] Saved permanent {label} crop (order #{len(ordered_visual_meta)}): {perm_crop_path}",
+                flush=True,
+            )
             return png_bytes
 
-        # 找出 raw_md_text 中所有既有的圖片標記（依閱讀順序）
         md_img_matches = list(re.finditer(r"!\[(.*?)\]\((.*?)\)", raw_md_text))
         pic_idx = 0
-        # 記錄 Markdown 文字替換指令：(start, end, replacement_str)
         md_edits: List[tuple[int, int, str]] = []
 
-        # 找出 raw_md_text 中所有 Markdown 表格區塊（依閱讀順序）
-        md_table_matches = list(re.finditer(r"(?:^\|.*\|\s*$\n?)+", raw_md_text, flags=re.MULTILINE))
+        md_table_matches = list(
+            re.finditer(r"(?:^\|.*\|\s*$\n?)+", raw_md_text, flags=re.MULTILINE)
+        )
         tbl_idx = 0
 
-        # =========================================================================
-        # 2. 嚴格依照文件閱讀順序（iterate_items）處理每個圖片與表格
-        # =========================================================================
         for item, _ in result.document.iterate_items():
             # --- 情況 A：PictureItem ---
             if isinstance(item, PictureItem):
-                match = md_img_matches[pic_idx] if pic_idx < len(md_img_matches) else None
+                match = (
+                    md_img_matches[pic_idx] if pic_idx < len(md_img_matches) else None
+                )
                 pic_idx += 1
 
                 if not getattr(item, "prov", None):
@@ -311,14 +326,11 @@ class Parser:
                     page_height - bbox.b,
                 )
 
-                # 排除頁首 Logo
                 if raw_pic_rect.y1 < page_height * 0.13:
                     if match:
                         md_edits.append((match.start(), match.end(), ""))
                     continue
 
-                # 排除「純文字雙語段落被 Docling 誤認成 PictureItem」（例如第 5 頁）：
-                # 若該區域內幾乎沒有向量線條/點陣圖，卻有超過 250 字的純文字，視為誤判文字塊
                 pic_text = page.get_text("text", clip=raw_pic_rect).strip()
                 has_raster = any(
                     r.intersects(raw_pic_rect)
@@ -326,7 +338,8 @@ class Parser:
                     for r in page.get_image_rects(img_info[0])
                 )
                 drawings_in_pic = [
-                    d for d in page.get_drawings()
+                    d
+                    for d in page.get_drawings()
                     if d.get("color") is not None and raw_pic_rect.intersects(d["rect"])
                 ]
                 if len(pic_text) > 250 and not has_raster and len(drawings_in_pic) < 4:
@@ -342,14 +355,17 @@ class Parser:
 
                 png_bytes = _save_visual_pair(page_no, page, clip_rect, "PictureItem")
 
-                # 覆寫 tmp/imgs 內的對應圖片為 300 DPI 高畫質截圖
                 if match:
                     img_filename = Path(unquote(match.group(2))).name
                     (imgs_dir / img_filename).write_bytes(png_bytes)
 
             # --- 情況 B：TableItem ---
             elif isinstance(item, TableItem):
-                tbl_match = md_table_matches[tbl_idx] if tbl_idx < len(md_table_matches) else None
+                tbl_match = (
+                    md_table_matches[tbl_idx]
+                    if tbl_idx < len(md_table_matches)
+                    else None
+                )
                 tbl_idx += 1
 
                 if not getattr(item, "prov", None):
@@ -370,14 +386,19 @@ class Parser:
                 if _is_already_captured(page_no, tbl_rect):
                     continue
 
-                # 文字密度護欄：排除純條文與長明細資料表（第 7、9、10 頁等）
                 tbl_text = page.get_text("text", clip=tbl_rect).strip()
                 tbl_lines = [ln.strip() for ln in tbl_text.splitlines() if ln.strip()]
-                avg_line_len = (sum(len(ln) for ln in tbl_lines) / len(tbl_lines)) if tbl_lines else 0
+                avg_line_len = (
+                    (sum(len(ln) for ln in tbl_lines) / len(tbl_lines))
+                    if tbl_lines
+                    else 0
+                )
                 if len(tbl_text) > 550 and avg_line_len > 18:
                     continue
 
-                step_boxes, arrow_diagonals, img_rects = _get_page_vector_features(page_no, page)
+                step_boxes, arrow_diagonals, img_rects = _get_page_vector_features(
+                    page_no, page
+                )
 
                 inner_tbl_rect = fitz.Rect(
                     tbl_rect.x0 + 4,
@@ -386,19 +407,27 @@ class Parser:
                     tbl_rect.y1 - 4,
                 )
                 boxes_inside = [
-                    r for r in step_boxes
-                    if inner_tbl_rect.contains(fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))
+                    r
+                    for r in step_boxes
+                    if inner_tbl_rect.contains(
+                        fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+                    )
                 ]
                 arrows_inside = [
-                    r for r in arrow_diagonals
-                    if inner_tbl_rect.contains(fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))
+                    r
+                    for r in arrow_diagonals
+                    if inner_tbl_rect.contains(
+                        fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+                    )
                 ]
                 imgs_inside = [
-                    r for r in img_rects
-                    if tbl_rect.contains(fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))
+                    r
+                    for r in img_rects
+                    if tbl_rect.contains(
+                        fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+                    )
                 ]
 
-                # 流程圖判斷：必須有實體嵌入圖，或「>= 3 個獨立步驟方框」且「>= 2 個向量箭頭斜線」
                 if imgs_inside or (len(boxes_inside) >= 3 and len(arrows_inside) >= 2):
                     margin = 4.0
                     clip_rect = fitz.Rect(
@@ -409,134 +438,36 @@ class Parser:
                     )
                     clip_rect.intersect(page.rect)
 
-                    png_bytes = _save_visual_pair(page_no, page, clip_rect, "Vector-in-Table")
-                    flow_img_name = f"table_flow_p{page_no:03d}_{page_crop_counter[page_no]:02d}.png"
+                    png_bytes = _save_visual_pair(
+                        page_no, page, clip_rect, "Vector-in-Table"
+                    )
+                    flow_img_name = (
+                        f"table_flow_p{page_no:03d}_{page_crop_counter[page_no]:02d}.png"
+                    )
                     (imgs_dir / flow_img_name).write_bytes(png_bytes)
 
-                    # 在該表格的原始 Markdown 位置後方緊接插入流程圖標記，維持 100% 文件閱讀順序
                     if tbl_match:
                         insert_pos = tbl_match.end()
                         md_edits.append(
-                            (insert_pos, insert_pos, f"\n![Table Flowchart Page {page_no}]({flow_img_name})\n")
+                            (
+                                insert_pos,
+                                insert_pos,
+                                f"\n![Table Flowchart Page {page_no}]({flow_img_name})\n",
+                            )
                         )
                     else:
-                        raw_md_text += f"\n\n![Table Flowchart Page {page_no}]({flow_img_name})\n"
+                        raw_md_text += (
+                            f"\n\n![Table Flowchart Page {page_no}]({flow_img_name})\n"
+                        )
 
-        # 由後往前套用所有位置編輯，確保索引位置完全不偏移
-        for start, end, replacement in sorted(md_edits, key=lambda x: x[0], reverse=True):
+        for start, end, replacement in sorted(
+            md_edits, key=lambda x: x[0], reverse=True
+        ):
             raw_md_text = raw_md_text[:start] + replacement + raw_md_text[end:]
 
         raw_md_path.write_text(raw_md_text, encoding="utf-8")
         doc.close()
         return raw_md_text, ordered_visual_meta
-    
-    """def _step2_docling_convert(
-        self,
-        pdf_path: Path,
-        raw_md_path: Path,
-        imgs_dir: Path,
-        doc_stem: str,
-    ) -> tuple[str, List[Dict[str, object]]]:
-        
-        #階段 2：
-        #1. 執行 Docling AI 版面解析並用 PyMuPDF 300 DPI 高畫質重繪局部 PictureItem。
-        #2. 獨立遍歷 PictureItem，將「300 DPI 局部裁切圖」與「250 DPI 整頁截圖」存入 data/page_images/，
-        #   並依出現順序回傳每張圖對應的雙圖永久路徑清單（ordered_visual_meta）。
-        
-        imgs_dir.mkdir(parents=True, exist_ok=True)
-        result = self.converter.convert(str(pdf_path))
-
-        result.document.save_as_markdown(
-            filename=raw_md_path,
-            artifacts_dir=imgs_dir,
-            image_mode=ImageRefMode.REFERENCED,
-        )
-        raw_md_text = raw_md_path.read_text(encoding="utf-8")
-
-        doc = fitz.open(str(pdf_path))
-
-        picture_items = [
-            item
-            for item, _ in result.document.iterate_items()
-            if isinstance(item, PictureItem)
-        ]
-        print(f"[Parser] Docling detected {len(picture_items)} PictureItem(s) in {doc_stem}.")
-
-        doc_hash = hashlib.md5(doc_stem.encode("utf-8")).hexdigest()[:8]
-        permanent_save_dir = PAGE_IMAGES_DIR / f"{doc_stem}_{doc_hash}"
-
-        full_page_paths: Dict[int, str] = {}
-        page_crop_counter: Dict[int, int] = {}
-        # 按 PictureItem 出現順序記錄每張圖的 {"page": int, "crop_image": str, "full_image": str}
-        ordered_visual_meta: List[Dict[str, object]] = []
-
-        # 1. 儲存永久局部裁切圖與整頁截圖
-        for pic_item in picture_items:
-            if not pic_item.prov:
-                ordered_visual_meta.append({})
-                continue
-            prov = pic_item.prov[0]
-            page_no = prov.page_no
-            page = doc[page_no - 1]
-            page_height = page.rect.height
-            bbox = prov.bbox
-
-            clip_rect = fitz.Rect(
-                bbox.l,
-                page_height - bbox.t,
-                bbox.r,
-                page_height - bbox.b,
-            )
-            clip_rect.intersect(page.rect)
-
-            permanent_save_dir.mkdir(parents=True, exist_ok=True)
-            page_crop_counter[page_no] = page_crop_counter.get(page_no, 0) + 1
-            crop_idx = page_crop_counter[page_no]
-
-            # 儲存 300 DPI 局部裁切圖至永久資料夾
-            perm_crop_path = permanent_save_dir / f"page_{page_no:03d}_crop_{crop_idx:02d}.png"
-            pix_crop = page.get_pixmap(clip=clip_rect, dpi=300)
-            pix_crop.save(str(perm_crop_path))
-
-            # 儲存 250 DPI 整頁截圖至永久資料夾（每頁僅存一次）
-            if page_no not in full_page_paths:
-                perm_full_path = permanent_save_dir / f"page_{page_no:03d}_full.png"
-                pix_full = page.get_pixmap(dpi=300)
-                pix_full.save(str(perm_full_path))
-                full_page_paths[page_no] = perm_full_path.as_posix()
-                print(f"[Parser] Saved permanent full-page screenshot: {perm_full_path}")
-            raw_page_text = page.get_text("text").strip()
-            ordered_visual_meta.append(
-                {
-                    "page": page_no,
-                    "crop_image": perm_crop_path.as_posix(),
-                    "full_image": full_page_paths[page_no],
-                    "page_text": raw_page_text,
-                }
-            )
-            print(f"[Parser] Saved permanent cropped picture: {perm_crop_path}")
-
-        # 2. 同步覆寫 tmp/imgs 內的佔位圖供 _step4 VLM 生成圖說
-        exported_imgs = sorted(imgs_dir.glob("*.png"))
-        for pic_item, tmp_img_file in zip(picture_items, exported_imgs):
-            if not pic_item.prov:
-                continue
-            prov = pic_item.prov[0]
-            page = doc[prov.page_no - 1]
-            page_height = page.rect.height
-            bbox = prov.bbox
-            clip_rect = fitz.Rect(
-                bbox.l,
-                page_height - bbox.t,
-                bbox.r,
-                page_height - bbox.b,
-            )
-            clip_rect.intersect(page.rect)
-            pix = page.get_pixmap(clip=clip_rect, dpi=300)
-            pix.save(str(tmp_img_file))
-
-        doc.close()
-        return raw_md_text, ordered_visual_meta"""
 
     def _step3_unbox_long_cells(
         self, md_text: str, unboxed_md_path: Path, max_cell_len: int = 250
@@ -609,7 +540,8 @@ class Parser:
         ordered_visual_meta: List[Dict[str, object]] | None = None,
     ) -> str:
         """
-        階段 4：生成圖片 VLM 描述，並在「每一個描述的正上方」嵌入該張裁切圖與整頁截圖的永久路徑。
+        階段 4：生成圖片 VLM 描述，並在「每一個描述的正上方」嵌入該張裁切圖與整頁截圖的永久路徑，
+        同時將圖片連結指向永久裁切圖路徑（避免伺服器重啟清空 tmp 後永久 .md 破圖）。
         """
         pattern = r"!\[(.*?)\]\((.*?)\)"
         imgs_dir = doc_tmp_dir / "imgs"
@@ -636,6 +568,9 @@ class Parser:
             if img_index < len(ordered_visual_meta) and ordered_visual_meta[img_index]:
                 meta_dict = dict(ordered_visual_meta[img_index])
                 raw_page_text = meta_dict.pop("page_text", "無") or "無"
+                # 優先使用永久裁切圖路徑作為最終 Markdown 圖片連結
+                if meta_dict.get("crop_image"):
+                    display_path = str(meta_dict["crop_image"])
 
             caption = self._get_description_for_img(
                 img_data_url,
@@ -643,9 +578,7 @@ class Parser:
                 thread_id=thread_id,
             )
 
-            # 取出該張圖片對應的永久裁切圖與整頁截圖路徑，放在此描述正上方
             meta_tag = ""
-            #if img_index < len(ordered_visual_meta) and ordered_visual_meta[img_index]:
             if meta_dict:
                 meta_json = json.dumps(meta_dict, ensure_ascii=False)
                 meta_tag = f"<!-- PAGE_VISUAL_META: {meta_json} -->\n"
@@ -684,20 +617,13 @@ class Parser:
             final_md_path = doc_tmp_dir / "04_final_with_vlm.md"
 
             try:
-                # 階段 1：去外框並存檔
                 processed_pdf = self._step1_remove_watermarks(
                     file_path, cleaned_pdf_path
                 )
-
-                # 階段 2：Docling AI OCR 解析 + 局部高畫質裁切 + 流程圖頁整頁截圖
                 raw_md, ordered_visual_meta = self._step2_docling_convert(
                     processed_pdf, raw_md_path, imgs_dir, stem
                 )
-
-                # 階段 3：後處理拆框並存檔
                 unboxed_md = self._step3_unbox_long_cells(raw_md, unboxed_md_path)
-
-                # 階段 4：VLM 生成圖片描述，並在每段描述上方嵌入雙圖永久路徑
                 final_content = self._step4_attach_vlm_captions(
                     unboxed_md,
                     doc_tmp_dir,

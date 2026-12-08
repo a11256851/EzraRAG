@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>AI 知識庫系統 - LangChain Agent</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline-variant": "#c3c6d7",
+            "primary": "#004ac6",
+            "primary-fixed-dim": "#b4c5ff",
+            "secondary": "#6b38d4",
+            "inverse-surface": "#2d3133",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#e9ddff",
+            "surface-container-highest": "#e0e3e5",
+            "primary-container": "#2563eb",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-high": "#e6e8ea",
+            "on-tertiary-container": "#eef0ff",
+            "background": "#f7f9fb",
+            "on-surface-variant": "#434655",
+            "on-primary-container": "#eeefff",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#191c1e",
+            "on-tertiary-fixed": "#131b2e",
+            "on-secondary-fixed-variant": "#5516be",
+            "on-primary-fixed-variant": "#003ea8",
+            "inverse-primary": "#b4c5ff",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "primary-fixed": "#dbe1ff",
+            "inverse-on-surface": "#eff1f3",
+            "tertiary-fixed": "#dae2fd",
+            "on-secondary": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface-container": "#eceef0",
+            "on-tertiary": "#ffffff",
+            "surface": "#f7f9fb",
+            "surface-tint": "#0053db",
+            "on-secondary-container": "#fffbff",
+            "error-container": "#ffdad6",
+            "tertiary": "#4d556b",
+            "secondary-fixed-dim": "#d0bcff",
+            "tertiary-fixed-dim": "#bec6e0",
+            "surface-dim": "#d8dadc",
+            "surface-bright": "#f7f9fb",
+            "on-primary-fixed": "#00174b",
+            "outline": "#737686",
+            "surface-variant": "#e0e3e5",
+            "tertiary-container": "#656d84",
+            "secondary-container": "#8455ef",
+            "on-background": "#191c1e",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#23005c",
+            "on-error": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "section-padding": "2rem",
+            "container-max": "1200px",
+            "stack-gap": "1rem",
+            "gutter": "1.5rem",
+            "sidebar-width": "280px"
+          },
+          fontFamily: {
+            "body-md": ["Geist", "sans-serif"],
+            "label-sm": ["JetBrains Mono", "monospace"],
+            "display-lg": ["Geist", "sans-serif"],
+            "body-lg": ["Geist", "sans-serif"],
+            "headline-md": ["Geist", "sans-serif"],
+            "headline-md-mobile": ["Geist", "sans-serif"]
+          },
+          fontSize: {
+            "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+            "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-md-mobile": ["20px", { lineHeight: "28px", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap');
+    @font-face {
+      font-family: 'Geist';
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-400-normal.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-600-normal.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-700-normal.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .chat-bubble-ai {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-active {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-left: 4px solid #004ac6;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    /* Desktop sidebar collapse */
+    @media (min-width: 768px) {
+      #sidebar.desktop-collapsed {
+        width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-background dark:bg-[#111315] text-on-background dark:text-gray-100 h-screen flex overflow-hidden transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity" onclick="closeMobileSidebar()"></div>
+
+  <!-- SideNavBar -->
+  <aside id="sidebar" class="bg-inverse-surface fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-all duration-300 flex flex-col h-full w-sidebar-width py-6 px-4 shrink-0 z-50 text-surface-container-highest">
+    <div class="mb-6 px-2 flex items-center justify-between whitespace-nowrap">
+      <h2 id="sidebar-brand-title" class="text-headline-md font-headline-md text-surface-container-lowest">AI 知識庫系統</h2>
+      <button class="md:hidden text-surface-container-highest hover:text-white p-1" onclick="closeMobileSidebar()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto pr-1 space-y-1 flex flex-col">
+      <button id="new-chat-btn" onclick="resetChat()" class="w-full bg-primary text-on-primary flex items-center gap-3 px-4 py-3 rounded-lg mb-4 hover:opacity-90 transition-opacity shadow-sm cursor-pointer whitespace-nowrap">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        <span id="reset-btn-text" class="font-body-md text-body-md font-bold">重整對話</span>
+      </button>
+
+      <div id="sidebar-history-title" class="font-label-sm text-label-sm text-outline px-4 mb-2 mt-2 uppercase whitespace-nowrap">歷史紀錄</div>
+
+      <!-- Dynamic Chat History List -->
+      <div id="history-list" class="space-y-1 flex-1 overflow-y-auto"></div>
+    </nav>
+
+    <div class="mt-auto pt-4 border-t border-white/10 space-y-1 whitespace-nowrap">
+      <button id="settings-btn" onclick="openSettingsModal()" class="w-full text-surface-container-highest opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">settings</span>
+        <span id="settings-btn-text" class="font-body-md text-body-md truncate">系統設定</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main id="main-content" class="flex-1 flex flex-col relative w-full h-full min-w-0">
+
+    <!-- TopAppBar -->
+    <header class="flex items-center justify-between px-4 md:px-6 py-3 border-b border-outline-variant/40 dark:border-gray-800 bg-surface-container-lowest/80 dark:bg-[#16181b]/80 backdrop-blur-md z-20">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="p-2 text-on-surface-variant dark:text-gray-300 rounded-full hover:bg-surface-container-highest dark:hover:bg-gray-800 transition-colors cursor-pointer" title="Toggle Sidebar">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+        <h1 id="ui-title" class="text-lg font-semibold text-on-surface dark:text-gray-100 tracking-tight">LangChain Agent</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="lang-btn" onclick="toggleLanguage()" class="bg-surface-container-low dark:bg-gray-800 hover:bg-surface-container-high dark:hover:bg-gray-700 text-on-surface dark:text-gray-200 px-3.5 py-1.5 rounded-full text-xs font-label-sm font-medium border border-outline-variant/50 dark:border-gray-700 transition-colors cursor-pointer">
+          EN
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Flow Area -->
+    <div id="chat-scroll-container" class="flex-1 overflow-y-auto pb-40 px-4 md:px-section-padding scroll-smooth">
+      <div id="messages" class="max-w-container-max mx-auto flex flex-col gap-6 pt-6">
+        <!-- Messages rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- Bottom Input Area -->
+    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-background dark:from-[#111315] via-background dark:via-[#111315] to-transparent pt-8 pb-6 px-4 md:px-section-padding z-30">
+      <div class="max-w-container-max mx-auto relative">
+        <div class="bg-surface-container-lowest dark:bg-[#1e2124] rounded-[1.5rem] border border-outline-variant dark:border-gray-700 shadow-sm flex flex-col p-2 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition-all duration-300">
+          
+          <textarea id="question" class="w-full bg-transparent border-none focus:ring-0 resize-none px-4 py-3 font-body-md text-body-md text-on-surface dark:text-gray-100 placeholder-outline min-h-[56px] max-h-[200px]" placeholder="輸入您的問題..." rows="1"></textarea>
+
+          <div class="flex justify-between items-center px-2 pb-1 pt-2 relative">
+            <!-- Left File Upload Button -->
+            <div class="flex items-center gap-1">
+              <input type="file" id="file-input" class="hidden" multiple accept=".pdf,.txt,.md" onchange="handleFileSelect(event)" />
+              <button id="upload-btn" type="button" onclick="document.getElementById('file-input').click()" title="上傳檔案" class="p-2 text-on-surface-variant dark:text-gray-400 hover:bg-surface-container-highest dark:hover:bg-gray-700 hover:text-primary rounded-full transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-40">
+                <span class="material-symbols-outlined text-[20px]">attach_file</span>
+                <span id="upload-btn-label" class="text-xs hidden sm:inline">上傳檔案</span>
+              </button>
+            </div>
+
+            <!-- Right Model Selector & Send Button -->
+            <div class="flex items-center gap-2">
+              <div class="relative" id="model-selector-wrapper">
+                <!-- Dropdown Menu -->
+                <div id="model-dropdown" class="hidden absolute bottom-full mb-3 w-[320px] sm:w-[340px] bg-surface-container-lowest dark:bg-[#1e2124] rounded-2xl shadow-xl border border-outline-variant/60 dark:border-gray-700 p-3 z-50 transition-all right-0">
+                  <div class="px-3 py-2 border-b border-surface-variant dark:border-gray-700 mb-2">
+                    <div class="flex items-center justify-between relative">
+                      <span id="model-menu-title" class="font-medium text-on-surface dark:text-gray-100 text-[14px]">選擇模型 (Select Model)</span>
+                      <span class="text-[11px] font-label-sm text-outline uppercase tracking-wider">v2.5</span>
+                    </div>
+                    <p id="model-menu-subtitle" class="text-[12px] text-on-surface-variant dark:text-gray-400 mt-0.5">針對不同任務選用最適合的最佳化模型</p>
+                  </div>
+                  <div id="model-options-list" class="space-y-1"></div>
+                </div>
+
+                <!-- Trigger Button -->
+                <button id="model-trigger-btn" type="button" class="relative flex items-center bg-primary/10 border border-primary text-primary dark:text-primary-fixed-dim rounded-full px-3 py-1.5 transition-colors cursor-pointer hover:bg-primary/15">
+                  <span id="selected-model-icon" class="material-symbols-outlined text-[18px] mr-1.5">auto_awesome</span>
+                  <span id="selected-model-name" class="text-label-sm font-label-sm font-medium pr-5">GPT-4 Omni</span>
+                  <span id="model-chevron" class="material-symbols-outlined text-[16px] absolute right-2 transition-transform duration-200">expand_less</span>
+                </button>
+              </div>
+
+              <!-- Send Button -->
+              <button id="send-btn" type="button" onclick="sendMessage()" class="bg-primary text-on-primary h-10 px-4 rounded-full flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-40 transition-opacity shadow-sm shrink-0 cursor-pointer">
+                <span id="send-text" class="text-sm font-medium hidden sm:inline">發送</span>
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">send</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-2.5">
+          <p id="disclaimer-text" class="font-label-sm text-label-sm text-outline">AI 可能會產生錯誤資訊，請核對重要內容。</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal (包含深色模式切換 & 清除知識庫功能) -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest dark:bg-[#1e2124] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-outline-variant/50 dark:border-gray-700">
+      <div class="flex items-center justify-between pb-4 border-b border-surface-variant dark:border-gray-700">
+        <h3 id="modal-settings-title" class="text-lg font-semibold text-on-surface dark:text-white">系統設定</h3>
+        <button onclick="closeSettingsModal()" class="text-outline hover:text-on-surface dark:hover:text-white p-1 rounded-lg cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="py-5 space-y-5">
+        <!-- Dark Mode Toggle -->
+        <div class="flex items-center justify-between">
+          <div>
+            <p id="theme-setting-title" class="font-medium text-sm text-on-surface dark:text-gray-100">深色外觀</p>
+            <p id="theme-setting-desc" class="text-xs text-on-surface-variant dark:text-gray-400">切換介面亮色與暗色主題</p>
+          </div>
+          <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-3.5 py-1.5 rounded-lg border border-outline-variant dark:border-gray-600 text-xs font-medium hover:bg-surface-container dark:hover:bg-gray-700 cursor-pointer">
+            切換主題
+          </button>
+        </div>
+
+        <!-- Clear Knowledge Base (/api/clear) -->
+        <div class="flex items-center justify-between pt-4 border-t border-surface-variant/60 dark:border-gray-700/60">
+          <div class="pr-3">
+            <p id="clear-btn-text" class="font-medium text-sm text-error">清除知識庫</p>
+            <p id="clear-setting-desc" class="text-xs text-on-surface-variant dark:text-gray-400">刪除所有已上傳文本、向量庫與 BM25 索引</p>
+          </div>
+          <button id="clear-btn" onclick="clearDatabase()" class="px-3.5 py-1.5 rounded-lg bg-error/10 text-error text-xs font-medium hover:bg-error/20 disabled:opacity-40 shrink-0 cursor-pointer">
+            執行清除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 狀態與多語系字典 (State & i18n)
+    // ==========================================
+    let threadId = generateThreadId();
+    let currentLang = "zh-TW";
+    let selectedModelId = "gpt-4o";
+    let isModelMenuOpen = false;
+    let chatHistory = JSON.parse(localStorage.getItem("chatHistory") || "{}");
+
+    const MODELS = [
+      { id: "gpt-4o", name: "GPT-4 Omni", icon: "auto_awesome", badge: "預設", desc: "最強推理與多模態旗艦模型" },
+      { id: "gpt-4o-mini", name: "GPT-4o Mini", icon: "bolt", badge: null, desc: "輕量快速，適合日常對話任務" },
+      { id: "claude-3-5-sonnet", name: "Claude 3.5 Sonnet", icon: "terminal", badge: null, desc: "卓越程式碼生成與文字撰寫" },
+      { id: "gemini-1-5-pro", name: "Gemini 1.5 Pro", icon: "memory", badge: null, desc: "百萬級超長上下文理解" }
+    ];
+
+    const i18n = {
+      "zh-TW": {
+        brandTitle: "AI 知識庫系統",
+        title: "LangChain Agent",
+        langBtn: "EN",
+        resetBtn: "重整對話",
+        clearBtn: "清除知識庫",
+        clearActionBtn: "執行清除",
+        clearDesc: "刪除所有已上傳文本、向量庫與 BM25 索引",
+        settingsBtn: "系統設定",
+        themeTitle: "深色外觀",
+        themeDesc: "切換介面亮色與暗色主題",
+        themeToggle: "切換主題",
+        placeholder: "輸入您的問題... (Enter 發送，Shift + Enter 換行)",
+        sendBtn: "發送",
+        uploadTitle: "上傳檔案",
+        uploadLabel: "上傳檔案",
+        alertNoFile: "請先選取要上傳的檔案！",
+        uploadSuccess: "檔案儲存成功！已建立 Dense 與 Sparse 索引。",
+        uploadFail: "儲存失敗: ",
+        networkErr: "網路連線異常: ",
+        clearConfirm: "確定要全面清除知識庫嗎？這會刪除所有已上傳的文本、向量庫與 BM25 索引，且無法復原！",
+        clearSuccess: "知識庫已完全清空！",
+        clearFail: "清除失敗: ",
+        retrieving: "正在檢索知識庫...",
+        retrieved: "參考檢索到的本地知識：",
+        error: "出錯了：",
+        historyTitle: "歷史紀錄",
+        newThreadTitle: "新對話",
+        emptyHeading: "有什麼我可以協助您的嗎？",
+        emptySub: "您可以上傳 PDF / TXT / MD 文件建立本地知識庫，或直接輸入問題開始對話。",
+        disclaimer: "AI 可能會產生錯誤資訊，請核對重要內容。"
+      },
+      "en": {
+        brandTitle: "AI Knowledge Base",
+        title: "LangChain Agent",
+        langBtn: "中文",
+        resetBtn: "New Chat",
+        clearBtn: "Clear Database",
+        clearActionBtn: "Clear All",
+        clearDesc: "Delete all uploaded documents, vector store & BM25 indexes",
+        settingsBtn: "Settings",
+        themeTitle: "Dark Appearance",
+        themeDesc: "Switch between light and dark themes",
+        themeToggle: "Toggle Theme",
+        placeholder: "Ask a question... (Enter to send, Shift + Enter for newline)",
+        sendBtn: "Send",
+        uploadTitle: "Upload Files",
+        uploadLabel: "Upload",
+        alertNoFile: "Please select files to upload!",
+        uploadSuccess: "Files stored successfully! Dense and Sparse indexes created.",
+        uploadFail: "Storage failed: ",
+        networkErr: "Network error: ",
+        clearConfirm: "Are you sure you want to clear the knowledge base completely? This action cannot be undone!",
+        clearSuccess: "Knowledge base cleared successfully!",
+        clearFail: "Clear failed: ",
+        retrieving: "Retrieving knowledge base...",
+        retrieved: "Retrieved local context:",
+        error: "Error: ",
+        historyTitle: "Chat History",
+        newThreadTitle: "New Chat",
+        emptyHeading: "How can I help you today?",
+        emptySub: "Upload PDF, TXT, or MD files to build your knowledge base, or start asking questions below.",
+        disclaimer: "AI can make mistakes. Consider verifying important information."
+      }
+    };
+
+    function generateThreadId() {
+      return "web-session-" + Math.random().toString(36).substring(2, 11);
+    }
+
+    // ==========================================
+    // 2. UI 更新與多語系控制
+    // ==========================================
+    function updateUI() {
+      const t = i18n[currentLang];
+      document.getElementById("sidebar-brand-title").innerText = t.brandTitle;
+      document.getElementById("ui-title").innerText = t.title;
+      document.getElementById("lang-btn").innerText = t.langBtn;
+      document.getElementById("reset-btn-text").innerText = t.resetBtn;
+      document.getElementById("settings-btn-text").innerText = t.settingsBtn;
+      document.getElementById("modal-settings-title").innerText = t.settingsBtn;
+      document.getElementById("theme-setting-title").innerText = t.themeTitle;
+      document.getElementById("theme-setting-desc").innerText = t.themeDesc;
+      document.getElementById("theme-toggle-btn").innerText = t.themeToggle;
+      document.getElementById("clear-btn-text").innerText = t.clearBtn;
+      document.getElementById("clear-setting-desc").innerText = t.clearDesc;
+      document.getElementById("clear-btn").innerText = t.clearActionBtn;
+      document.getElementById("question").placeholder = t.placeholder;
+      document.getElementById("send-text").innerText = t.sendBtn;
+      document.getElementById("upload-btn").title = t.uploadTitle;
+      document.getElementById("upload-btn-label").innerText = t.uploadLabel;
+      document.getElementById("sidebar-history-title").innerText = t.historyTitle;
+      document.getElementById("disclaimer-text").innerText = t.disclaimer;
+
+      // 若目前畫面處於空對話狀態，同步更新空狀態提示文字
+      if (!chatHistory[threadId] || !chatHistory[threadId].messages || chatHistory[threadId].messages.length === 0) {
+        renderEmptyState();
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "zh-TW" ? "en" : "zh-TW";
+      updateUI();
+      renderHistoryList();
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle("dark");
+    }
+
+    function openSettingsModal() {
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // 3. 側邊欄與歷史紀錄管理
+    // ==========================================
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      if (window.innerWidth < 768) {
+        sidebar.classList.toggle("-translate-x-full");
+        backdrop.classList.toggle("hidden");
+      } else {
+        sidebar.classList.toggle("desktop-collapsed");
+      }
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      sidebar.classList.add("-translate-x-full");
+      backdrop.classList.add("hidden");
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById("history-list");
+      const t = i18n[currentLang];
+      list.innerHTML = "";
+
+      Object.keys(chatHistory).reverse().forEach(id => {
+        const thread = chatHistory[id];
+        const isActive = id === threadId;
+        const div = document.createElement("div");
+        div.className = `text-surface-container-highest opacity-75 hover:opacity-100 hover:bg-white/5 transition-all flex items-center justify-between px-3.5 py-2.5 rounded-lg group cursor-pointer ${isActive ? "nav-active" : ""}`;
+
+        const titleSpan = document.createElement("div");
+        titleSpan.className = "flex items-center gap-2.5 truncate flex-1";
+        titleSpan.innerHTML = `
+          <span class="material-symbols-outlined text-[18px] shrink-0">history</span>
+          <span class="font-body-md text-sm truncate">${escapeHTML(thread.title || t.newThreadTitle)}</span>
+        `;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "text-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded flex items-center justify-center shrink-0";
+        delBtn.title = "Delete";
+        delBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">delete</span>`;
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          delete chatHistory[id];
+          localStorage.setItem("chatHistory", JSON.stringify(chatHistory));
+          if (id === threadId) {
+            resetChat();
+          } else {
+            renderHistoryList();
+          }
+        };
+
+        div.appendChild(titleSpan);
+        div.appendChild(delBtn);
+        div.onclick = () => {
+          loadThread(id);
+          if (window.innerWidth < 768) closeMobileSidebar();
+        };
+
+        list.appendChild(div);
+      });
+    }
+
+    function loadThread(id) {
+      threadId = id;
+      const messagesEl = document.getElementById("messages");
+      messagesEl.innerHTML = "";
+      const thread = chatHistory[id];
+
+      if (thread && thread.messages && thread.messages.length > 0) {
+        thread.messages.forEach(msg => {
+          appendMessage(msg.text, msg.sender, false, msg.context || "");
+        });
+      } else {
+        renderEmptyState();
+      }
+      renderHistoryList();
+    }
+
+    function saveMessageToStorage(text, sender, context = "") {
+      const t = i18n[currentLang];
+      if (!chatHistory[threadId]) {
+        chatHistory[threadId] = {
+          title: sender === "user" ? (text.length > 18 ? text.substring(0, 18) + "..." : text) : t.newThreadTitle,
+          messages: []
+        };
+      }
+      chatHistory[threadId].messages.push({ sender, text, context });
+      localStorage.setItem("chatHistory", JSON.stringify(chatHistory));
+      renderHistoryList();
+    }
+
+    function resetChat() {
+      threadId = generateThreadId();
+      renderEmptyState();
+      renderHistoryList();
+      if (window.innerWidth < 768) closeMobileSidebar();
+      document.getElementById("question").focus();
+    }
+
+    function renderEmptyState() {
+      const t = i18n[currentLang];
+      const messagesEl = document.getElementById("messages");
+      messagesEl.innerHTML = `
+        <div class="flex flex-col items-center justify-center text-center py-20 px-4 my-auto">
+          <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+            <span class="material-symbols-outlined text-[32px]">auto_awesome</span>
+          </div>
+          <h3 class="text-xl font-semibold text-on-surface dark:text-white mb-2">${t.emptyHeading}</h3>
+          <p class="text-sm text-on-surface-variant dark:text-gray-400 max-w-md">${t.emptySub}</p>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 4. 模型選擇器控制
+    // ==========================================
+    function renderModelSelector() {
+      const current = MODELS.find(m => m.id === selectedModelId) || MODELS[0];
+      document.getElementById("selected-model-icon").innerText = current.icon;
+      document.getElementById("selected-model-name").innerText = current.name;
+
+      const dropdown = document.getElementById("model-dropdown");
+      const chevron = document.getElementById("model-chevron");
+      if (isModelMenuOpen) {
+        dropdown.classList.remove("hidden");
+        chevron.style.transform = "rotate(180deg)";
+      } else {
+        dropdown.classList.add("hidden");
+        chevron.style.transform = "rotate(0deg)";
+      }
+
+      const list = document.getElementById("model-options-list");
+      list.innerHTML = "";
+      MODELS.forEach(model => {
+        const isSelected = model.id === selectedModelId;
+        const item = document.createElement("div");
+        item.className = isSelected
+          ? "flex items-start justify-between p-2.5 rounded-xl bg-primary/5 dark:bg-primary/15 border border-primary/30 cursor-pointer transition-colors"
+          : "flex items-start justify-between p-2.5 rounded-xl hover:bg-surface-container-low dark:hover:bg-gray-800 transition-colors cursor-pointer";
+
+        item.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg ${isSelected ? "bg-primary/10 text-primary" : "bg-surface-container-high dark:bg-gray-700 text-on-surface-variant dark:text-gray-300"} flex items-center justify-center shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-[18px]">${model.icon}</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-medium text-[13px] text-on-surface dark:text-gray-100">${model.name}</span>
+                ${model.badge ? `<span class="text-[10px] px-1.5 py-0.2 bg-primary text-on-primary rounded-full font-label-sm">${model.badge}</span>` : ""}
+              </div>
+              <p class="text-[11px] text-on-surface-variant dark:text-gray-400 mt-0.5">${model.desc}</p>
+            </div>
+          </div>
+          ${isSelected ? '<span class="material-symbols-outlined text-primary text-[20px] shrink-0">check</span>' : ""}
+        `;
+
+        item.onclick = () => {
+          selectedModelId = model.id;
+          isModelMenuOpen = false;
+          renderModelSelector();
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById("model-trigger-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      isModelMenuOpen = !isModelMenuOpen;
+      renderModelSelector();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (isModelMenuOpen && !e.target.closest("#model-selector-wrapper")) {
+        isModelMenuOpen = false;
+        renderModelSelector();
+      }
+      if (e.target === document.getElementById("settings-modal")) {
+        closeSettingsModal();
+      }
+    });
+
+    // ==========================================
+    // 5. 檔案上傳與清除知識庫 API (/api/store, /api/clear)
+    // ==========================================
+    async function handleFileSelect(event) {
+      const files = event.target.files;
+      if (files.length === 0) return;
+
+      await uploadFiles(files);
+      event.target.value = "";
+    }
+
+    async function uploadFiles(files) {
+      const t = i18n[currentLang];
+      const uploadBtn = document.getElementById("upload-btn");
+
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append("files", files[i]);
+      }
+
+      uploadBtn.disabled = true;
+
+      try {
+        const response = await fetch("/api/store", {
+          method: "POST",
+          body: formData
+        });
+
+        const result = await response.json();
+        if (response.ok && result.status === "success") {
+          alert(t.uploadSuccess);
+        } else {
+          alert(t.uploadFail + (result.message || ""));
+        }
+      } catch (error) {
+        alert(t.networkErr + error.message);
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    }
+
+    async function clearDatabase() {
+      const t = i18n[currentLang];
+      if (!confirm(t.clearConfirm)) {
+        return;
+      }
+
+      const clearBtn = document.getElementById("clear-btn");
+      clearBtn.disabled = true;
+
+      try {
+        const response = await fetch("/api/clear", {
+          method: "POST"
+        });
+
+        const result = await response.json();
+        if (response.ok && result.status === "success") {
+          alert(t.clearSuccess);
+          closeSettingsModal();
+        } else {
+          alert(t.clearFail + (result.message || ""));
+        }
+      } catch (error) {
+        alert(t.networkErr + error.message);
+      } finally {
+        clearBtn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // 6. 串流對話 API (/api/chat) 與訊息渲染
+    // ==========================================
+    async function sendMessage() {
+      const t = i18n[currentLang];
+      const inputEl = document.getElementById("question");
+      const sendBtn = document.getElementById("send-btn");
+      const messagesEl = document.getElementById("messages");
+      const question = inputEl.value.trim();
+
+      if (!question) return;
+
+      // 若是第一則訊息，先清空空狀態歡迎畫面
+      if (!chatHistory[threadId] || !chatHistory[threadId].messages || chatHistory[threadId].messages.length === 0) {
+        messagesEl.innerHTML = "";
+      }
+
+      appendMessage(question, "user");
+      inputEl.value = "";
+      inputEl.style.height = "auto";
+      inputEl.disabled = true;
+      sendBtn.disabled = true;
+
+      let contextMessageEl = null;
+      let agentMessageContentEl = null;
+      let hasSplit = false;
+      let receivedBuffer = "";
+      let savedContextPart = "";
+
+      try {
+        const response = await fetch(
+          `/api/chat?question=${encodeURIComponent(question)}&thread_id=${encodeURIComponent(threadId)}&model=${encodeURIComponent(selectedModelId)}`
+        );
+
+        if (!response.ok) throw new Error(t.networkErr + response.status);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+
+        const agentMsgWrapper = createMessageWrapper("agent");
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          receivedBuffer += chunk;
+
+          if (!hasSplit) {
+            const splitterIndex = receivedBuffer.indexOf("|||CONTEXT_SPLITTER|||");
+
+            if (splitterIndex !== -1) {
+              const contextPart = receivedBuffer
+                .substring(0, splitterIndex)
+                .replace("[SEARCH_RESULTS]\n", "");
+              const agentPart = receivedBuffer.substring(
+                splitterIndex + "|||CONTEXT_SPLITTER|||".length
+              );
+
+              savedContextPart = contextPart.trim();
+
+              if (!contextMessageEl && savedContextPart) {
+                contextMessageEl = createContextElement();
+                agentMsgWrapper.appendChild(contextMessageEl);
+              }
+
+              if (contextMessageEl) {
+                if (savedContextPart) {
+                  updateContextElement(contextMessageEl, t.retrieved, savedContextPart);
+                } else {
+                  contextMessageEl.remove();
+                  contextMessageEl = null;
+                }
+              }
+
+              agentMessageContentEl = createAgentBubbleElement();
+              agentMessageContentEl.innerText = agentPart;
+              agentMsgWrapper.appendChild(agentMessageContentEl);
+
+              hasSplit = true;
+            } else {
+              if (!contextMessageEl) {
+                contextMessageEl = createContextElement();
+                agentMsgWrapper.appendChild(contextMessageEl);
+              }
+              const displayBuffer = receivedBuffer.replace("[SEARCH_RESULTS]\n", "");
+              updateContextElement(contextMessageEl, t.retrieving, displayBuffer);
+            }
+          } else {
+            agentMessageContentEl.innerText += chunk;
+          }
+
+          scrollToBottom();
+        }
+
+        // 若串流結束仍未出現分隔符，將緩衝區視為純文本回覆
+        if (!hasSplit && receivedBuffer.trim()) {
+          if (contextMessageEl) contextMessageEl.remove();
+          agentMessageContentEl = createAgentBubbleElement();
+          agentMessageContentEl.innerText = receivedBuffer;
+          agentMsgWrapper.appendChild(agentMessageContentEl);
+        }
+
+        if (agentMessageContentEl && agentMessageContentEl.innerText.trim()) {
+          appendCopyButton(agentMsgWrapper, agentMessageContentEl);
+          saveMessageToStorage(agentMessageContentEl.innerText, "agent", savedContextPart);
+        }
+      } catch (error) {
+        if (agentMessageContentEl) {
+          agentMessageContentEl.innerText += "\n" + t.error + error.message;
+        } else {
+          appendMessage(t.error + error.message, "agent");
+        }
+      } finally {
+        inputEl.disabled = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+        scrollToBottom();
+      }
+    }
+
+    function createMessageWrapper(sender) {
+      const messagesEl = document.getElementById("messages");
+      const wrapperDiv = document.createElement("div");
+
+      if (sender === "user") {
+        wrapperDiv.className = "flex flex-col items-end gap-1 w-full max-w-3xl ml-auto";
+        wrapperDiv.innerHTML = `
+          <div class="flex items-center gap-2 mb-1 text-on-surface-variant dark:text-gray-400 opacity-80 px-2">
+            <span class="font-label-sm text-label-sm">You</span>
+          </div>
+        `;
+      } else {
+        wrapperDiv.className = "flex flex-col items-start gap-2 w-full max-w-3xl mr-auto";
+      }
+
+      messagesEl.appendChild(wrapperDiv);
+      return wrapperDiv;
+    }
+
+    function createContextElement() {
+      const el = document.createElement("details");
+      el.open = true;
+      el.className = "w-full max-w-[90%] md:max-w-[80%] bg-surface-container-low dark:bg-[#191c1f] text-on-surface-variant dark:text-gray-300 text-xs rounded-xl border border-outline-variant/60 dark:border-gray-700 overflow-hidden";
+      return el;
+    }
+
+    function updateContextElement(el, titleText, bodyText) {
+      el.innerHTML = `
+        <summary class="px-4 py-2.5 font-semibold text-on-surface dark:text-gray-200 cursor-pointer select-none flex items-center gap-1.5 bg-surface-container/60 dark:bg-white/5">
+          <span class="material-symbols-outlined text-[16px] text-primary">database</span>
+          <span>${escapeHTML(titleText)}</span>
+        </summary>
+        <div class="px-4 py-3 whitespace-pre-wrap leading-relaxed border-t border-outline-variant/40 dark:border-gray-700/60 max-h-48 overflow-y-auto font-label-sm text-[11px]">${escapeHTML(bodyText)}</div>
+      `;
+    }
+
+    function createAgentBubbleElement() {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "bg-surface-container-lowest dark:bg-[#1e2124] text-on-surface dark:text-gray-100 px-6 py-4 rounded-xl rounded-tl-[4px] font-body-md text-body-md border border-surface-variant dark:border-gray-700 max-w-[90%] md:max-w-[80%] chat-bubble-ai whitespace-pre-wrap break-words leading-relaxed";
+      return msgDiv;
+    }
+
+    function appendCopyButton(wrapperDiv, contentEl) {
+      const actionBar = document.createElement("div");
+      actionBar.className = "flex gap-2 px-1";
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "p-1.5 text-outline hover:text-primary transition-colors rounded hover:bg-surface-container-highest dark:hover:bg-gray-800 cursor-pointer flex items-center";
+      copyBtn.title = "Copy";
+      copyBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">content_copy</span>`;
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(contentEl.innerText.trim()).then(() => {
+          const icon = copyBtn.querySelector("span");
+          icon.innerText = "check";
+          copyBtn.classList.add("text-green-600");
+          setTimeout(() => {
+            icon.innerText = "content_copy";
+            copyBtn.classList.remove("text-green-600");
+          }, 1500);
+        });
+      };
+      actionBar.appendChild(copyBtn);
+      wrapperDiv.appendChild(actionBar);
+    }
+
+    function appendMessage(text, sender, save = true, context = "") {
+      const t = i18n[currentLang];
+      const wrapperDiv = createMessageWrapper(sender);
+
+      if (sender === "user") {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = "bg-surface-container-high dark:bg-primary/20 text-tertiary dark:text-gray-100 px-5 py-3.5 rounded-xl rounded-tr-[4px] font-body-md text-body-md border border-surface-variant dark:border-primary/30 max-w-[85%] md:max-w-[70%] whitespace-pre-wrap break-words";
+        msgDiv.innerText = text;
+        wrapperDiv.appendChild(msgDiv);
+      } else {
+        if (context) {
+          const ctxEl = createContextElement();
+          ctxEl.open = false;
+          updateContextElement(ctxEl, t.retrieved, context);
+          wrapperDiv.appendChild(ctxEl);
+        }
+        const msgDiv = createAgentBubbleElement();
+        msgDiv.innerText = text;
+        wrapperDiv.appendChild(msgDiv);
+        appendCopyButton(wrapperDiv, msgDiv);
+      }
+
+      scrollToBottom();
+
+      if (save && (sender === "user" || sender === "agent")) {
+        saveMessageToStorage(text, sender, context);
+      }
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById("chat-scroll-container");
+      requestAnimationFrame(() => {
+        container.scrollTop = container.scrollHeight;
+      });
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Textarea 自動伸縮與 Enter 發送控制
+    const textarea = document.getElementById("question");
+    textarea.addEventListener("input", function () {
+      this.style.height = "auto";
+      this.style.height = Math.min(this.scrollHeight, 200) + "px";
+    });
+
+    textarea.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Initialize
+    updateUI();
+    renderModelSelector();
+    renderHistoryList();
+    renderEmptyState();
+  </script>
+</body>
+</html>
