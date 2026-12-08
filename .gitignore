@@ -23,7 +23,6 @@ src/agent/sparse/
 tmp/
 
 src/agent/reranker_models/
-src/agent/embedding_models/
 __pycache__/
 .env
 *.safetensors
