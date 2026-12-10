@@ -101,22 +101,20 @@ In the control panel, choose **啟動伺服器** to start the backend, then use 
 
 ### Windows Executable Launcher
 
-`Ezra_Server_Launcher.exe` is the Windows desktop launcher packaged from `server_gui.py` with PyInstaller. It provides the same control-panel functions as running `uv run python server_gui.py`. To build the executable from the repository root on Windows:
-
-```shell
-uv sync --dev
-uv run pyinstaller --noconfirm --clean --onefile --windowed --name Ezra_Server_Launcher server_gui.py
-```
-
-The output is `dist\Ezra_Server_Launcher.exe`. PyInstaller builds for the operating system on which it runs, so create the Windows executable on Windows.
-
-To update the launcher in the project root after changing `server_gui.py`, first close the running launcher, then run the build commands above. Copy the newly built executable over the existing one:
+`Ezra_Server_Launcher.exe` is the Windows desktop launcher packaged from `server_gui.py` with PyInstaller. It provides the same control-panel functions as running `uv run python server_gui.py`. To update the launcher from the repository root on Windows, first close any running copy of the executable, then run:
 
 ```powershell
-Copy-Item -Path .\dist\Ezra_Server_Launcher.exe -Destination .\Ezra_Server_Launcher.exe -Force
+uv sync --dev
+uv run pyinstaller --noconfirm --onefile --windowed --name "Ezra_Server_Launcher" --distpath "." server_gui.py
 ```
 
-The root-level `Ezra_Server_Launcher.exe` is the updated launcher to distribute or run.
+The build replaces `Ezra_Server_Launcher.exe` in the project root. PyInstaller builds for the operating system on which it runs, so create the Windows executable on Windows. After confirming the build succeeded, remove its temporary build folders and generated spec files with:
+
+```powershell
+Remove-Item -Path "build", "dist", "*.spec" -Recurse -Force -ErrorAction SilentlyContinue
+```
+
+Run the cleanup command from the project root. It removes the generated `build` and `dist` folders and root-level `.spec` files; it does not remove `Ezra_Server_Launcher.exe`.
 
 The launcher does not bundle the Ezra backend or its Python environment. Place `Ezra_Server_Launcher.exe` in the project root, alongside `main.py`, `src/`, and `pages/`. It starts the backend with `.venv\Scripts\python.exe` when available, or with `uv` from `PATH`; if neither is available, the server cannot be started. Ollama must be installed and running for model inference. The launcher reads and saves its settings in the `config.json` beside the executable.
 
