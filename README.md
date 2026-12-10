@@ -143,22 +143,22 @@ The default server address is `http://127.0.0.1:9000`. The control panel saves s
 
 The server provides these pages:
 
-| Path | Purpose |
-| --- | --- |
-| `/` | Document question-answering page |
-| `/File_Management` | document management page |
+| Path               | Purpose                          |
+| ------------------ | -------------------------------- |
+| `/`                | Document question-answering page |
+| `/File_Management` | document management page         |
 
 The main API endpoints are:
 
-| Method and path | Purpose |
-| --- | --- |
-| `POST /api/store` | Upload and index one or more files as multipart form data (`files`) |
-| `GET /api/documents` | List stored documents; optionally filter with `keyword` or request a document's details with `filename` |
-| `GET /api/documents/{filename}/raw` | Retrieve the stored original file |
-| `GET /api/documents/{filename}/images/{image_name}` | Retrieve a captured PDF page or crop image |
-| `DELETE /api/documents/{filename}` | Delete a document, its indexes, and its related stored files |
-| `POST /api/delete` | Compatibility endpoint for deleting a document with a JSON `filename` |
-| `POST /api/clear` | Clear the indexes and stored document files |
-| `GET /api/chat` | Stream an answer for the required `question`; optionally pass `thread_id` and repeat `sources` to limit retrieval to selected filenames |
+| Method and path                                     | Purpose                                                                                                                                 |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/store`                                   | Upload and index one or more files as multipart form data (`files`)                                                                     |
+| `GET /api/documents`                                | List stored documents; optionally filter with `keyword` or request a document's details with `filename`                                 |
+| `GET /api/documents/{filename}/raw`                 | Retrieve the stored original file                                                                                                       |
+| `GET /api/documents/{filename}/images/{image_name}` | Retrieve a captured PDF page or crop image                                                                                              |
+| `DELETE /api/documents/{filename}`                  | Delete a document, its indexes, and its related stored files                                                                            |
+| `POST /api/delete`                                  | Compatibility endpoint for deleting a document with a JSON `filename`                                                                   |
+| `POST /api/clear`                                   | Clear the indexes and stored document files                                                                                             |
+| `GET /api/chat`                                     | Stream an answer for the required `question`; optionally pass `thread_id` and repeat `sources` to limit retrieval to selected filenames |
 
 `POST /api/clear` removes both indexes and stored originals, Markdown, and page images. Use it with care.

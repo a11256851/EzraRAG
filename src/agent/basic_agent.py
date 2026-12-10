@@ -2,9 +2,9 @@ import argparse
 import base64
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any, List
 from urllib.parse import unquote
 
@@ -29,6 +29,7 @@ def _load_configured_model() -> str:
         except Exception as e:
             print(f"[Warning] Failed to read model from config.json: {e}")
     return DEFAULT_OLLAMA_MODEL
+
 
 class LangChainAgentManager:
     def __init__(
@@ -115,9 +116,7 @@ class LangChainAgentManager:
             encoded_string = base64.b64encode(img_file.read()).decode("utf-8")
         ext = os.path.splitext(clean_path)[1].replace(".", "").lower()
         mime_type = (
-            f"image/{ext}"
-            if ext in ["png", "jpg", "jpeg", "webp"]
-            else "image/png"
+            f"image/{ext}" if ext in ["png", "jpg", "jpeg", "webp"] else "image/png"
         )
         return f"data:{mime_type};base64,{encoded_string}"
 

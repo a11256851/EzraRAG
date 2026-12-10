@@ -45,22 +45,20 @@ def _safe_print(*args, **kwargs):
 builtins.print = _safe_print
 
 import asyncio
+import json
+import os
+import shutil
+import socket
+import time
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime
-import os
-import json
-import socket
-
-
 from pathlib import Path
-import shutil
-import time
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote
 
+import uvicorn
 from fastapi import Body, FastAPI, File, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-import uvicorn
 
 from src.agent import (
     LangChainAgentManager,
@@ -82,7 +80,6 @@ PARSED_MD_DIR.mkdir(parents=True, exist_ok=True)
 
 TMP_MAX_AGE_SECONDS = 24 * 60 * 60  # 24 小時（86400 秒）
 TMP_CLEANUP_INTERVAL_SECONDS = 60 * 60  # 每 1 小時檢查一次
-
 
 
 def purge_expired_tmp_files(
@@ -240,8 +237,9 @@ async def store(request: Request, files: List[UploadFile] = File(...)):
                 )
                 continue
 
-            if safe_filename in seen_batch_filenames or retrieval_manager.document_exists(
-                safe_filename
+            if (
+                safe_filename in seen_batch_filenames
+                or retrieval_manager.document_exists(safe_filename)
             ):
                 file_results.append(
                     {
@@ -535,9 +533,9 @@ async def get_documents(
                     "raw_file_size_kb": size_kb,
                     "updated_at": updated_at,
                     "has_raw_file": raw_path.exists(),
-                    "raw_url": f"/api/documents/{encoded_doc}/raw"
-                    if raw_path.exists()
-                    else "",
+                    "raw_url": (
+                        f"/api/documents/{encoded_doc}/raw" if raw_path.exists() else ""
+                    ),
                     "md_content": md_content,
                     "images": images_list,
                 },
@@ -584,7 +582,10 @@ async def get_raw_document_file(filename: str):
     if not safe_filename or not raw_path.exists() or not raw_path.is_file():
         return JSONResponse(
             status_code=404,
-            content={"status": "not_found", "message": f"找不到原始檔案：'{safe_filename}'"},
+            content={
+                "status": "not_found",
+                "message": f"找不到原始檔案：'{safe_filename}'",
+            },
         )
 
     ext = raw_path.suffix.lower()
@@ -597,9 +598,7 @@ async def get_raw_document_file(filename: str):
 
     # 設定 inline 讓瀏覽器優先在頁面內預覽而非強制觸發下載
     encoded_name = quote(safe_filename)
-    headers = {
-        "Content-Disposition": f"inline; filename*=UTF-8''{encoded_name}"
-    }
+    headers = {"Content-Disposition": f"inline; filename*=UTF-8''{encoded_name}"}
     return FileResponse(path=str(raw_path), media_type=media_type, headers=headers)
 
 
@@ -619,10 +618,17 @@ async def get_document_extracted_image(filename: str, image_name: str):
     target_img = (img_dir / safe_image_name).resolve()
 
     # 確保目標路徑嚴格位於該文件的圖片資料夾內
-    if img_dir not in target_img.parents or not target_img.exists() or not target_img.is_file():
+    if (
+        img_dir not in target_img.parents
+        or not target_img.exists()
+        or not target_img.is_file()
+    ):
         return JSONResponse(
             status_code=404,
-            content={"status": "not_found", "message": f"找不到圖片：'{safe_image_name}'"},
+            content={
+                "status": "not_found",
+                "message": f"找不到圖片：'{safe_image_name}'",
+            },
         )
 
     return FileResponse(path=str(target_img), media_type="image/png")
@@ -881,10 +887,14 @@ async def _serve_multi_ips(ips: list[str], port: int):
             bound_urls.append(f"http://{display_host}:{port}")
         except OSError as e:
             sock.close()
-            print(f"[Warning][Server] 無法綁定 IP {ip}:{port}（該網卡可能未連線或非本機 IP，已自動略過）：{e}")
+            print(
+                f"[Warning][Server] 無法綁定 IP {ip}:{port}（該網卡可能未連線或非本機 IP，已自動略過）：{e}"
+            )
 
     if not sockets:
-        raise RuntimeError(f"設定的所有 IP ({', '.join(bind_ips)}) 皆無法在 Port {port} 綁定，請檢查網路狀態或設定檔。")
+        raise RuntimeError(
+            f"設定的所有 IP ({', '.join(bind_ips)}) 皆無法在 Port {port} 綁定，請檢查網路狀態或設定檔。"
+        )
 
     print(f"[Server] Listening on active endpoints: {', '.join(bound_urls)}")
 

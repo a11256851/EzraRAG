@@ -42,7 +42,10 @@ def load_app_config(config_path: Path) -> dict:
         return dict(DEFAULT_CONFIG)
     try:
         data = json.loads(config_path.read_text(encoding="utf-8"))
-        model = str(data.get("model", DEFAULT_CONFIG["model"])).strip() or DEFAULT_CONFIG["model"]
+        model = (
+            str(data.get("model", DEFAULT_CONFIG["model"])).strip()
+            or DEFAULT_CONFIG["model"]
+        )
         raw_ips = data.get("server_ips", DEFAULT_CONFIG["server_ips"])
         ips = []
         if isinstance(raw_ips, list):
@@ -85,11 +88,15 @@ class OllamaListWorker(QThread):
     def run(self):
         ollama_bin = shutil.which("ollama")
         if not ollama_bin:
-            self.finished_signal.emit([], "找不到 ollama 指令，請確認已安裝 Ollama 或手動輸入模型名稱。")
+            self.finished_signal.emit(
+                [], "找不到 ollama 指令，請確認已安裝 Ollama 或手動輸入模型名稱。"
+            )
             return
 
         try:
-            creation_flags = subprocess.CREATE_NO_WINDOW if platform.system() == "Windows" else 0
+            creation_flags = (
+                subprocess.CREATE_NO_WINDOW if platform.system() == "Windows" else 0
+            )
             proc = subprocess.run(
                 [ollama_bin, "list"],
                 capture_output=True,
@@ -116,11 +123,17 @@ class OllamaListWorker(QThread):
                     models.append(model_name)
 
             if models:
-                self.finished_signal.emit(models, f"已從本機 Ollama 載入 {len(models)} 個模型。")
+                self.finished_signal.emit(
+                    models, f"已從本機 Ollama 載入 {len(models)} 個模型。"
+                )
             else:
-                self.finished_signal.emit([], "本機尚未安裝任何 Ollama 模型，可手動輸入名稱。")
+                self.finished_signal.emit(
+                    [], "本機尚未安裝任何 Ollama 模型，可手動輸入名稱。"
+                )
         except subprocess.TimeoutExpired:
-            self.finished_signal.emit([], "執行 ollama list 逾時，請確認 Ollama 服務狀態或手動輸入。")
+            self.finished_signal.emit(
+                [], "執行 ollama list 逾時，請確認 Ollama 服務狀態或手動輸入。"
+            )
         except Exception as e:
             self.finished_signal.emit([], f"讀取模型清單發生錯誤：{e}")
 
@@ -147,7 +160,9 @@ class SettingsDialog(QDialog):
 
         form_layout = QFormLayout()
         form_layout.setSpacing(12)
-        form_layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        form_layout.setLabelAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop
+        )
 
         # 1. 模型選擇列
         model_row = QHBoxLayout()
@@ -183,11 +198,15 @@ class SettingsDialog(QDialog):
         ip_container.setSpacing(4)
 
         self.ips_input = QPlainTextEdit()
-        self.ips_input.setPlaceholderText("請輸入伺服器監聽 IP，每行一個\n例如：\n127.0.0.1\n0.0.0.0")
+        self.ips_input.setPlaceholderText(
+            "請輸入伺服器監聽 IP，每行一個\n例如：\n127.0.0.1\n0.0.0.0"
+        )
         self.ips_input.setPlainText("\n".join(self.current_config["server_ips"]))
         self.ips_input.setFixedHeight(105)
 
-        ip_hint = QLabel("可設定多個 IP，請以「換行」分隔（例如 127.0.0.1 或區網 IP）。")
+        ip_hint = QLabel(
+            "可設定多個 IP，請以「換行」分隔（例如 127.0.0.1 或區網 IP）。"
+        )
         ip_hint.setObjectName("HintLabel")
 
         ip_container.addWidget(self.ips_input)
@@ -205,12 +224,17 @@ class SettingsDialog(QDialog):
         layout.addStretch()
 
         button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Save
+            | QDialogButtonBox.StandardButton.Cancel
         )
         button_box.button(QDialogButtonBox.StandardButton.Save).setText("儲存設定")
-        button_box.button(QDialogButtonBox.StandardButton.Save).setObjectName("PrimaryBtn")
+        button_box.button(QDialogButtonBox.StandardButton.Save).setObjectName(
+            "PrimaryBtn"
+        )
         button_box.button(QDialogButtonBox.StandardButton.Cancel).setText("取消")
-        button_box.button(QDialogButtonBox.StandardButton.Cancel).setObjectName("SecondaryBtn")
+        button_box.button(QDialogButtonBox.StandardButton.Cancel).setObjectName(
+            "SecondaryBtn"
+        )
         button_box.accepted.connect(self._on_save)
         button_box.rejected.connect(self.reject)
         layout.addWidget(button_box)
@@ -346,7 +370,9 @@ class SettingsDialog(QDialog):
                 cleaned_ips.append(ip_val)
 
         if not cleaned_ips:
-            QMessageBox.warning(self, "設定錯誤", "請至少輸入一個伺服器 IP（例如 127.0.0.1）。")
+            QMessageBox.warning(
+                self, "設定錯誤", "請至少輸入一個伺服器 IP（例如 127.0.0.1）。"
+            )
             return
 
         new_config = {
@@ -626,7 +652,10 @@ class ServerControlWindow(QMainWindow):
                 f"\n[System] 設定已更新並儲存至 config.json（模型：{self.config['model']} | IP：{ips_str} | Port：{self.config['server_port']}）\n",
                 "#60a5fa",
             )
-            if self.process and self.process.state() != QProcess.ProcessState.NotRunning:
+            if (
+                self.process
+                and self.process.state() != QProcess.ProcessState.NotRunning
+            ):
                 QMessageBox.information(
                     self,
                     "設定已儲存",
@@ -702,7 +731,9 @@ class ServerControlWindow(QMainWindow):
 
         main_file = self.project_dir / "main.py"
         if not main_file.exists():
-            QMessageBox.critical(self, "找不到檔案", f"在目錄下找不到 main.py：\n{main_file}")
+            QMessageBox.critical(
+                self, "找不到檔案", f"在目錄下找不到 main.py：\n{main_file}"
+            )
             return
 
         cmd_info = self._resolve_python_command()
@@ -769,13 +800,16 @@ class ServerControlWindow(QMainWindow):
 
         self.is_stopping = True
         pid = self.process.processId()
-        self._append_log(f"\n[System] 正在發送 Ctrl+C 關閉伺服器 (PID: {pid})...\n", "#fbbf24")
+        self._append_log(
+            f"\n[System] 正在發送 Ctrl+C 關閉伺服器 (PID: {pid})...\n", "#fbbf24"
+        )
         self.stop_btn.setEnabled(False)
 
         if platform.system() == "Windows" and pid > 0:
             self._send_windows_ctrl_c(pid)
         elif pid > 0:
             import os
+
             os.kill(pid, signal.SIGINT)
         else:
             self.process.terminate()
@@ -805,14 +839,18 @@ class ServerControlWindow(QMainWindow):
     def _handle_stdout(self):
         if not self.process:
             return
-        data = bytes(self.process.readAllStandardOutput()).decode("utf-8", errors="replace")
+        data = bytes(self.process.readAllStandardOutput()).decode(
+            "utf-8", errors="replace"
+        )
         self._append_log(data, "#e5e7eb")
         self._detect_server_ready(data)
 
     def _handle_stderr(self):
         if not self.process:
             return
-        data = bytes(self.process.readAllStandardError()).decode("utf-8", errors="replace")
+        data = bytes(self.process.readAllStandardError()).decode(
+            "utf-8", errors="replace"
+        )
         self._detect_server_ready(data)
         if "Uvicorn running on" in data or "Application startup complete" in data:
             self._append_log(data, "#34d399")

@@ -15,46 +15,42 @@
       }
     ],
     "used_visuals": {
-      "full_images": [
-        "<實際送入 VLM 推論的整頁截圖路徑>"
-      ],
-      "crop_images": [
-        "<實際送入 VLM 推論的局部裁切圖路徑>"
-      ]
+      "full_images": ["<實際送入 VLM 推論的整頁截圖路徑>"],
+      "crop_images": ["<實際送入 VLM 推論的局部裁切圖路徑>"]
     },
     "eval": "<自動化/人工評估評分與評語>"
   },
   "19": {
-        "question": "根據《APQP 流程圖》的「過程活動-回饋評估與矯正」階段，量產生產過程中生產單位必須產出哪四項核心紀錄？跨功能小組在執行持續改善與矯正預防措施時會產出哪三項文件？",
-        "answer": "在量產生產階段，生產單位依據量產階段 OI、量產管制計畫及 MOT 製程移轉單進行生產，必須產出四項核心紀錄：(1) 工作日報表；(2) 關鍵特性生產參數紀錄；(3) 作業點檢表；(4) 自主檢驗紀錄。而跨功能小組在進行「持續改善&減少變異」與「矯正與預防措施」時，依據《製程能力與管制圖應用能力程序》及《矯正與預防措施管制程序》，會產出三項文件：(1) SPC 管制圖；(2) 異常通知單；(3) 8D 異常報告書。",
-        "source": "《程序書-先期產品品質規劃程序APQP流程圖-流01.pdf》第 6 頁，【過程活動-回饋評估與矯正】流程圖右側「備註」欄（生產輸出與跨功能小組輸出區塊）。",
-        "model_answer": "**量產生產過程中的四項核心紀錄：**\n\n根據參考資料，生產單位在「量產生產」過程中需要產出以下四項核心紀錄：\n\n1.  工作日報表\n2.  關鍵特性生產參數紀錄\n3.  作業點檢表\n4.  自主檢驗紀錄\n\n**跨功能小組產出的三項文件：**\n\n跨功能小組在執行持續改善與矯正預防措施時，會產出以下三項文件：\n\n1.  SPC 管制圖\n2.  異常通知單\n3.  8D 異常報告書",
-        "model_source": [
-            {
-                "source": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf",
-                "article": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf _ Part 17",
-                "stage": "巧新科技工業股份有限公司 SuperAlloy Ind. CO., Ltd.",
-                "pages": "6",
-                "full_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_full.png",
-                "crop_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_crop_01.png"
-            },
-            {
-                "source": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf",
-                "article": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf _ Part 15",
-                "stage": "巧新科技工業股份有限公司 SuperAlloy Ind. CO., Ltd.",
-                "pages": "5",
-                "full_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_005_full.png",
-                "crop_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_005_crop_01.png"
-            }
-        ],
-        "used_visuals": {
-            "full_images": [
-                "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_full.png"
-            ],
-            "crop_images": [
-                "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_crop_01.png"
-            ]
-        },
-        "eval": "檢索 9 分，生成 10 分。"
-    }
+    "question": "根據《APQP 流程圖》的「過程活動-回饋評估與矯正」階段，量產生產過程中生產單位必須產出哪四項核心紀錄？跨功能小組在執行持續改善與矯正預防措施時會產出哪三項文件？",
+    "answer": "在量產生產階段，生產單位依據量產階段 OI、量產管制計畫及 MOT 製程移轉單進行生產，必須產出四項核心紀錄：(1) 工作日報表；(2) 關鍵特性生產參數紀錄；(3) 作業點檢表；(4) 自主檢驗紀錄。而跨功能小組在進行「持續改善&減少變異」與「矯正與預防措施」時，依據《製程能力與管制圖應用能力程序》及《矯正與預防措施管制程序》，會產出三項文件：(1) SPC 管制圖；(2) 異常通知單；(3) 8D 異常報告書。",
+    "source": "《程序書-先期產品品質規劃程序APQP流程圖-流01.pdf》第 6 頁，【過程活動-回饋評估與矯正】流程圖右側「備註」欄（生產輸出與跨功能小組輸出區塊）。",
+    "model_answer": "**量產生產過程中的四項核心紀錄：**\n\n根據參考資料，生產單位在「量產生產」過程中需要產出以下四項核心紀錄：\n\n1.  工作日報表\n2.  關鍵特性生產參數紀錄\n3.  作業點檢表\n4.  自主檢驗紀錄\n\n**跨功能小組產出的三項文件：**\n\n跨功能小組在執行持續改善與矯正預防措施時，會產出以下三項文件：\n\n1.  SPC 管制圖\n2.  異常通知單\n3.  8D 異常報告書",
+    "model_source": [
+      {
+        "source": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf",
+        "article": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf _ Part 17",
+        "stage": "巧新科技工業股份有限公司 SuperAlloy Ind. CO., Ltd.",
+        "pages": "6",
+        "full_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_full.png",
+        "crop_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_crop_01.png"
+      },
+      {
+        "source": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf",
+        "article": "程序書-先期產品品質規劃程序APQP流程圖-流01.pdf _ Part 15",
+        "stage": "巧新科技工業股份有限公司 SuperAlloy Ind. CO., Ltd.",
+        "pages": "5",
+        "full_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_005_full.png",
+        "crop_images": "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_005_crop_01.png"
+      }
+    ],
+    "used_visuals": {
+      "full_images": [
+        "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_full.png"
+      ],
+      "crop_images": [
+        "C:/Users/a1125/Desktop/Ezra-main/Ezra-main/src/agent/data/page_images/程序書-先期產品品質規劃程序APQP流程圖-流01_f1f7e189/page_006_crop_01.png"
+      ]
+    },
+    "eval": "檢索 9 分，生成 10 分。"
+  }
 }

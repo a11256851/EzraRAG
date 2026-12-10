@@ -1,502 +1,502 @@
 {
-"1": {
-"q": "為何大型語言模型（LLM）的「幻覺（Hallucination）」現象被視為一種系統性的湧現行為，而非單純隨模型規模擴大就會消失的偶發故障？這在高風險領域會帶來何種具體危害？",
-"a": "幻覺並非單純因為參數規模不足而產生的偶發錯誤，而是現今訓練與評估機制下的系統性湧現行為。當模型在訓練與評分過程中主要針對「產出聽起來正確的答案」進行最佳化時，系統實際上是在隱性地獎勵模型進行「自信的猜測（confident guessing）」，而非鼓勵模型表達「經過校準的不確定性（calibrated uncertainty）」。由於大型語言模型具備極高的語言流暢度與說服力，這使得虛假陳述極難被察覺；若僅在相同目標下擴大模型規模或進行指令微調，只會讓錯誤答案更具說服力，而非更準確。在臨床決策支援中，模型可能擅自編造病歷描述中的細節；在法律與金融領域，模型則可能產生看似專業但完全虛構的引文、判例或法規解釋，進而嚴重損害系統的可靠性、合規性與使用者信任。",
-"where": "第 1 頁，【1. Introduction】標題下的第 1 個段落，段落開頭為『The emergence of advanced large language models (LLMs) such as...』。"
-},
-"2": {
-"q": "指令微調（Instruction-tuning）、人類或AI回饋強化學習（RLHF/RLAIF）、直接偏好最佳化（DPO）以及參數高效微調（PEFT）各自為大型語言模型帶來了什麼改進？為何它們仍無法單獨保證模型的事實準確性？",
-"a": "這些後訓練與適應技術各自解決了模型可用性的不同面向：指令微調透過讓預訓練模型接觸自然語言任務指令來提升泛化能力；RLHF 與 RLAIF 使模型輸出更符合人類對「有幫助性」與「安全性」的偏好；直接偏好最佳化（DPO）則透過省去獎勵模型訓練迴圈簡化了偏好學習；而 LoRA、QLoRA 與提示微調等參數高效微調（PEFT）技術，則能透過僅修改極小比例的參數（常搭配激進量化）大幅降低大型骨幹模型的領域適應成本。然而，對齊與微調主要改善的是輸出風格與偏好，PEFT 僅降低了適應成本，即便是早期的檢索感知訓練也只是初步探索外部知識結合；在面對資料分佈偏移（distribution shift）或知識快速過時（rapid knowledge decay）時，上述技術皆無法單獨保證事實正確性，因此必須轉向以檢索增強生成（RAG）為核心的系統設計。",
-"where": "第 1 頁至第 3 頁，【1. Introduction】標題下的第 2 個段落，段落開頭為『A visual timeline of LLM progress, which is shown in Fig. 1 highlights...』。"
-},
-"3": {
-"q": "自 2022 年以來，哪四項匯流的技術發展趨勢使檢索增強生成（RAG）範式在實務上變得更加可行且可靠？",
-"a": "推動現代 RAG 可行性與可靠性的四大匯流趨勢分別為：第一，「純粹規模的擴大（raw scale）」，模型參數量與架構能力持續突破；第二，「運算最佳化訓練（compute-optimal training）」，例如 DeepMind 的 Chinchilla 證明了最佳運算效率取決於參數量與訓練 token 數量的平衡，以及 Google PaLM/PaLM 2 在 540B 以上參數規模展現的多語言與推理能力；第三，「開源生態的普及（open access）」，如 Meta 的 Llama 2 與 Llama 3 釋出高達 70B 與 405B 參數並支援 128k 長度上下文視窗的微調權重，大幅降低了學術界與產業界的採用門檻；第四，「豐富的多模態能力與超長上下文（rich multimodality）」，如 GPT-4 引入影像輸入、GPT-4o 實現文字、視覺與音訊的即時融合、GPT-4.1 推出百萬級 token 上下文視窗，以及 Google Gemini 1.0/1.5 原生多模態混合專家模型對長上下文與代理任務的最佳化。",
-"where": "第 3 頁，【1. Introduction】標題下的第 3 個與第 4 個段落，段落開頭為『By 2022 the emphasis shifted to data efficiency and reasoning...』及『Taken together, these milestones illustrate four converging...』。"
-},
-"4": {
-"q": "早期（2022–2023 年）與近期（2024 年）的檢索增強生成（RAG）綜述文獻在研究焦點、概念清晰度與實務指導性上有何主要差異？",
-"a": "早期綜述（如 2022 年的 Li et al. 與 2023 年的 Gao et al.）在概念清晰度上表現優異，率先確立了 RAG 領域的基礎定義、基本工作流程（如從樸素 RAG 到模組化 RAG 的分類法）及早期基準測試，但受限於發表時間，未能涵蓋 2023 年底後的重大進展（如 Llama 3、百萬級 token 上下文視窗、現代向量資料庫）以及圖形檢索增強生成（Graph RAG）的細節，且多集中於純文字與較簡單的查詢類型。相對地，2024 年的近期綜述（如 Zhao et al.、Gupta、Ding & Fan 等）納入了圖形檢索、跨模態（文字、視覺、多模態）融合、混合架構及真實世界部署指南，技術探討更為深入並附帶實務手冊或元件目錄，但覆蓋範圍有時較為聚焦於特定子領域（如 AI 生成內容或多代理 RAG）。",
-"where": "第 3 頁，【1.1. Literature review】標題下的第 2 個與第 3 個段落，段落開頭為『Table 1 lists major RAG survey papers. Early surveys like Li et al....』及『In general, older surveys (2022-23) score high on conceptual clarity...』。"
-},
-"5": {
-"q": "為何在圖形檢索增強生成（Graph RAG）日益受到重視的背景下，向量檢索增強生成（Vector RAG）在架構設計與生產部署中仍佔據核心基準地位？",
-"a": "向量檢索增強生成（Vector RAG）之所以仍是大多數生產環境的預設骨幹與參考基準，主要有兩大原因：首先，密集檢索管線（dense-retrieval pipelines）在技術成熟度與部署普及度上遠高於圖形方案，已具備高度標準化的嵌入管線、近似最近鄰（ANN）索引與搜尋演算法，以及元資料過濾檢索工具；其次，許多新興的進階範式——包括混合式 RAG（Hybrid RAG）、代理式 RAG（Agentic RAG）與多模態 RAG（Multimodal RAG）——即便在下游引入了圖形推理或複雜控制流，其底層依然依賴向量索引與 ANN 搜尋作為核心基礎原語（例如用於初期候選資料召回，或在結構化知識圖譜證據稀疏時作為後備檢索機制）。",
-"where": "第 3 頁，【1.2. Purpose and scope】標題下的第 2 個段落，段落開頭為『Although this survey treats Graph RAG more seriously than most...』。"
-},
-"6": {
-"q": "多模態檢索增強生成（Multimodal RAG）與代理式檢索增強生成（Agentic RAG）在現有研究中各自面臨哪些尚未解決的核心挑戰與缺口？",
-"a": "根據既有文獻的盤點，多模態檢索增強生成（Multimodal RAG）面臨的核心挑戰包括：特定模態的資料稀缺性、不同模態之間的跨模態對齊（cross-modal alignment）困難、缺乏統一的架構框架、檔案解析過程中的資訊流失（parsing loss）、多模態規劃能力不足、運算開銷過高，以及跨模態檢索與生成的事實依據（grounding）評估指標與基準測試尚未成熟。另一方面，代理式檢索增強生成（Agentic RAG）雖然引入了自主規劃、自我反思（reflection）與工具使用能力，但在實務上仍面臨系統規模化擴展（scaling）困難、多代理或多年步驟間的協調複雜度高，以及倫理安全部署等核心挑戰。",
-"where": "第 4 頁，【1.1. Literature review】所附之比較總表中第 3、23、24、25 列，條目開頭為『3 | R. Zhao et al. [31] | Multimodal RAG...』及『23 | Singh et al. [46] | Agentic RAG...』。"
-},
-"7": {
-"q": "檢索增強生成（RAG）從根本上解決了大型語言模型的哪一項核心限制？它是如何在推論階段拓展模型的知識邊界而無需重新訓練的？",
-"a": "RAG 解決的核心限制是大型語言模型在訓練結束後，其儲存於神經網路權重中的「參數化知識（parametric knowledge）」便會凍結，導致模型無法掌握最新事實並容易產生幻覺。RAG 的解決機制是將一個「外部檢索器（external retriever）」與「生成器（generator）」配對結合：在推論（inference）階段，系統會先根據使用者的提問，從外部知識庫中即時抓取最新且具備特定領域針對性的證據片段，隨後讓語言模型以這些檢索到的真實證據為條件來撰寫回答。這種架構在不需耗費高昂成本重新訓練或微調模型權重的前提下，動態拓展了模型的事實知識視野。",
-"where": "第 5 頁至第 6 頁，【2. RAG concept】標題下的第 1 個段落，段落開頭為『Retrieval-Augmented Generation (RAG) tackles a core limitation...』。"
-},
-"8": {
-"q": "在標準 RAG 管線的「索引（Indexing）」階段中，非結構化原始文件需經過哪些具體處理步驟才能轉換為可供毫秒級搜尋的知識庫？",
-"a": "索引階段首先從資料清理開始：系統會解析 PDF、HTML、Word、Markdown 或純文字等異質原始文件，移除標點符號與停用詞（stop words），並視需求修正拼字錯誤，將其轉換為統一格式的純文字。接著，開發者會依據固定大小或句子邊界感知的方式，將文字切分為語意連貫的文字區塊（chunks），以在保留上下文完整性的同時符合大型語言模型的 token 上限。隨後，每個文字區塊會透過嵌入模型（embedding model）轉換為高維度的密集向量（dense vector），並寫入 Pinecone、Weaviate 等向量資料庫中，以支援毫秒級的相似度搜尋。實務上常透過 LangChain 或 LlamaIndex 等框架提供的載入器（loaders）來自動化完成解析、切分與批次上傳。",
-"where": "第 6 頁，【2.1.1. Indexing】標題下的第 1 個段落，段落開頭為『The indexing process, illustrated in Fig. 5, begins by cleaning un-...』。"
-},
-"9": {
-"q": "在 RAG 的「檢索（Retrieval）」與「生成（Generation）」階段中，系統如何決定是否執行檢索、如何提升首發命中精準度，以及如何將檢索結果安全地注入生成器？",
-"a": "在檢索階段，系統在接收查詢時會先執行一個輕量級的分類步驟，判斷使用者的問題是否真的需要外部檢索（例如一般閒聊可直接跳過資料庫查詢）或該路由至哪個特定領域的索引庫。當確認需要檢索時，系統會在嵌入空間中執行向量相似度搜尋（通常使用餘弦相似度或內積距離）以提取最相關的前 k 個區塊；為兼顧高召回率與首發命中精準度，現代系統日益普遍採用將詞彙檢索（如 BM25）與向量分數結合的混合檢索或重排序（reranking）策略。進入生成階段後，這些檢索到的段落會被附加至使用者提示詞（prompt）中，或插入工具保留的特定欄位（如 system 或 context 訊息），使大型語言模型能直接引用或基於確切的來源文本生成答案，進而大幅降低憑空捏造的風險。",
-"where": "第 6 頁，【2.1.2. Retrieval】與【2.1.3. Generation】標題下的第 1 個段落，段落開頭分別為『At query time, a lightweight classification step can decide whether...』及『The retrieved passages are appended to the user prompt or in-...』。"
-},
-"10": {
-"q": "相較於獨立運作的大型語言模型（Standalone LLMs），採用 RAG 架構能帶來哪五項關鍵優勢？",
-"a": "RAG 架構相較於獨立大型語言模型具備五大關鍵優勢：第一，「事實性與幻覺減少（Factuality and Hallucination Reduction）」，透過將生成內容錨定於檢索到的外部證據，大幅減少無根據的虛構陳述；第二，「知識即時性（Freshness）」，系統能直接讀取數分鐘前才寫入知識庫的新文件，繞過模型權重陳舊的問題；第三，「透明度與可驗證性（Transparency & Verifiability）」，系統能呈現引用來源，讓使用者審計每一項論點，這在受嚴格監管的產業至關重要；第四，「無需微調即可實現領域專業化（Domain Specialization without Fine-tuning）」，將現成的通用 LLM 連接至特定領域語料庫，即可提供精準的專業知識，成本僅為訓練專屬模型的極小部分；第五，「成本效益（Cost Efficiency）」，向量索引與檢索每千次查詢僅需極低費用，遠低於大規模監督式微調的算力與時間成本。",
-"where": "第 6 頁至第 7 頁，【2.2. Benefits of RAG】標題下的第 1 個段落及條列項目，段落開頭為『The RAG architecture provides several key advantages over stan-...』。"
-},
-"11": {
-"q": "在向量檢索增強生成（Vector RAG）中，為何缺少高效的索引結構會成為系統瓶頸？在實務上選擇向量索引時應考量哪五項核心系統約束？",
-"a": "RAG 系統依賴龐大的非參數化記憶體（包含文字區塊與高維度向量嵌入），若沒有高效的索引結構，針對高維度向量執行最近鄰搜尋（nearest-neighbor search）必須進行線性全量掃描，這將成為端到端延遲的主導瓶頸，並因超時或近似妥協而降低召回率。索引的設計旨在同時達成大規模快速相似度搜尋，以及支援資料更新、元資料過濾與混合檢索等維運需求。實務上，索引的選擇並非盲目追求演算法清單，而是由五項核心系統約束所主導：資料規模（數百萬級 vs. 數十億級向量）、延遲服務水準目標（SLO）與吞吐量需求、記憶體預算（純 RAM 駐留 vs. SSD 儲存）、資料更新頻率（僅追加寫入 vs. 頻繁的新增更新與刪除），以及對元資料過濾或「詞彙＋語意」混合檢索的需求。",
-"where": "第 7 頁，【3.1. Indexing】標題下的第 1 個與第 2 個段落，段落開頭分別為『RAG systems rely on a large non-parametric memory (text chunks...』及『In practice, index selection is best guided by a small set of con-...』。"
-},
-"12": {
-"q": "在 Vector RAG 的五大類索引家族中，基於圖的近似最近鄰索引（如 HNSW）與基於倒排檔聚類壓縮的索引（如 IVF-PQ）各自具備什麼運作機制與系統權衡？",
-"a": "基於圖的近似最近鄰索引（如 HNSW 及其變體）透過構建分層可導航小世界圖，在極低延遲下提供極高的召回率，是目前 RAG 部署中最主流的選擇；但其缺點是需要儲存大量的圖邊（graph edges）鄰接關係，導致記憶體（RAM）佔用顯著增加，且在頻繁寫入更新時維護難度較高，因此現代生產環境常將其與純量量化（如 int8）結合以節省記憶體。相對地，倒排檔聚類與壓縮索引（IVF、PQ、IVF-PQ）先將向量空間劃分為多個粗粒度聚類（clusters），查詢時僅搜尋部分子集，並透過乘積量化（PQ）或純量量化（SQ）壓縮向量以大幅降低記憶體佔用並加速距離計算；這類方法在記憶體受限且向量分佈適合聚類時極具吸引力，但代價是參數調校較複雜且可能因量化產生精度損失，不過近年 GPU 加速核函數的普及已顯著提升了其索引與查詢效能。",
-"where": "第 7 頁，【3.1. Indexing】標題下的編號列表第 2 點與第 3 點，條目開頭分別為『2. Graph-based ANN (HNSW and variants). HNSW remains the...』及『3. Inverted-file clustering + compression (IVF, PQ, IVF-PQ). IVF...』。"
-},
-"13": {
-"q": "在 Vector RAG 系統中，為何「過濾式近似最近鄰搜尋（Filtered ANN）」與「磁碟導向／混合記憶體 ANN（Disk-oriented / Hybrid-memory ANN）」在大型生產環境中扮演關鍵角色？",
-"a": "在真實的企業工作負載中，查詢幾乎總是伴隨著租戶（tenant）、時間區間或文件類別等元資料謂詞（metadata predicates）過濾條件。若向量索引不支援高效的「過濾式 ANN」，過濾操作可能會迫使系統退化為暴力全量掃描（導致延遲飆升），或產生過於貧乏的候選集合（導致召回率崩潰），因此支援高召回率的過濾式 ANN 與稀疏＋密集混合檢索已成為首要設計考量。另一方面，當語料庫規模極其龐大、將所有向量完全駐留於記憶體（RAM）的成本過高時，磁碟導向或 RAM＋SSD 混合記憶體 ANN（如採用 SSD 友善的圖遍歷與分頁感知佈局，並結合量化減少 I/O）能以些微的延遲增加為代價，換取極為可觀的記憶體成本節省並維持高召回率。",
-"where": "第 7 頁至第 8 頁，【3.1. Indexing】標題下的編號列表第 4 點與第 5 點，條目開頭分別為『4. Sparse inverted indexes for lexical and hybrid retrieval. Classical...』及『5. Disk-oriented / hybrid-memory ANN. For very large corpora...』。"
-},
-"14": {
-"q": "在 Vector RAG 索引效能調校中，召回率損失為何會直接惡化最終的生成品質？開發者可透過哪些核心參數旋鈕與更新策略來平衡延遲、記憶體與索引品質？",
-"a": "在 RAG 管線中，索引的召回率損失不僅僅是一個檢索指標下降，更意味著系統漏掉了關鍵證據，這會直接導致下游語言模型在生成答案時遺漏重要事實，或是為了填補資訊缺口而編造出「看似合理但缺乏證據支持的幻覺內容」。因此，生產系統通常在固定的延遲預算下優先針對高召回率進行調校：例如在圖型 ANN（如 HNSW）中調整搜尋廣度參數 `efSearch`，或在 IVF 索引中調整探測聚類數量 `nprobe`，藉此精準控制延遲與召回率的邊界。此外，面對高頻率的新增、更新與刪除（upserts/deletes）所導致的索引品質退化（如墓碑標記 tombstones 累積），系統常採用分層更新策略——結合快速的增量寫入（incremental ingestion）與週期性的全量索引重建（periodic rebuild），以穩定召回率與尾部延遲。",
-"where": "第 8 頁，【3.1.1. Impact on performance】標題下的第 1 個段落及條列項目，段落開頭為『Indexing choices determine the central systems trade-off in Vector...』。"
-},
-"15": {
-"q": "比較詞彙層級（Token-level）、句子層級（Sentence-level）與語意層級（Semantic-level）三種文本切分（Chunking）策略的運作方式及其在語意內聚性與運算成本上的優劣。",
-"a": "三種切分策略代表了上下文保留與運算開銷的不同權衡：第一，「詞彙層級切分（Token-level Chunking）」以固定 token 視窗（如 256 tokens）切分文本，實作最簡單且速度最快，能確保不超過模型長度限制，但常在句子中間強行截斷，破壞語意內聚性並降低相關性排序品質；第二，「句子層級切分（Sentence-level Chunking）」在句子邊界處斷開，能完整保留局部文法結構並提升可讀性與引用精準度，是許多雲端工具的預設推薦，但仍可能將跨越多個句子的完整論述割裂；第三，「語意層級切分（Semantic-level Chunking）」先對整個段落進行向量嵌入，再於相鄰句子餘弦相似度急劇下降處進行切分，將語意高度相關的句子聚為一組，在長篇文件上能最大化上下文完整性與檢索精準度，但因需額外執行嵌入運算與啟發式最佳化，其成本高達一般方法的 2 至 4 倍。",
-"where": "第 8 頁，【3.1.3. Chunking】標題下的第 1 個段落及三個條列項目，段落開頭為『Breaking a document into bite-sized, self-contained segments is es-...』。"
-},
-"16": {
-"q": "在決定文本區塊大小（Chunk Size）時需面臨何種核心權衡？「由小到大（Small-to-big）」與「滑動視窗（Sliding-window）」階層式切分技術如何同時提升檢索的精準度與召回率？",
-"a": "區塊大小的選擇本質上是在「保留足夠回答問題的上下文」與「保持區塊緊湊以利高效精準匹配」之間取得平衡：較小的區塊聚焦於單一緊密概念，能產生更銳利的相似度分數，但會使向量總數暴增並割裂關聯想法；較大的區塊能縮小索引規模並涵蓋更豐富的論述脈絡，但容易稀釋關鍵資訊的相關性並觸及 LLM 的上下文視窗上限，因此實務上常引入 5% 至 15% 的重疊（overlap）以減緩邊界效應。而「由小到大（small-to-big）」與滑動視窗技術進一步透過階層結構解決此矛盾：系統先將使用者的查詢與緊湊的小型區塊（Y 個 tokens）進行高精準度匹配，一旦命中，系統並非只回傳該小區塊，而是回傳包含該小區塊及其周邊完整脈絡的較大父級區塊（Z 個 tokens，並帶有 K 個 tokens 的重疊），藉此在確保高匹配精準度的同時，為生成器提供完整的上下文資訊。",
-"where": "第 8 頁至第 9 頁，【3.1.3. Chunking】標題下的第 2 個與第 3 個段落，段落開頭分別為『Selecting an appropriate chunk size is a balancing act between re-...』及『Chunking techniques-particularly small-to-big and sliding-window...』。"
-},
-"17": {
-"q": "為何純粹依賴向量相似度搜尋（Dense Retrieval）有時會因「一詞多義（Polysemy）」或細微語境差異而檢索出不相關內容？混合檢索如何彌補此缺陷？",
-"a": "向量檢索透過將查詢與文件映射至同一高維度語意空間，能成功捕捉同義詞與概念關聯（例如將「藥物不良反應」與「藥品副作用」連結），這是傳統關鍵字搜尋無法做到的。然而，正因為純向量檢索高度側重整體語意主題的相似性，卻缺乏明確的詞彙消歧（disambiguation）機制，在面對「一詞多義」或細微語境差異時，容易召回「主題看似相關但並非問題真正所需」的段落——例如當使用者查詢「Apple」想了解蘋果公司的資訊時，純向量檢索可能會同時召回關於蘋果水果的段落。為解決此問題，現代 RAG 系統常採用混合檢索（Hybrid Retrieval），先利用向量搜尋確保廣泛的概念召回率，再結合 BM25 等稀疏關鍵字評分進行過濾或重排序，以強制對齊精確專有名詞與語境約束。",
-"where": "第 9 頁，【3.2. Embedding and models】標題下的第 1 個段落（以及第 12 頁【3.4.2】第 1 段），段落開頭為『Vector RAG refers to RAG implementations that utilize vector...』。"
-},
-"18": {
-"q": "在選擇文字嵌入模型（Embedding Models）時，OpenAI 的 `ada-002`、Sentence-BERT（SBERT）、Cohere 與開源模型（如 E5 系列）在訓練資料分佈、零樣本基準測試（BEIR）表現及領域微調上有何差異？",
-"a": "嵌入模型的檢索品質高度取決於其訓練資料的分佈與架構：OpenAI 的 `ada-002` 與 Cohere 模型在廣泛的網際網路語料庫上訓練，具備強大的跨領域通用能力，常被開發團隊作為快速啟動的預設選項；而 Sentence-BERT（SBERT）若在 MS MARCO 或自然語言推論（NLI）資料集上訓練，則特別擅長捕捉短文本與句子層級的語意相似度。在多領域零樣本檢索基準測試（BEIR）上，研究顯示諸如 GTR-large 或開源的 E5-large 等模型經常能微幅超越 `ada-002`，且即便是參數量小得多的開源模型（如 E5-base），在 2023 至 2024 年的新一代架構下也已大幅縮小了品質差距，能達到相近的檢索準確率，同時賦予團隊更高的自主控制權並支援針對特定專業領域進行微調（in-domain fine-tuning）。",
-"where": "第 9 頁，【3.2.1. Embedding models comparison】標題下的第 1 個段落，段落開頭為『As we mentioned, text embedding models transform text into vec-...』。"
-},
-"19": {
-"q": "向量儲存後端可劃分為哪三個維運層級（Operational Tiers）？這三個層級在系統控制權、開發速度與水平擴展的工程負擔分配上有何不同？",
-"a": "向量儲存後端依工程負擔的分佈可分為三個維運層級：第一層是「純函式庫（Libraries，如 FAISS、hnswlib、Annoy）」，提供最高度的底層演算法控制權與極致的單節點效能，但假設上層應用程式需自行處理資料持久性（durability）、分片與水平擴展（scaling/sharding），以及存取控制與多租戶等治理機制；第二層是「嵌入式／本地儲存庫（Embedded/local stores，如 Chroma、LanceDB）」，將索引與持久化封裝在輕量級介面之後，優先考量原型開發與中小型資料集的開發速度，但若要進行大規模水平擴展，仍需外部編排（如手動分片、複寫或遷移至分散式後端）；第三層是「伺服器與全託管平台（Server and managed platforms，如 Milvus、Pinecone、Weaviate、Zilliz Cloud）」，以犧牲部分底層控制權為代價，提供內建的分散式架構、一級元資料過濾、混合檢索以及監控備份等生產級自動化維運工具。",
-"where": "第 9 頁，【3.3. Vector database】標題下的第 2 個段落，段落開頭為『These systems can be understood as three operational tiers that...』。"
-},
-"20": {
-"q": "稀疏檢索方法中的 BM25 演算法是如何改良傳統 TF-IDF 的缺陷？倒排索引（Inverted Index）在此類檢索中發揮了什麼作用，其根本局限又為何？",
-"a": "傳統 TF-IDF 透過詞頻（TF）與逆向文件頻率（IDF）為詞彙賦予權重，但對高頻詞缺乏上限限制且未妥善處理文件長度偏差；BM25 作為機率檢索框架下的進階排序函數，在 TF-IDF 的基礎上引入了兩個關鍵調節參數：一是「詞頻飽和度（term frequency saturation）」，使詞彙出現次數對相關性分數的貢獻呈現邊際效益遞減，避免過度獎勵重複堆砌關鍵字的文件；二是「文件長度正規化（document length normalization）」，防止超長文件僅因字數多而獲得不公平的高分。TF-IDF 與 BM25 皆依賴「倒排索引（Inverted Index）」——將每個詞彙映射至包含該詞的文件清單與位置——使系統無需掃描整份語料庫即可在近乎常數時間內完成百萬級文件的低延遲查詢與布林邏輯過濾。然而，其根本局限在於「詞彙不匹配問題（vocabulary mismatch problem）」：當相關文件使用與查詢不同的同義詞或改寫表達答案時，純詞彙匹配便會失效。",
-"where": "第 11 頁，【3.4.1. Sparse retrieval methods: TF IDF and BM25】標題下的第 1、第 2 與第 3 個段落，段落開頭分別為『Sparse retrieval refers to classical information-retrieval techniques...』、『BM25 is a more advanced sparse ranking function in the probabilis-...』及『Inverted Index: Both TF IDF and BM25 rely on an inverted index...』。"
-},
-"21": {
-"q": "密集段落檢索（Dense Passage Retrieval, DPR）採用了什麼樣的雙編碼器與對比學習訓練機制，使其成為首個在開放領域問答基準上超越 BM25 的全神經檢索器？",
-"a": "密集段落檢索（DPR）採用雙編碼器（dual-encoder）架構，分別使用兩個基於 BERT 的獨立神經編碼器，一個專門將使用者的問題編碼為問題向量，另一個將知識庫段落編碼為段落向量，並將兩者映射至同一個高維度向量空間中，透過內積（inner product）來計算相關性分數。在訓練過程中，DPR 受到孿生網路（Siamese networks）的啟發，採用對比學習（contrastive learning）策略：模型在大規模開放領域問答資料集上，同時接收問題、包含正確答案的正樣本段落（positive example），以及隨機或高難度的負樣本段落（hard negatives），透過調整模型參數最大化正樣本對的內積相似度並最小化負樣本對的相似度。這種機制使 DPR 能夠捕捉深層語意關聯（例如將「電影上映日期」與「影片何時推出」連結），從而克服詞彙不匹配問題並大幅提升知識密集型任務的召回率。",
-"where": "第 11 頁，【3.4.2. Dense retrieval methods: neural embeddings and DPR】標題下的第 2 個段落，段落開頭為『A seminal dense retriever is Dense Passage Retrieval (DPR) which...』。"
-},
-"22": {
-"q": "請從「查詢與文件互動深度」、「離線可索引性」以及「查詢時延遲成本」三個維度，深入比較雙編碼器（Bi-Encoder）、交叉編碼器（Cross-Encoder）與多向量編碼器（Poly-Encoder）的架構權衡。",
-"a": "這三種神經檢索架構體現了檢索精準度與運算可擴展性之間的連續光譜：第一，「雙編碼器（Bi-Encoder）」將查詢與文件分別獨立壓縮為單一固定向量，透過內積或餘弦相似度評分；其最大優勢是文件向量可完全離線預先計算並建立索引，查詢時僅需編碼問題並執行向量搜尋，能輕鬆擴展至數百萬文件，但因缺乏查詢與文件 token 之間的細粒度互動，精準度相對較低，常作為第一階段召回器。第二，「交叉編碼器（Cross-Encoder）」將查詢與文件拼接後共同輸入 Transformer，對所有 token 執行完整的自注意力機制（full self-attention），能捕捉代名詞指代與短語結構等深層語境互動，因此具備最高的相關性判斷準確率；但因無法離線建立索引，每個查詢-文件對都必須在推論時即時重算，若用於全庫搜尋將慢到無法接受，故僅能作為第二階段的重排序器（re-ranker）。第三，「多向量編碼器（Poly-Encoder，以及類似的 ColBERT 晚期互動架構）」作為折衷方案，將每份文件表示為多個代表性代碼向量（code vectors，數量遠少於文件總詞數）並允許離線索引，查詢時讓查詢向量僅與這幾個文件代碼進行有限度的交叉注意力運算，從而在接近交叉編碼器排序品質的同時，維持遠高於交叉編碼器的推論速度。",
-"where": "第 12 頁，【3.4.3. Neural retriever architectures: bi-encoder vs. cross-encoder vs. poly-encoder】標題下的三個條列項目，條目開頭分別為『Bi-Encoder (Dual Encoder): This architecture encodes the query...』、『Cross-Encoder: In a cross-encoder architecture, the query and doc-...』及『Poly-Encoder: The poly-encoder architecture was introduced as a...』。"
-},
-"23": {
-"q": "REALM 與 Fusion-in-Decoder（FiD）分別如何將檢索機制與生成式語言模型的訓練或解碼過程進行深度整合？",
-"a": "REALM 突破了傳統將檢索與生成完全割裂的做法，將一個神經雙編碼器檢索器直接整合進語言模型的預訓練（pre-training）階段，並搭配高效的最大內積搜尋函式庫（ScaNN）在訓練過程中即時從維基百科檢索資訊；透過與語言模型聯合訓練，REALM 賦予了 Transformer 模型主動「尋求外部資訊（information-seeking）」的能力。相對地，Fusion-in-Decoder（FiD）則專注於改良生成器在推論與訓練時整合多個檢索段落的方式：傳統方法將所有檢索段落直接拼接成一條極長的輸入序列，導致自注意力運算成本呈平方級暴增；FiD 則讓編碼器（encoder）分別獨立處理每一篇檢索段落，隨後在解碼器（decoder）的交叉注意力層中才將所有段落的編碼表示進行融合，這不僅能同時處理數十篇檢索文件，更顯著提升了開放領域問答的最終準確率。",
-"where": "第 12 頁，【3.4.4. Transformer-based retrieval systems and LLM-based retrievers】標題下的第 1 個段落，段落開頭為『Since 2020, there have been major developments in retrieval tech-...』。"
-},
-"24": {
-"q": "大型語言模型（LLMs）自身如何被直接用作檢索器或檢索輔助工具？請具體說明假設性文件嵌入（HyDE）、LLM 重排序以及零樣本 LLM 檢索的運作原理與代價。",
-"a": "現代研究正積極利用大型語言模型龐大的世界知識與語意泛化能力來強化甚至取代傳統檢索器，主要包含三種路徑：第一，「假設性文件嵌入（HyDE）」在面對簡短查詢時，先提示 LLM 根據問題「想像並生成一篇可能包含答案的假設性文件」，再將這篇生成的假設性文本轉換為向量去搜尋向量資料庫，藉此在嵌入空間中實現高品質的查詢擴展；第二，「LLM 直接重排序（Re-ranking）」將初步檢索出的前 10 筆候選結果交給具備強大理解力的 LLM（如 GPT-4），要求模型判斷哪些文件真正回答了問題，相當於將 LLM 作為極為強大的交叉編碼器，能大幅提升上下文選擇精準度，但代價是極高的推論運算成本與延遲；第三，「零樣本 LLM 檢索（Zero-shot LLM Retrieval）」，研究（如 Shen et al.）證實無需針對檢索任務微調，僅透過適當的提示設計（提供候選答案或線索），LLM 就能隱性地將查詢映射至相關內容，在 BEIR 基準上的表現甚至能超越傳統 BM25 與部分經過訓練的雙編碼器。",
-"where": "第 13 頁，【3.4.4. Transformer-based retrieval systems and LLM-based retrievers】標題下的第 3 個段落，段落開頭為『LLM-based Retrievers: An emerging trend is to leverage large lan-...』。"
-},
-"25": {
-"q": "在檢索方法設計中，「查詢增強（Query Enhancement）」與「知識增強（Knowledge Enhancement）」在介入時機與核心目標上有何本質區別？",
-"a": "「查詢增強」與「知識增強」是現代 RAG 檢索階段兩大互補的最佳化策略，兩者的介入時機與作用對象截然不同：「查詢增強」作用於「檢索執行之前（pre-retrieval）」，核心目標是轉換、改寫、擴展或重新加權使用者的原始查詢（特別是針對表達不完整、有誤或模糊的提問），以消除使用者語言與知識庫文件語言之間的詞彙與意圖鴻溝，確保檢索器能抓取最相關的資料；而「知識增強」則作用於「初步檢索結果取得之後（post-retrieval）」或底層知識表示階段，核心目標是透過注入領域本體論、融合語意網路，或是執行知識合併（knowledge merging）與知識修剪（knowledge pruning），對檢索器回傳的原始證據集合進行去重、濃縮與精煉，使最終呈現在生成器面前的證據既全面又高度精準。",
-"where": "第 13 頁，【3.5. Retrieval methods】標題下的第 1 個段落（以及第 14 頁【3.5.2】第 1 段），段落開頭為『In addition to the core information-extraction techniques built into...』。"
-},
-"26": {
-"q": "「查詢擴展（Query Expansion）」技術包含哪三大演進典範（傳統詞彙回饋、知識圖譜驅動、生成式推理）？請說明各自如何彌補簡短查詢的資訊不足。",
-"a": "針對使用者查詢往往過於簡短且語意欠缺（underspecified）的問題，查詢擴展透過三大互補典範來豐富查詢語境：第一，「傳統相關性回饋與詞彙資源典範」，利用 Rocchio 演算法及其偽相關回饋（pseudo-relevance feedback）從初步排名前列的文件中提取高權重詞彙加入查詢，或藉助 WordNet 注入同義詞、上位詞與部分詞以擴大詞彙覆蓋面；第二，「知識圖譜驅動典範（Knowledge-aware methods）」，將擴展錨定於外部結構化知識，例如 Luo et al. 利用 LLM 從知識圖譜生成多跳關係路徑以編碼潛在實體關聯、透過 Wikidata 的 SPARQL 管線收集實體別名以捕捉表面形式變體，以及 Huang et al. 的共識視角檢索透過發現語意相鄰的偽查詢並重新加權原始詞彙來防止查詢漂移（query drift）；第三，「生成式推理典範（Generative paradigms）」，直接利用 LLM 的推理能力生成背景線索，例如 HyKGE 在問題後附加模型生成的假設陳述、Golden-Retriever 偵測領域專有名詞並插入白話解釋、LLM-QE 將擴展內容與高排名文件對齊，從而在開放領域與專業領域問答中同步提升召回率與答案忠實度。",
-"where": "第 13 頁，【3.5.1. Query enhancement】標題下的第一個條列項目（Query Expansion），條目開頭為『Query Expansion: Because queries are often terse and underspec-...』。"
-},
-"27": {
-"q": "「查詢重寫（Query Rewriting）」與「查詢分解（Query Decomposition）」各自解決了使用者提問中的哪類問題？",
-"a": "「查詢重寫（Query Rewriting）」主要解決使用者簡短提問與語料庫正式文件之間的「詞彙與表達意圖鴻溝（vocabulary and intent gaps）」；例如在「重寫－檢索－閱讀（Rewrite-Retrieve-Read, RRR）」管線中，系統會在檢索前插入一個由 LLM 執行的重寫步驟，將口語化或模糊的查詢轉換為更貼近知識庫文本風格的檢索句，從而提升企業 RAG 與程式碼搜尋的召回率。相對地，「查詢分解（Query Decomposition）」則專注於解決「複雜、多面向或包含多重關係的複合型查詢」所帶來的語言複雜度與歧義性；它會將原始龐大的問題拆解為多個更小、更具體的子查詢（sub-queries），每個子查詢僅聚焦於原始問題的單一面向或單一關係，並依序針對每個子句檢索對應的三元組或證據片段，使系統能逐步拼湊出完整答案。",
-"where": "第 14 頁，【3.5.1. Query enhancement】標題下的第二與第三個條列項目（Query Rewriting 與 Query Decomposition），條目開頭分別為『Query Rewriting: Large-language-model (LLM) systems increas-...』及『Query Decomposition: Query decomposition techniques break...』。"
-},
-"28": {
-"q": "「知識合併（Knowledge Merging）」如何在圖形 RAG 與向量 RAG 兩種管線中運作，以實現業界推崇的「去重－壓縮－摘要（dedup-compress-summarize）」三階段模式？",
-"a": "現代知識合併技術作為圖形與向量 RAG 共享的上下文壓縮層，旨在解決從異質檢索器拉取多組證據時所引發的 token 預算超支與上下文連貫性下降問題。在圖形管線中，諸如 KnowledgeNavigator 等框架會將具有共同主詞或謂詞的三元組分組並整併為單一聚合陳述，修剪冗餘節點同時保留多跳推理路徑；Subgraph-Retrieval KBQA 則統一不同主題實體路徑樹中的相同實體，向生成器提供單一最小子圖。在向量 RAG 中，類似的整併發生在段落層級：RAG-Fusion 透過倒數排序融合（RRF）合併多個查詢重寫的文件清單；Haystack 的 JoinDocuments 節點將並行稀疏與密集檢索器的輸出合併為單一去重集合；前處理階段利用 MinHash 或聚類演算法剔除近重複段落；LangChain 的上下文壓縮檢索器則利用 LLM 萃取器僅保留與查詢最相關的片段，若仍超出視窗限制則再透過 Stuff 或 Map-Reduce 摘要鏈濃縮。這套「去重－壓縮－摘要」標準模式能產出更精簡、乾淨且保留出處溯源的上下文，有效降低幻覺與推論延遲。",
-"where": "第 14 頁，【3.5.2. Detailed methodologies and their implications on retrieval performance】標題下的第二個條列項目（Knowledge Merging），條目開頭為『Knowledge Merging: Modern knowledge-merging techniques no...』。"
-},
-"29": {
-"q": "「知識修剪（Knowledge Pruning）」的兩大技術家族（基於重排序的方法 vs. 基於 LLM 的方法）各自如何過濾低相關性雜訊？生產級系統通常如何串聯這兩種策略？",
-"a": "知識修剪透過刻意移除或降低低相關性內容的權重，確保只有最具資訊價值的證據能進入生成器，主要分為兩大家族：第一，「基於重排序的方法（Re-ranking-based methods）」，利用輕量級相關性訊號重新排序命中清單並僅保留前 m 項，例如使用倒數排序融合（RRF）整合多查詢結果，或使用 MonoT5、淺層 BERT 等微調過的交叉編碼器為每個段落打分，這類排序優先管線在企業基準上通常能將端到端召回率提升 3% 至 7%，同時將提示詞長度減半；第二，「基於 LLM 的方法（LLM-based approaches）」，在檢索後要求精簡或蒸餾過的語言模型直接判斷段落相關性、萃取關鍵語句（如 LangChain 上下文壓縮檢索器），甚至用單一合成段落的嵌入取代整份命中清單（如 HyDE），由於修剪模型與生成器共享詞彙空間，能在不損失事實覆蓋率的前提下減少幻覺與延遲。在生產級系統中，業界通常將兩者串聯：先以 RRF 融合並重排序多個查詢改寫結果，再將勝出的候選段落送入 LLM 壓縮器進行語意萃取，最後才將去重且壓縮後的證據包交給生成器。",
-"where": "第 14 頁，【3.5.2. Detailed methodologies and their implications on retrieval performance】標題下的第三個條列項目（Knowledge Pruning），條目開頭為『Knowledge Pruning: Knowledge enhancement today couples...』。"
-},
-"30": {
-"q": "檢索增強推理增強框架（RARE）如何將檢索動作嵌入蒙地卡羅樹搜尋（MCTS）的推理過程中？其「檢索增強事實性評分器」如何確保中間推理步驟不產生幻覺？",
-"a": "不同於傳統「先檢索一次再閱讀生成」的靜態流程，RARE（Retrieval-Augmented Reasoning Enhancement）將檢索視為推理過程中的動態決策動作，嵌入蒙地卡羅樹搜尋（MCTS）控制器中以探索多條替代思維鏈（chains of thought），同時橫跨預檢索、檢索、後檢索與生成四個階段。具體而言，RARE 擴展了 rStar 互助推理框架並引入兩項檢索動作：動作 A6 根據當前的推理狀態發出針對性的搜尋查詢，並將檢索到的段落注入活躍推理軌跡（相當於任務感知的查詢重寫與擴展）；動作 A7 則將主問題分解為子問題，分別檢索證據並重新作答（結合查詢分解與結構化知識增強），MCTS 樹的每個節點皆同時儲存部分思維鏈與其附帶的證據片段。為防止中間推理步驟偏離事實，RARE 用「檢索增強事實性評分器（Retrieval-Augmented Factuality Scorer）」取代原有的判別器，透過基於 ColBERT 索引的細粒度段落匹配（涵蓋維基百科與 PubMed 等醫學語料），即時評估候選軌跡是否獲得檢索證據支持，從而在樹搜尋中自動降權包含幻覺的路徑並提升證據一致路徑的優先級。",
-"where": "第 14 頁至第 15 頁，【3.5.3. Retrieval-augmented reasoning enhancement (RARE)】標題下的第 1 個與第 2 個段落，段落開頭分別為『While Sections 3.5.1 and 3.5.2 describe methods that improve a...』及『To maintain factuality, RARE replaces rStar's discriminator with...』。"
-},
-"31": {
-"q": "請說明 RAFT、xRAG、自我修正檢索增強生成（CRAG）與 RAPTOR 這四種進階方法各自透過何種獨特機制來最佳化檢索與上下文利用效率？",
-"a": "這四種方法從不同維度突破了傳統檢索的限制：第一，RAFT（Retrieval-Augmented Fine-Tuning）結合檢索增強微調與約束學習目標，在訓練時同時向模型展示 1 個相關區塊與 5 個干擾區塊（distractors），教導模型在生成答案時主動降低無關段落的權重並抵抗雜訊；第二，xRAG 實現了極致的上下文壓縮，將每一篇檢索到的文件蒸餾為僅佔用「單一 token 大小」的向量表示，大幅加快推論速度並讓提示詞視窗能容納遠超以往的資訊來源；第三，CRAG（Corrective RAG）引入一個輕量級 T5 評估器來重新檢查檢索結果，將段落標記為「正確」、「錯誤」或「模糊」，當系統對檢索品質信心不足時，便會自動觸發額外的補充搜尋或網路檢索以修正錯誤；第四，RAPTOR 則透過在原始文字區塊之上遞迴地進行聚類與摘要，建構出一棵「階層式摘要樹（hierarchical tree of summaries）」，使檢索器能同時從底層細節片段與高層抽象摘要中提取資訊，有效應對跨段落的宏觀理解需求。",
-"where": "第 15 頁，【3.5.4. Other methods】標題下的第 1 個段落，段落開頭為『There are some other methods which studies have used to im-...』。"
-},
-"32": {
-"q": "在生成階段的上下文融合策略中，「檢索條件式提示（Retrieval-Conditioned Prompting，如 R2AG、xRAG）」、「自我反思生成（Self-RAG）」與「事後查證與修訂（RARR）」各自在延遲成本、歸因透明度與工程實作上有何核心權衡？",
-"a": "這三種生成階段策略針對不同的系統瓶頸做出了明確取捨：第一，「檢索條件式提示（如 R2AG、xRAG）」不直接將冗長的原始文本拼接進提示詞，而是將檢索訊號或壓縮嵌入向量直接注入提示或輸入嵌入層中，在幾乎不增加推論延遲與不撐爆上下文長度的情況下引導 LLM 關注相關資訊，但缺點是需要修改 LLM 的輸入介面並進行額外的模型微調或提示工程；第二，「自我反思生成（如 Self-RAG、Self-Memory）」讓模型先生成答案草稿，隨後自我批判並在信心不足時重新觸發檢索與修訂，能大幅提升事實準確率並捕捉幻覺，計算成本相對於單次生成僅適度增加，非常適合法律與醫療等高風險領域，但需要設計穩健的自我評估啟發式機制與雙重解碼流程；第三，「事後查證與修訂（如 RARR）」在模型產出初始答案後，針對答案中的每一項事實陳述反向查詢來源文件，自動修改缺乏證據支持的文本並附上精確引文，無需重新訓練基礎語言模型即可顯著提升歸因透明度與可解釋性，但代價是增加了額外的檢索呼叫與文本改寫運算成本。",
-"where": "第 15 頁至第 16 頁，【3.6. The generation component in RAG systems】標題下的條列項目及表 4，段落開頭為『Retrieval-Conditioned Prompting (R2AG, xRAG): Instead of con-...』及『Post-Hoc Research & Revision (RARR, etc.): After an initial answer,...』。"
-},
-"33": {
-"q": "「引文感知解碼（Citation-Aware Decoding）」與「幻覺防護罩（Hallucination Guards，如受限解碼、DRAGIN）」在防止模型編造事實時各採什麼強制機制？它們分別可能帶來什麼副作用？",
-"a": "「引文感知解碼（如 WebGPT 風格或基於 SCiFi、ALCE 資料集訓練的方法）」透過訓練或提示工程，強制語言模型在生成陳述的同時輸出行內引文標記（inline citations）並進行驗證；其核心效益是迫使生成內容錨定於證據並大幅提升系統透明度與使用者信任度，但副作用是需要專門的標註訓練資料，且模型在流暢插入引文時可能出現語句生硬（awkward generation）與系統複雜度上升的問題。另一方面，「幻覺防護罩（如受限解碼 Constrained decoding、RAG-Ex、DRAGIN）」則採取更嚴格的限制策略，強制模型直接重用來源文本中的短語，或是在模型生成過程置信度下降時即時觸發動態檢索；這雖能極大幅度地削減虛構內容，但可能導致模型變得「過度保守（overly conservative）」，在證據稍顯稀疏時便直接拒絕回答問題。",
-"where": "第 16 頁，【3.6. The generation component in RAG systems】標題下的最後兩個條列項目（Citation-Aware Decoding 與 Hallucination Guards），條目開頭分別為『Citation-Aware Decoding (WebGPT, SCiFi, etc.): The model is...』及『Hallucination Guards (Constrained decoding, RAG-Ex, DRAGIN):...』。"
-},
-"34": {
-"q": "當沒有現成的領域本體論（Ontology）或人工策展知識圖譜可用時，現代 Graph RAG 系統如何從非結構化文本動態建構知識圖譜？",
-"a": "當缺乏預先存在的知識圖譜時，現代 Graph RAG 系統會透過一套四步驟自動化管線，從非結構化語料庫中動態建構知識圖譜作為結構化索引：第一步，將原始來源語料庫切分為易於處理的文本區塊（chunks）；第二步，利用基於大型語言模型（LLM-based）或開放資訊萃取（OpenIE）的管線，從每個文本區塊中抽取出「主詞－謂詞－受詞（Subject-Predicate-Object, SPO）」三元組，將文本中的原子事實轉化為圖形結構中的節點與邊；第三步，將這些萃取出的三元組載入圖形資料庫（例如 Neo4j）中，使實體成為節點、實體間的關聯成為有向邊；第四步，可選擇性地為圖中的節點計算並儲存向量嵌入（通常使用與密集檢索器相同的嵌入模型），從而賦予知識圖譜同時支援符號圖遍歷與向量語意搜尋的混合檢索能力。",
-"where": "第 16 頁，【4.1. Knowledge graph construction】標題下的第 1 個段落及編號列表（1–4），段落開頭為『The foundation of Graph RAG is the knowledge graph (KG). When...』。"
-},
-"35": {
-"q": "Graph RAG 在檢索與推理階段如何透過「多跳遍歷（Multi-hop Traversal）」與「階層式檢索（Hierarchical Retrieval）」同時滿足細節事實查詢與宏觀主題摘要的需求？",
-"a": "在接收到查詢並透過命名實體辨識（NER）與實體連結（entity linking）將問題中的提及詞映射至圖中種子節點（seed entities）後，Graph RAG 運用兩種核心機制進行深度推理：第一，「多跳遍歷（Multi-hop Traversal）」，系統從種子節點出發，沿著「實體－關係－實體」的三元組鏈條在圖中游走，組裝出包含豐富關聯脈絡的子圖；這使系統能夠解答需要跨越多份文件串聯資訊的多跳問題（例如將作者連結至其著作及出版日期），超越純表面相似度的向量搜尋，並完整保留推理的出處路徑。第二，「階層式檢索（Hierarchical Retrieval）」，進階變體在建構基礎知識圖譜後，會執行社群偵測（community detection）或聚類演算法將高度關聯的節點分組並生成社群摘要；在查詢時，系統既能執行「局部搜尋（local search）」（圍繞種子實體遍歷圖譜以獲取細粒度事實），也能執行「全局搜尋（global search）」（檢索與查詢宏觀主題相符的高層級社群摘要），從而兼顧微觀細節與全局概覽的資訊需求。",
-"where": "第 16 頁，【4.2. Retrieval and reasoning】標題下的第 1 個段落及兩個條列項目（Multi-hop Traversal 與 Hierarchical Retrieval），段落開頭為『The retrieval process in Graph RAG is inherently more structured...』。"
-},
-"36": {
-"q": "在選擇支援 Graph RAG 的圖形資料庫時，開發團隊應優先評估哪些系統與建模維度？為何「顯式出處溯源（Explicit Provenance）」是其最核心的競爭優勢？",
-"a": "選擇 Graph RAG 的圖形資料庫是一項兼顧系統架構與資料建模的關鍵決策，團隊應優先評估七大核心維度：多跳查詢效能（multi-hop query performance）、水平擴展能力、查詢語言表達力（如 Cypher、Gremlin 或 SPARQL）、與 LLM/NLP 工具鏈的整合深度（包含連接器、內建向量索引及自然語言轉圖查詢 NL2Q 工具）、增量更新成本、生態系統成熟度，以及授權模式（開源 vs. 商業）與部署型態（自託管 vs. 全託管雲端）。跨越多種平台比較，Graph RAG 共通且最具決定性的優勢在於「顯式出處溯源（explicit provenance）」：圖遍歷能將檢索到的證據以明確的關係路徑（例如 `A -> rel -> B -> rel -> C`）呈現出來，相較於僅提供黑盒相似度分數的純向量檢索，能提供高度可審計、可解釋的推理依據，因此特別適用於需要多跳推理、嚴格架構約束或法規合規審計的高風險領域。",
-"where": "第 17 頁，【4.3. Context fusion and generation】標題下的第 3 個與第 5 個段落，段落開頭分別為『Selecting a graph database for Graph RAG is a systems deci-...』及『Across platforms, a shared advantage of Graph RAG is explicit prove-...』。"
-},
-"37": {
-"q": "在圖形資料庫生態中，「零 ETL（Zero ETL）」聯邦查詢引擎（如 PuppyGraph）與傳統原生圖形資料庫（如 Neo4j、JanusGraph）在資料攝取與架構定位上有何根本差異？",
-"a": "傳統原生圖形資料庫（如 Neo4j 或 JanusGraph）必須將原始資料（如非結構化文本萃取的三元組或關聯式資料表）透過專門的 ETL 管線或批次載入器轉換並複製儲存到專屬的圖形儲存引擎中，這在企業環境中往往帶來資料重複儲存與管線同步的維運痛點。相對地，PuppyGraph 採用「零 ETL（Zero ETL）」的聯邦查詢引擎（federated engine）設計，它不要求企業搬移或複製資料，而是直接連接並查詢現有的資料倉儲與資料湖（如 S3、Apache Iceberg、Delta Lake、ClickHouse、Databricks）中的結構化資料，即時將其映射為圖形視圖並支援 Gremlin 與 openCypher 查詢，同時提供原生的自然語言轉查詢（NL2Q）代理式圖形 RAG 功能，在保持 PB 級聯邦擴展性的同時徹底消除了資料重複儲存的負擔。",
-"where": "第 18 頁至第 19 頁，【4.3. Context fusion and generation】所附之圖形資料庫比較總表（Neo4j、JanusGraph 與 PuppyGraph 列），PuppyGraph 條目開頭為『PuppyGraph [213] | None (Zero ETL); queries existing structured data...』。"
-},
-"38": {
-"q": "多模態檢索增強生成（Multimodal RAG）如何突破純文字架構的限制，實現跨文字、影像與音訊的檢索與證據錨定？",
-"a": "多模態 RAG 透過引入「聯合嵌入空間（joint embedding spaces）」或「特定模態索引（modality-specific indexes）」，使系統能處理包含圖片、影片或語音的查詢，並從多模態外部記憶庫中提取證據來錨定生成結果。具體而言，系統常利用 CLIP 或 BLIP 等視覺－語言模型（VLMs）將影像編碼至與文字對齊的向量空間中進行跨模態檢索；例如 MURAG 結合了影像非參數化記憶體與文字知識，使開放領域問答能同時引用圖片內容與文本；VisRAG 與 Visual-RAG 則能直接檢索文件影像或圖片中的特定版面區域，讓生成器在回答中精確引用圖表或版面佈局；而 WavRAG 與 SpeechRAG 等音訊擴展架構則直接對原始音訊波形（raw waveforms）建立嵌入索引，無需經過容易出錯的自動語音辨識（ASR）轉錄即可直接檢索語音證據回答口語問題。",
-"where": "第 17 頁，【5.1. Multimodal RAG】標題下的第 1 個段落（以及第 32 頁【7.5.4】第 1 段），段落開頭為『Recent advances extend RAG architectures beyond text, enabling...』。"
-},
-"39": {
-"q": "Kerdvibulvech（2025）針對 GPT-4V 進行的零樣本車輛品牌辨識研究揭示了多模態大模型的哪兩項實務盲點？多模態 RAG 架構如何從根本上彌補這些缺陷？",
-"a": "Kerdvibulvech（2025）利用具備視覺能力的 GPT-4V 在無需任務特定微調的情況下進行零樣本車輛品牌照片辨識，該研究雖然展現了多模態大模型強大的通用視覺先驗知識，但也暴露出兩項顯著的實務盲點：第一，當單張影像中包含多輛汽車時，模型的辨識準確率會明顯下降；第二，面對訓練資料中代表性不足的小眾或特定區域汽車品牌（特別是中國品牌）時，模型經常輸出「UNKNOWN」或錯誤判斷其原產地。多模態 RAG 架構正是為了解決此類領域知識盲點而設計：透過在基礎多模態 LLM 之外掛載一個外部車輛影像庫或車型特徵知識庫，系統可利用跨模態檢索器即時比對相似車輛圖片或外觀特徵文字描述（例如特定品牌的車燈與水箱護罩設計），在推論時動態注入缺失的領域脈絡，從而在不重新訓練大模型的情況下大幅提升零樣本辨識效能。",
-"where": "第 17 頁至第 20 頁，【5.1. Multimodal RAG】標題下的第 2 個段落，段落開頭為『A compelling application of multimodal RAG is in zero-shot, domain-...』。"
-},
-"40": {
-"q": "代理式檢索增強生成（Agentic RAG）如何重新定義大型語言模型在系統中的角色？它在面對複雜、多跳或模糊查詢時如何透過動態規劃與遞迴自我修正運作？",
-"a": "Agentic RAG 代表了從被動、單次管線向自主智能系統的典範轉移，它不再僅將大型語言模型視為單純的「文本生成器」，而是將其重新定位為具備動態任務分解與策略性工具運用能力的「自主推理引擎（reasoning engine）」（借鏡 Toolformer 與 ReAct 框架）。當面對複雜或模糊的查詢時，代理系統會自主制定執行計畫，將主查詢拆解為多個可管理的子任務，並針對每個子任務動態選擇與調用最適合的工具（如向量搜尋、圖譜遍歷、程式碼直譯器或網路搜尋）以組裝全面的證據基礎。更重要的是，透過整合類似 Self-RAG 的自我評估機制，代理能主動檢視檢索回來的資料品質、進行遞迴式自我修正（recursive self-correction）並重新精煉查詢，從而克服傳統單次檢索（single-pass retrieval）在多跳推理與跨來源資訊綜合上的根本局限。",
-"where": "第 20 頁，【5.2. Agentic RAG】標題下的第 1 個與第 2 個段落，段落開頭分別為『Agentic Retrieval-Augmented Generation (Agentic RAG) constitutes...』及『The methodological implications of the agentic approach are sub-...』。"
-},
-"41": {
-"q": "現代混合式檢索增強生成（Hybrid RAG）如何超越單純的「稀疏＋密集＋圖形」檢索組合，進一步融合多模態證據與代理式控制層以達成生產級的可靠性？",
-"a": "現代 Hybrid RAG 不僅並行查詢稀疏（BM25 精確關鍵字匹配）、密集（向量語意搜尋）與圖形（知識圖譜結構化關係）三大檢索源，更將多模態證據（文字、表格、圖片、程式碼、音訊）與代理式編排整合進單一自適應管線中。在多模態與異質資料處理上，文件會透過模態專屬編碼器建立索引，經由查詢類型偵測器或輕量級策略動態路由至最適合的檢索路徑，並透過晚期融合（如倒數排序融合 RRF 或排序學習）或交叉注意力模組將異質片段對齊為連貫上下文，使主張能同時錨定於文本、知識圖譜與圖表（透過 OCR 或視覺模型）。同時，位於頂層的 LLM 代理扮演規劃者與驗證者角色，負責拆解複雜問題、跨模態分配檢索預算、執行「規劃－執行－反思（plan-execute-reflect）」迭代迴圈，並在生成前觸發一致性交叉檢查（如圖文一致性驗證或實體圖譜校驗），配合去重、來源多樣性約束與快取成本防護機制，實現兼具高召回、高精準與可審計性的生產架構。",
-"where": "第 20 頁至第 21 頁，【5.3. Hybrid RAG】標題下的第 1、第 2 與第 3 個段落，段落開頭分別為『Hybrid RAG, as shown in Fig. 10, extends beyond combining dense,...』、『Agentic components sit atop this hybrid, acting as planners and ver-...』及『As the figure demonstrates, the core of a Hybrid RAG system is its...』。"
-},
-"42": {
-"q": "端到端評估 RAG 系統時常用的四大核心評估維度（檢索相關性、接地性／忠實度、答案相關性、正確性）各自衡量系統中哪兩個元件之間的對應關係？",
-"a": "端到端 RAG 評估透過四大核心維度全面檢驗檢索與生成兩個階段的品質，每個維度分別衡量管線中特定組件間的對應關係：第一，「檢索相關性（Retrieval Relevance）」衡量「原始查詢（Question）」與「檢索到的文件區塊（Relevant Chunks）」之間的關係，確保提供給語言模型的外部上下文確實切題且有用；第二，「接地性或忠實度（Groundedness / Faithfulness）」衡量「檢索到的文件區塊」與「模型生成的最終答案（Answer）」之間的關係，驗證答案中的每項事實是否皆有檢索證據支持，用以抓出模型憑空捏造的幻覺；第三，「答案相關性（Answer Relevance）」衡量「原始查詢」與「最終答案」之間的關係，評估生成內容是否直接且完整地回應了使用者的真實提問意圖；第四，「正確性（Correctness）」則將「最終答案」與「已知標準參考答案（Reference Answer）」進行比對，衡量最終輸出在客觀事實上的準確程度。",
-"where": "第 21 頁，【6.1. Evaluation metrics】標題下的第 1 個段落及四個條列項目，段落開頭為『The end-to-end evaluation of a RAG system requires a comprehensive...』。"
-},
-"43": {
-"q": "為何一個 RAG 系統生成的答案可能在「接地性（Groundedness）」與「事實正確性（Correctness）」上獲得高分，卻在「答案相關性（Answer Relevance）」上表現不佳？",
-"a": "「答案相關性」與「事實正確性」及「接地性」衡量的是完全不同的品質面向。一個答案可能完全忠實於檢索到的來源文件（沒有任何幻覺，因此接地性極高），且所陳述的內容在客觀上也完全符合標準事實（正確性極高），但如果這些事實並未直接回應使用者原始問題的核心意圖、答非所問、或是充斥大量偏離主題的冗餘背景資訊，它就無法滿足使用者的真實資訊需求，因此在「答案相關性」維度上便會被判定為不合格。實務上除了人工審查外，現今也常採用「LLM 作為裁判（LLM-as-a-judge）」的方式，提示一個獨立的評估模型針對生成回應對原始查詢的切題程度進行評分。",
-"where": "第 22 頁，【6.1.3. Answer relevance】標題下的第 1 個段落，段落開頭為『Distinct from correctness, this dimension measures whether the gen-...』。"
-},
-"44": {
-"q": "基於問答的忠實度評估框架 FEQA（Factual Evaluator by Question-Answering）與歸因準確率（Attribution Accuracy）如何自動化檢測生成文本中的幻覺？",
-"a": "為確保生成內容嚴格忠於檢索證據，FEQA 採用了一種巧妙的「逆向問答驗證機制」：系統首先根據 RAG 模型所生成的輸出文本自動產生一系列問題，接著將這些問題拿去針對「原始檢索文件」進行問答求解；若從原始文件中得出的答案與生成文本中的陳述不一致或無法在文件中找到答案，系統便會將該片段標記為不忠實內容（hallucination）。另一種互補方法「歸因準確率（Attribution Accuracy）」則採用細粒度的事實核對邏輯，直接將生成答案中的每一個獨立事實主張與檢索到的段落逐一比對，若模型陳述了任何未出現在檢索文件中的事實，便會被判定為產生幻覺並在忠實度評估中予以扣分。",
-"where": "第 21 頁至第 22 頁，【6.1.2. Groundedness and faithfulness】標題下的第 1 個段落，段落開頭為『This dimension evaluates whether the generated answer is factually...』。"
-},
-"45": {
-"q": "在評估 RAG 生成答案的正確性時，詞彙重疊指標（EM、F1、BLEU、ROUGE）與語意相似度指標（BERTScore）各有何適用場景與核心差異？",
-"a": "詞彙重疊指標透過計算生成文本與標準參考答案之間共同 token 或 n-gram 的重合比例來評估準確度：其中，精確匹配（Exact Match, EM）與 token 層級 F1 分數是開放領域抽取式問答（short-answer QA）的標準指標，適合要求字面精確的任務；而針對摘要等較長文本生成，BLEU 衡量帶有長度懲罰的修改版 n-gram 精準度，ROUGE（如 ROUGE-N、ROUGE-L）則計算 n-gram 召回率與最長公共子序列重疊度。然而，詞彙重疊指標會嚴厲懲罰意思正確但用詞改寫（paraphrasing）的答案。相對地，語意相似度指標（如 BERTScore）超越了字面字串比對，透過對齊生成文本與參考文本的上下文 token 嵌入向量並計算餘弦相似度，對同義詞與句型改寫具備高度強健性，與人類對語意充分性的判斷高度相關，因此在 RAG 系統以自然流暢方式重述檢索事實的評估場景中不可或缺。",
-"where": "第 22 頁，【6.1.4. Correctness and semantic similarity】標題下的第 1 個段落及兩個條列項目，段落開頭為『This dimension measures the accuracy of the generated answer by...』。"
-},
-"46": {
-"q": "多跳複雜推理問答基準（如 HotpotQA、MuSiQue、StrategyQA 與 MultiHop-RAG）各自設計了什麼樣的任務結構來測試 RAG 系統的深層推理能力？",
-"a": "不同於僅需單一維基百科段落即可回答的單跳基準（如 Natural Questions），多跳基準專為考驗跨文件資訊串聯而設計：HotpotQA 與 2WikiMultiHopQA 要求系統整合多份文件中的資訊才能推導出答案，並額外提供「支持事實標籤（supporting facts）」以評估系統是否抓對了中間推理依據；MuSiQue 透過將多個單跳問題組合成 2 至 4 跳的複合問題，對系統的「迭代式檢索（iterative retrieval）」能力施加極大壓力；StrategyQA 則設計了需要「隱式多步驟推理（implicit multi-step reasoning）」的是非題（Yes/No），問題本身並未直接點出中間實體，迫使檢索器必須主動挖掘隱藏的支持事實；而 MultiHop-RAG 則將查詢系統性地劃分為比較型、時間序型等複雜類別，專門用於測試知識圖譜或進階 RAG 在多跳鏈條推理上的表現。",
-"where": "第 22 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第三個條列項目（Multi-hop and Complex Reasoning QA），條目開頭為『Multi-hop and Complex Reasoning QA: Benchmarks like...』。"
-},
-"47": {
-"q": "在查詢導向摘要（Query-Focused Summarization）基準（如 SQUALITY、QMSum）的實證研究中，向量 RAG 與圖形增強 RAG 在摘要特性與評估指標（ROUGE vs. 人工廣度評估）上展現了什麼有趣的權衡？",
-"a": "在 SQUALITY（長篇故事查詢摘要）與 QMSum（長篇會議逐字稿查詢摘要）等任務的實證比較中，研究人員發現檢索結構的選擇會顯著改變生成摘要的資訊分佈特性：純向量檢索 RAG（Vector RAG）傾向於從最相似的局部段落中提取高度細粒度的具體細節，因此在使用強調字面 n-gram 重疊的 ROUGE 指標評估時，往往能獲得較高的分數；相對地，融入知識圖譜或實體連結的圖形增強 RAG（Graph-augmented RAG）則能跨越分散的文件節點，涵蓋查詢所涉及的更廣泛、更多元面向，大幅提升了摘要的資訊全面性（comprehensiveness）並獲得人類評估者的青睞，但代價是因用詞較為綜合概括而導致 ROUGE 分數略低於純向量方案。這項發現凸顯了單一指標的局限性，評估摘要品質時必須將指標選擇與任務目標對齊。",
-"where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第一個條列項目（Query-Focused Summarization），條目開頭為『Query-Focused Summarization: These benchmarks evaluate how...』。"
-},
-"48": {
-"q": "針對 RAG 系統特定行為設計的三大專門基準——RetrievalQA、RGB 與 UDA——各自旨在揭露 RAG 管線中的哪些潛在失效模式？",
-"a": "這三大基準跳脫了傳統問答準確率的框架，專門針對 RAG 管線的特定工程弱點進行壓力測試：第一，RetrievalQA（2024）包含不同難度的問題，專門評估自適應 RAG 系統「決定何時該檢索（when-to-retrieve）」的判斷品質，檢查模型是否能在自身參數記憶已足夠回答簡單問題時跳過檢索，僅在必要時才查詢外部知識庫；第二，RGB（Retrieval-Augmented Generation Benchmark）刻意在檢索結果中混入雜訊、不相關、反事實或具誤導性的對抗性段落，測試系統的強健性以及生成器能否成功識別並拒絕使用不可信的錯誤上下文；第三，UDA（Unstructured Documents in RAG）則採用真實世界中包含複雜排版與表格的 HTML 與 PDF 文件，端到端評估文件解析（parsing）與切分（chunking）策略對最終問答準確率及系統延遲的實際影響。",
-"where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第四個條列項目（RAG-specific Evaluation Tasks），條目開頭為『RAG-specific Evaluation Tasks: Beyond standard QA and summa-...』。"
-},
-"49": {
-"q": "在 Amazon 的 RobustQA 挑戰賽與 Lettria 的企業多領域問答評估中，結合知識圖譜的 RAG 系統相較於純向量基準取得了多大幅度的準確率提升？這反映了什麼實務洞察？",
-"a": "在涵蓋醫療、金融、科技等 8 大領域、擁有 5 萬題與超過 3,200 萬份文件的 Amazon RobustQA 基準測試中，2024 年的一項評估顯示，整合了企業知識圖譜的圖形增強 RAG 系統取得了約 86% 的準確率，大幅領先各種純向量 RAG 基準（準確率僅介於 33% 至 76% 之間）。同樣地，在 Lettria 針對企業財報、研究論文與技術規格書進行的多領域問答評估中，結合圖形與向量的混合 RAG（Hybrid Graph + Vector RAG）正確回答了約 80% 的問題，而純向量模型的正確率僅約 50%。這些數據強力證明了在面對充滿複雜多跳推理、跨文件約束或數值表格關聯的真實企業知識庫時，引入結構化知識圖譜能有效突破純向量語意搜尋的瓶頸。",
-"where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第五個條列項目（Industry and Domain-Specific Benchmarks），條目開頭為『Industry and Domain-Specific Benchmarks: In practical deploy-...』。"
-},
-"50": {
-"q": "無參考答案評估框架 RAGAS 如何在缺乏黃金標準答案（Gold-standard Answer）的生產環境中評估 RAG 管線？其核心指標（如 `context_relevancy`、`context_recall`、`faithfulness`、`answer_relevancy` 與 `ragas_score`）各自衡量什麼？",
-"a": "RAGAS（Retrieval Augmented Generation Assessment）專為缺乏人工標註標準答案的真實部署環境設計，透過自動化元件感知指標同時檢驗檢索器與生成器是否各司其職。其核心指標體系包含：在檢索層面，`context_relevancy` 衡量檢索出的上下文與查詢的相關程度（雜訊越少分數越高），`context_recall` 衡量檢索系統召回所有必要相關資訊的完整度；在生成層面，`faithfulness` 評估生成答案中的事實陳述有多少比例能完全獲得檢索上下文的支持（檢測幻覺），`answer_relevancy` 衡量生成答案是否直接切合使用者提問；而在整體層面，`ragas_score` 則是上述四項核心指標的調和平均數（harmonic mean），此外還提供 `harmfulness` 指標以檢測輸出是否包含有害內容。",
-"where": "第 23 頁與第 26 頁，【6.3. Specialized evaluation tools and frameworks】標題下的第一個條列項目（RAGAS）及表 7，條目開頭為『RAGAS (Retrieval Augmented Generation Assessment):...』。"
-},
-"51": {
-"q": "使用「LLM 作為裁判（LLM-as-a-Judge，如 GPT-4 評分或 LlamaEval）」來自動化評估 RAG 系統有哪些優勢與潛在風險？",
-"a": "「LLM 作為裁判」利用現代大型語言模型（如 GPT-4）強大的語意理解與推理能力，透過提供問題、RAG 生成答案、檢索證據以及評分標準（rubric），讓裁判模型在無需人工黃金標準答案的情況下，對事實準確性、相關性、邏輯一致性與完整性進行打分。其主要優勢在於能捕捉傳統 n-gram 重疊指標無法識別的細微邏輯漏洞或無根據斷言，且成本遠低於大規模人工評估，實現了自適應、無參考答案的快速評估迭代。然而，這種方法也存在不容忽視的風險：作為裁判的 LLM 本身可能帶有固有偏見（例如偏好冗長回答或特定表達風格）、存在自身領域知識盲點，且在跨次評估中可能出現評分不一致的現象，因此實務上需謹慎校準並輔以人工抽檢。",
-"where": "第 26 頁，【6.3. Specialized evaluation tools and frameworks】標題下的第二個條列項目（LLM-as-a-Judge），條目開頭為『LLM-as-a-Judge (LLM-based Evaluation): An emerging trend is...』。"
-},
-"52": {
-"q": "為何人工評估仍是衡量 RAG 系統真實品質的黃金標準？請說明專家部分給分標註、李克特量表（Likert Scale）、成對 A/B 測試與使用者行為訊號各自的評估價值。",
-"a": "自動化指標雖具規模化優勢，但唯有真人評估者能精準判斷複雜語境下的細微錯誤、邏輯連貫性與真實可信度。五大人工評估方法各有獨特價值：第一，「專家標註（Expert Annotations）」將答案分為完全正確、部分可接受或錯誤，能精準捕捉「大方向正確但包含細微事實瑕疵」的案例，並用於校準自動化指標；第二，「李克特量表評分（Likert Scale Ratings）」讓評估者針對相關性、完整性、流暢度與忠實度給予 1 至 5 分（或 1 至 7 分）的連續等級評分，量化使用者主觀體驗；第三，「成對 A/B 測試（Pairwise A/B Testing）」將兩個不同系統（如附帶引文 vs. 無引文，或 Graph RAG vs. Vector RAG）的輸出並排展示，直接反映終端使用者的真實偏好；第四，「準則導向人工評估（Criteria-based Rubric）」依據嚴格細則逐項核對生成內容的每句話是否皆有檢索文件支撐；第五，「使用者回饋與行為訊號（Behavioral Signals）」則在線上系統中追蹤使用者是否頻繁進行追問糾正或點擊來源連結，藉此揭露離線基準測試難以發現的實戰問題。",
-"where": "第 26 頁至第 27 頁，【6.4. Human evaluation techniques】標題下的五個條列項目，條目開頭分別為『Expert Annotations for Correctness: One common method is to...』、『Likert Scale Ratings: Instead of binary labels, humans may rate...』、『Pairwise A/B Testing: Another human eval approach is to per-...』、『Criteria-based Human Evaluation: Humans can also follow a...』及『User Feedback and Behavioral Signals: In real applications, one...』。"
-},
-"53": {
-"q": "在評估 Graph RAG 系統時，除了傳統端到端問答指標外，為何必須進行「逐跳檢索監測（Hop-by-hop Instrumentation）」與「中間推理鏈驗證（Intermediate Reasoning Validation）」？",
-"a": "Graph RAG 的核心價值在於透過知識圖譜遍歷解決需要串聯多項事實的多跳複雜推理問題。若僅評估最終答案的 EM 或 F1 分數，無法得知系統是真正透過圖譜邏輯推導出答案，還是僅憑語言模型的參數記憶「碰巧猜對」。因此，Graph RAG 評估必須引入兩項過程導向的檢驗：第一，「逐跳檢索監測」，在圖遍歷的每一跳（hop）結束後檢查系統是否成功抓到了正確的中間橋接實體與支持事實（例如在第一跳找到電影 A 的條目，第二跳找到演員 B 的條目），因為一旦漏掉鏈條中的任何一個中間節點，後續推理便會徹底斷裂；第二，「中間推理鏈驗證」，審查系統輸出的推理路徑解釋（如「實體 X 關聯至 Y，進而推導出 Z」）是否符合邏輯且每一步中間斷言皆有檢索到的圖三元組支持，藉此驗證系統的忠實度與可解釋性。",
-"where": "第 27 頁至第 28 頁，【6.5. Specific graph RAG evaluation considerations】標題下的第一與第三個條列項目（Multi-hop Retrieval Accuracy 與 Intermediate Reasoning Validation），條目開頭分別為『Multi-hop Retrieval Accuracy: In Graph RAG, the retriever might...』及『Intermediate Reasoning Validation: An advanced evaluation for...』。"
-},
-"54": {
-"q": "在 Vector RAG 中，為何「固定數量 Top-k 單次檢索（Fixed and Blind Retrieval）」會導致殘餘幻覺與資訊遺漏？主動檢索框架（如 FLARE）如何解決此限制？",
-"a": "傳統 Vector RAG 針對每個查詢在生成前僅執行一次檢索，並固定提取前 k 篇文件作為上下文。這種「固定且盲目」的策略存在兩大缺陷：若關鍵證據排名落在 top-k 之外，生成器便會因缺乏證據而退回依賴其凍結的參數化記憶，進而產生殘餘幻覺；反之，若在 top-k 中混入了不相關或互相矛盾的文件，則會誤導生成器產生錯誤答案。為克服單次檢索的局限，Jiang 等人提出的主動檢索增強生成框架（FLARE）將檢索轉變為生成過程中的動態多輪決策：在長文本生成期間，模型會主動預測即將生成的內容，一旦偵測到不確定性或缺乏把握，便會在生成中途即時發出新的查詢以動態補充所需資訊，大幅提升了長篇生成任務的準確性與完整性。",
-"where": "第 28 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第二個條列項目（Residual Hallucination and Retrieval Failures），條目開頭為『Residual Hallucination and Retrieval Failures: RAG reduces...』。"
-},
-"55": {
-"q": "Vector RAG 的雙階段「先檢索後生成（Retrieve-then-generate）」架構在運算複雜度與系統延遲上帶來了什麼工程瓶頸？生產環境中常採用哪些緩解策略？",
-"a": "相較於獨立運作的大型語言模型，Vector RAG 將 ANN 向量檢索器與序列生成器耦合進每一次使用者請求中，導致每次查詢都必須先執行高維度向量搜尋再進行神經網路解碼（若加入重排序器甚至會使運算足跡翻三倍），這種雙重執行架構會顯著拉高端到端延遲並限制吞吐量，對即時聊天助理與即時分析系統構成嚴峻挑戰。此外，在大規模語料庫上執行向量搜尋容易成為效能瓶頸，而離線建構與定期刷新十億級向量索引（包含嵌入計算、聚類、量化與磁碟佈局）更會消耗龐大的運算與儲存資源。在生產環境中，工程團隊主要透過三項策略來緩解這些成本：第一，實施「索引分割與分片（index segmentation or sharding）」以並行加速搜尋；第二，建立「多層級快取（multi-level caching）」機制，快取高頻查詢的向量嵌入與檢索段落；第三，透過「知識蒸餾（distillation）」將龐大的檢索器或生成器蒸餾為更輕量級的學生模型，以降低記憶體佔用與推論延遲。",
-"where": "第 28 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第三個條列項目（Pipeline complexity），條目開頭為『Pipeline complexity: A RAG system is more complex than a...』。"
-},
-"56": {
-"q": "面對外部知識庫隨時間過時以及大規模向量索引重建成本高昂的難題，StreamingRAG、SPFresh、IncDSI 與 Open-RAG 分別提出了什麼創新解決方案？",
-"a": "針對知識更新與範圍限制，近年研究從索引更新機制與動態檢索邊界兩個方向提出突破：第一，StreamingRAG 針對靜態語料庫快照隨時間老化導致準確率急劇下降的問題，建立即時串流攝取框架，持續將新產生的文件寫入系統；第二，SPFresh 解決了十億級向量索引重新嵌入與全量重建成本過高的痛點，透過低開銷的「原地向量更新（in-place vector updates）」技術，避免週期性的全庫索引重建；第三，IncDSI 針對神經可微分搜尋索引（differentiable search index），實現了在 20 至 50 毫秒內將新文件增量寫入索引，無需重新訓練整個模型；第四，Open-RAG 則打破了封閉本地向量庫的領域邊界限制，允許系統在生成過程中即時發出動態網際網路搜尋查詢，將封閉語料庫檢索與開放網頁資訊融合（並可搭配 RA-RAG 等來源可靠性評估機制過濾低品質網頁雜訊）。",
-"where": "第 28 頁至第 29 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第五個條列項目（Knowledge Update and Scope），條目開頭為『Knowledge Update and Scope: RAG systems rely on an exter-...』。"
-},
-"57": {
-"q": "為何大多數 RAG 管線在遭遇跨領域遷移（Domain Shift，如從開放網頁文本轉向臨床醫療、法律或程式碼語料）時效能會急劇下降？",
-"a": "大多數現有的 RAG 管線在設計與調校時皆針對單一且相對同質的語料庫（如維基百科或一般網頁文本）進行最佳化。當系統遷移至臨床病歷、法律條文或高密度程式碼等專業領域時，不僅專有名詞分佈、句法結構與邏輯推理模式發生劇烈變化，更會同時影響管線中的多個組件：嵌入模型可能無法精準捕捉領域術語的細微語意差異，重排序器容易誤判專業文獻的相關性，而生成器也可能無法正確理解領域脈絡。要在不引發「災難性遺忘（catastrophic forgetting）」且不耗費高昂成本為每個領域單獨微調所有模型的前提下，實現檢索器、重排序器與生成器的跨領域聯合適應，目前仍是一項極具挑戰性的開放難題（即便如 RAFT 等透過檢索感知訓練使 LLM 適應特定領域的方法，也僅是邁向完整解決方案的初步進展）。",
-"where": "第 29 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第六個條列項目（Domain adaptation and cross-domain robustness），條目開頭為『Domain adaptation and cross-domain robustness: Most RAG...』。"
-},
-"58": {
-"q": "請從「記憶體佔用與更新成本」、「召回率與精準度平衡」、「可解釋性」以及「延遲特性」四個維度，系統性比較 Vector RAG 與 Graph RAG 的核心工程權衡。",
-"a": "Vector RAG 與 Graph RAG 在系統設計空間中佔據互補的象限，兩者的核心工程權衡體現在四個維度：第一，「記憶體佔用與更新成本」，Vector RAG 需儲存數 GB 的密集向量，語料變動時常需重新計算嵌入，而 Graph RAG 僅需儲存較輕量的節點與邊（及可選的節點嵌入），在新聞動態等高頻更新場景下，直接插入或修補圖三元組遠比重建向量索引更敏捷；第二，「召回率與精準度」，Vector RAG 擅長在雜訊自由文本中提供高語意召回率，但精準度較低且易受主題相似但實質無關的段落干擾，Graph RAG 在結構化關係查詢上精準度極高，但若實體連結（entity linking）失敗則會導致召回率驟降；第三，「可解釋性」，Vector RAG 僅能提供黑盒的向量相似度分數，難以追溯推理依據，而 Graph RAG 能暴露完整的「實體－關係－實體」遍歷路徑，極適合金融、製藥等受嚴格監管且需審計出處的行業；第四，「延遲特性」，Vector RAG 的搜尋延遲相對於推理路徑長度保持平坦（使用 HNSW 時通常低於 100 毫秒），適合即時對話，而 Graph RAG 的延遲會隨跳數（hops）線性增加（3 跳查詢通常約為向量檢索的 3 倍延遲），更適合深度分析工具。",
-"where": "第 29 頁至第 30 頁，【7.2. Improvements through graph RAG】標題下的第 2 個段落及表 8，段落開頭為『These mechanism-level advantages translate into broader system-...』。"
-},
-"59": {
-"q": "為何傳統自然語言處理評估指標（如 BLEU 與 ROUGE）在評估生產環境的 RAG 系統時不僅不足，甚至可能產生誤導？",
-"a": "傳統的 BLEU 或 ROUGE 指標僅透過計算生成文本與單一靜態參考答案之間的表面詞彙重疊度（n-gram overlap）來評分，完全忽略了決定 RAG 系統成敗的兩個最核心要素：「檢索品質（retrieval quality）」以及「答案對檢索上下文的忠實度／接地性（groundedness）」。這在實務上會導致嚴重的評估誤導：一方面，一個 RAG 系統可能因為在生成答案中大量複用了參考文本的常見詞彙而獲得極高的 ROUGE 分數，但實際上卻在關鍵事實上捏造了幻覺；另一方面，系統也可能因為用完全正確的同義詞改寫並忠實總結了檢索證據，卻因字面與標準答案不同而得到極低的 ROUGE 分數。因此，生產級 RAG 系統必須將「表面語言品質」與「證據接地性」分開評估，採用如 RAGAS 或 ARES 等元件感知評估框架。",
-"where": "第 29 頁，【7.3. Limitations of standard evaluation metrics for RAG】標題下的第 1 個與第 2 個段落，段落開頭分別為『A significant practical challenge in deploying RAG is its evaluation....』及『From a deployment perspective, RAG systems must therefore be...』。"
-},
-"60": {
-"q": "在評估 RAG 系統的五大指標類別（精確匹配／詞彙指標、檢索 IR 指標、生成／事實性指標、RAG 專屬框架、多模態指標）中，各自存在哪些主要的盲點與局限？",
-"a": "每一類評估指標皆有其特定的盲點，無法單獨代表系統全貌：第一，「精確匹配與詞彙指標（EM、F1、BLEU、ROUGE）」完全忽略上下文接地性、懲罰合理改寫，且無法衡量來源歸因與幻覺；第二，「檢索指標（Precision@k、Recall@k、MRR、MAP、nDCG）」僅關注文件排序，完全無法反映生成答案的品質，且過高的召回率有時反而會引入雜訊而損害生成品質；第三，「生成與事實性指標（Faithfulness、BERTScore、FEQA、FactCC 等）」常依賴 LLM 裁判或人工標註，具有主觀性、LLM 裁判本身可能存在偏見或不一致、有時會將合理改寫誤判為不忠實，且對多模態支援有限；第四，「RAG 專屬框架（RAGAS、ARES、TRACe）」高度依賴 LLM 裁判、目前主要聚焦於純文字管線（尚未能處理影像接地性），且在檢索上下文稀疏時容易產生誤判；第五，「多模態指標」目前仍處於早期發展階段，缺乏像文字領域 EM/F1 那樣的標準化指標，難以精準評估影像證據是否真正支持生成答案。",
-"where": "第 30 頁，【7.3. Limitations of standard evaluation metrics for RAG】所附之指標類別總覽表（Table 9），表格標題為『Overview of metric types for evaluating RAG systems: strengths/use cases and blind spots/limitations.』。"
-},
-"61": {
-"q": "RAG 管線在索引與檢索階段面臨哪些獨特的個人隱私與機密資料外洩風險？系統架構師應在管線的四個生命週期階段採取哪些技術緩解措施？",
-"a": "RAG 管線引入了不同於單純模型訓練的隱私外洩路徑：在索引階段，來源文件中的個人識別資訊（PII）或其他敏感機密會被直接編碼並記憶進向量嵌入中；在檢索階段，即便使用者輸入的是看似無害的良性查詢，近似最近鄰搜尋（如 HNSW）仍可能意外召回空間中相鄰的敏感向量，經解碼後將機密暴露給無權限的使用者。為防範此風險，必須在四個階段部署嚴格的技術防護：第一，「攝取與索引階段（At Ingestion/Indexing）」，在文本送入嵌入模型前執行嚴格的 PII 遮罩（redaction）與去識別化管線；第二，「儲存階段（At Storage）」，對靜態儲存的向量嵌入與 ANN 索引結構進行加密；第三，「檢索階段（At Retrieval）」，在檢索端點強制執行基於角色的存取控制（RBAC），在結果送入生成器之前即根據使用者權限過濾文件，防止 LLM 接觸並洩露越權資料；第四，「資料管理階段（At Data Management）」，維護精確的元資料與向量映射表，以支援如 GDPR「被遺忘權（right-to-be-forgotten）」的資料刪除請求，能精準從向量索引中剔除特定向量及其對應的圖邊。",
-"where": "第 29 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第一個條列項目（Data Governance and Privacy），條目開頭為『Data Governance and Privacy: The RAG pipeline introduces...』。"
-},
-"62": {
-"q": "RAG 系統如何形成「偏見與公平性放大迴圈（Bias Amplification Loop）」？開發者可在索引、檢索重排序與生成三個階段分別導入哪些技術干預？",
-"a": "RAG 系統在缺乏治理的情況下極易形成自我強化的偏見放大迴圈：首先，原始知識庫語料中隱含的社會刻板印象與偏見會在索引階段被忠實編碼進向量嵌入中；其次，檢索器所使用的預訓練嵌入模型本身可能帶有偏見，導致在面對中性查詢時優先召回帶有偏見的文件；最終，生成器接收到來自融合階段的單一、缺乏代表性的偏頗上下文後，便會在最終輸出中進一步放大這些刻板印象。針對此問題，技術干預必須貫穿三個階段：在「索引階段」，使用 SEAT 或 BOLD 等人口統計偏見基準審計來源語料，並在向量化前套用資料平衡或重新加權技術；在「檢索與重排序階段」，於初步向量搜尋後導入偏見感知重排序模組（如 Fair-RAG），主動識別並降低包含偏見語言的區塊權重；在「生成階段」，則採用經過安全對齊的指令微調模型或後處理過濾器，偵測並中和最終輸出中的偏頗表述。",
-"where": "第 29 頁至第 30 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第二個條列項目（Bias and Fairness Amplification），條目開頭為『Bias and Fairness Amplification: RAG systems can create a bias...』。"
-},
-"63": {
-"q": "在生產環境部署 RAG 系統時，應如何應對「惡意檢索注入攻擊（Retrieval Injection Attack）」與「檢索漂移（Retrieval Drift）」這兩項安全與維運挑戰？",
-"a": "即便基礎大型語言模型本身經過嚴格的安全對齊，RAG 系統將檢索與生成分離的架構仍可能遭到「檢索注入攻擊」——攻擊者刻意構造特定查詢，誘使系統從向量索引中拉出有毒、違規或機密文件並注入上下文中。防禦此類攻擊不能僅依賴 LLM 本身，而必須在管線中設置雙重防線：在檢索後設置「後檢索過濾器（post-retrieval filters）」阻擋敏感或違規文件進入生成器上下文，並在生成後設置「後生成安全過濾器（post-generation safety filters）」攔截任何有毒輸出。另一方面，隨著向量索引不斷寫入新資料，嵌入空間的分佈會隨時間發生「檢索漂移」，導致查詢相關性與系統效能悄然退化；維運團隊必須建立一組固定的「黃金測試查詢集（golden set of test queries）」，持續監控 Recall@k 等檢索指標的變化以即時預警並修復索引退化。",
-"where": "第 30 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第三個條列項目（Transparency, Misuse, and Provenance），條目開頭為『Transparency, Misuse, and Provenance: The separation of re-...』。"
-},
-"64": {
-"q": "在企業客戶支援與電子化政府（E-Government）場景中，部署 RAG 聊天機器人如何同時提升問題解決效率並滿足合規審計要求？",
-"a": "企業與公共部門透過將 RAG 聊天機器人連接至經過人工審核的內部知識庫（如官方政策、常見問答、技術手冊與歷史工單），使系統在回應使用者時能夠直接展示支持論點的原始文件片段。這不僅大幅降低了模型憑空捏造的幻覺率並提升使用者信任感，更因為每一項陳述皆可精確追溯至官方來源，直接滿足了受監管產業與政府機構嚴格的稽核與合規要求（compliance and audit requirements），且無需頻繁重新訓練底層語言模型即可確保回答始終符合最新規範。實務案例研究顯示，此類 RAG 機器人能將 IT 服務台與事件應變工作流程的中位數問題解決時間縮短超過 20%，並可透過持續運行 RAGAS 等無參考指標監控線上回答的忠實度與相關性。",
-"where": "第 30 頁至第 31 頁，【7.5.1. Customer support and conversational QA】標題下的第 1 個段落，段落開頭為『Enterprises across sectors are increasingly deploying retrieval-...』。"
-},
-"65": {
-"q": "在企業內部知識管理與法律、醫療等專業文件分析場景中，LongRAG 與存取控制感知向量資料庫（如 HoneyBee）各自解決了哪些實務痛點？",
-"a": "在法律條文判例分析（如 LegalBench-RAG）與臨床電子病歷（EHR）摘要等專業場景中，傳統短區塊切分容易割裂長篇專業文獻的完整上下文脈絡；LongRAG 透過將長達 4K tokens 的大型文件單元直接編碼進索引中，在開放領域與醫療問答評估中證實能顯著提升長文脈絡的召回率與答案忠實度，幫助專業人員節省大量人工審閱時間並保留來源連結。另一方面，當企業內部員工透過自然語言查詢維基、工單與機密報告時，若無權限隔離機制極易發生內部機密越權外洩；存取控制感知向量資料庫（如 HoneyBee）透過動態分區等技術，在向量檢索執行的當下即強制實施基於角色的存取控制（RBAC），確保低權限員工的查詢在檢索階段就完全無法觸及未授權的機密文件。",
-"where": "第 31 頁至第 32 頁，【7.5.2. Professional document analysis and enterprise knowledge management】標題下的第 1 個段落，段落開頭為『Vector-based retrieval-augmented generation (RAG) converts doc-...』。"
-},
-"66": {
-"q": "在程式碼生成領域中，CodeRAG 與程式設計知識圖譜增強生成系統如何降低語言模型編造不存在 API 的機率並提升程式功能正確性？",
-"a": "在軟體工程與開發者工具工作流程中，通用語言模型常因訓練資料過時或缺乏特定專案上下文而編造出不存在的函式呼叫（hallucinated APIs）。程式碼專用 RAG 系統透過對企業內部程式碼儲存庫（repositories）、問題工單與官方 API 文件建立嵌入索引，在推論時即時提取相關程式碼片段提供給模型。進一步地，CodeRAG 建構了「需求－程式碼雙分圖（requirement-code bi-graph）」來精準檢索支持性函式，而結合程式設計知識圖譜（programming-knowledge graphs）的上下文增強系統（如 Code4UIE）則能捕捉函式間的依賴關係與結構化語意，透過檢索細粒度且結構關聯正確的程式碼片段，大幅減少虛構 API 並顯著提升生成程式的功能執行正確率。",
-"where": "第 32 頁，【7.5.4. Multimodal and code generation】標題下的第 1 個段落，段落開頭為『Retrieval-augmented generation is moving beyond text to embrace...』。"
-},
-"67": {
-"q": "請從「底層資料結構」、「核心檢索機制」、「關鍵優勢」與「核心局限」四個維度，總結比較 Vector RAG、Graph RAG、Agentic RAG、Multimodal RAG 與 Hybrid RAG 五大範式的差異。",
-"a": "五大 RAG 範式在設計空間中各有明確定位：第一，「Vector RAG」以向量資料庫（如 FAISS、Zilliz）為資料結構，透過 ANN（HNSW、IVF-PQ）進行語意檢索，優勢是架構簡單、高召回且易於水平擴展，局限在於易發生主題漂移且多跳與全局推理能力弱；第二，「Graph RAG」以知識圖譜（如 Neo4j、FalkorDB）為基礎，利用 Cypher/SPARQL/Gremlin 執行子圖提取，優勢是具備可解釋路徑、強大的多跳推理與高精準度，局限在於圖譜建構與維護成本高且易受實體連結錯誤影響；第三，「Agentic RAG」整合向量、圖譜與外部 API 等混合結構，由 LLM 代理動態路由查詢並多步驟調用工具，優勢是高度自適應、具備自我修正能力且善於處理模糊查詢，局限是延遲與算力成本較高且多步編排複雜；第四，「Multimodal RAG」使用多模態儲存庫與跨模態嵌入，透過跨模態編碼器與 MIPS 檢索文字、影像、音訊與影片，優勢是提供更豐富的跨模態證據錨定，局限是跨模態對齊融合困難、運算沉重且評估標準尚不成熟；第五，「Hybrid RAG」結合向量、稀疏與知識圖譜索引，透過並行或級聯檢索器與 RRF 重排序路由整合訊號，優勢是能平衡召回與精準度並適應多樣化資料，局限則在於多源融合與衝突解決的工程複雜度高。",
-"where": "第 32 頁，【7.5.3. Content creation and writing assistance】所附之五大範式總比較表（Table 11），表格標題為『RAG paradigms: core ideas, retrieval mechanisms, strengths, limitations, and representative works.』。"
-},
-"68": {
-"q": "為何本綜述提出將所有現代 RAG 系統解構為「索引（Index）、檢索（Retrieve）、融合（Fuse）、生成（Generate）」四個正交階段？這種分類法對理解進階範式有何意義？",
-"a": "將 RAG 解構為「索引、檢索、融合、生成」四個正交設計軸線，為分析看似截然不同的系統提供了一套統一的詞彙與分析透鏡，揭示了所有管線背後共通的核心技術決策：文件如何切分與建立索引、採用何種嵌入模型與 ANN 或圖形結構進行檢索、檢索出的證據如何去重壓縮並融合進生成器，以及系統在實務中如何評估與監控。更重要的是，這種分類法將 Agentic RAG、Multimodal RAG、推理導向 RAG 與 Hybrid RAG 定位為「同一套四階段設計空間的高階組合（higher-order compositions）」，而非彼此孤立的零散技術趨勢——例如代理式 RAG 是在向量與圖形後端之上引入規劃與迭代控制，多模態 RAG 是將索引與檢索擴展至圖像音訊，使架構師能依據領域結構、延遲預算與合規要求，沿著四個設計軸線系統性地進行模組重組與演進。",
-"where": "第 33 頁，【8.1. Summary of key findings】標題下的第 1 個與第 3 個段落，段落開頭分別為『In this survey, we have argued that Retrieval-Augmented Generation...』及『Building on this foundation, we positioned Agentic RAG, Multimodal...』。"
-},
-"69": {
-"q": "本綜述指出了自身在研究方法與證據推論上的哪六項主要局限性（Limitations）？",
-"a": "本綜述誠實指出了六項方法學與範圍局限：第一，「時間視窗限制」，語料庫涵蓋 2020 年至 2025 年初的 339 篇研究，因此 2025 年底的最新工具或模型變體可能未被充分納入；第二，「檢索與納入偏差」，基於 PRISMA 的學術資料庫檢索偏重英文與具備完整方法學報告的學術論文，可能低估了未正式發表的業界實務經驗，且部分企業案例依賴私有資料集而限制了外部可重現性；第三，「異質基準與指標不一致」，各論文的基礎模型、提示詞、上下文視窗與檢索參數設定不一，且多數僅報告任務層級 EM/F1 而缺乏對忠實度的直接衡量；第四，「跨範式的廣度與深度權衡」，部分新興領域（如特定領域多模態 RAG 或大規模代理編排）公開消融實驗有限，因此偏重概念與早期證據綜述；第五，「報告增益的外部效度限制」，圖形或多跳管線在特定資料集上展現的準確率提升高度依賴圖譜品質與架構覆蓋率，未必能直接遷移至結構迥異的領域；第六，「缺乏定量統合分析（Meta-analysis）」，因各研究任務、指標與超參數報告不完整，無法計算跨研究的合併效應值，所有比較均屬定性綜合分析。",
-"where": "第 33 頁，【8.2. Limitations】標題下的第 1 個段落及六個條列項目，段落開頭為『While this survey aims to present a comprehensive view of Retrieval-...』。"
-},
-"70": {
-"q": "在未來的「隱私保護與聯邦式 RAG（Privacy-preserving and federated RAG）」以及「動態持續更新知識庫」研究方向中，系統面臨哪些關鍵技術挑戰？",
-"a": "隨著 RAG 深入個人裝置、感測器網路與敏感企業環境，未來的隱私保護與聯邦式 RAG 必須解決在不暴露原始資料的前提下進行跨孤島（cross-silo）安全檢索的難題，這包括開發能將資料保留在本地端或單一租戶內的聯邦架構、支援加密索引或次線性隱私向量搜尋（encrypted or sub-linear vector search），以及在分散式聯邦資料源進行串流更新的同時維持全局一致性與嚴格的存取控制。另一方面，針對快速變化的真實世界領域，靜態索引已不敷使用，未來「動態持續更新知識庫」必須整合線上學習（online learning）、主動學習驅動的重新索引與串流文件攝取，並建立能有效處理概念漂移（concept drift）、安全淘汰過時知識（retire stale knowledge）以及追蹤知識更新如何在檢索與生成階段傳播的推理機制。",
-"where": "第 33 頁，【8.3. Future directions】標題下的第二與第三個條列項目（Dynamic, continually updated knowledge bases 與 Privacy-preserving and federated RAG），條目開頭分別為『Dynamic, continually updated knowledge bases: Static indexes...』及『Privacy-preserving and federated RAG: As RAG moves into...』。"
-},
-"71": {
-"q": "未來的「自適應與不確定性感知檢索（Adaptive and uncertainty-aware retrieval）」以及「基於回饋的端到端學習控制（Learning-based RAG control with feedback）」將如何改變現有管線的運作模式？",
-"a": "現有 RAG 管線多半對所有查詢無論難易皆機械式地檢索固定數量的 k 篇文件，且將查詢重寫器、檢索器、重排序器與生成器視為彼此鬆散耦合、獨立調校的模組。未來的「自適應與不確定性感知檢索」將引入不確定性閘門（uncertainty-aware gates）與查詢分類器，讓系統自主決定「是否檢索、去哪裡檢索以及檢索多少」——對於簡單的常識事實直接跳過檢索，遇到複雜推理時則升級為多跳檢索並動態調整上下文長度，甚至探索將顯式檢索與輕量持續微調或潛在激活編輯（隱性記憶）相結合的混合接地機制。同時，「基於回饋的端到端學習控制」將運用強化學習（RL）或吃角子老虎機（bandit-style）演算法，針對下游最終任務獎勵對整個「重寫器－檢索器－重排序器－生成器」鏈條進行端到端聯合最佳化，並透過人類或批判者回饋（RLHF-for-RAG）獎勵事實正確性與精準引文、懲罰幻覺，使整套管線能隨使用持續進化。",
-"where": "第 34 頁，【8.3. Future directions】標題下的第二與第三個條列項目（Adaptive and uncertainty-aware retrieval 與 Learning-based RAG control with feedback），條目開頭分別為『Adaptive and uncertainty-aware retrieval: Current pipelines of-...』及『Learning-based RAG control with feedback: Many current sys-...』。"
-},
-"72": {
-"q": "針對希望從零開始設計並部署新 RAG 系統的實務從業者，本綜述提出了哪四個循序漸進的實作步驟（Stepwise Recipe）？為何強調不可一開始就盲目投入代理式或圖形架構？",
-"a": "本綜述為實務從業者制定了一套風險可控的四步驟演進藍圖：第一步，先建立一個「值得信賴的基礎 Vector RAG 基準」，搭配精心設計的文本切分、索引架構與能夠將檢索品質與答案忠實度分開衡量的 RAG 專屬評估套件；第二步，引入「混合檢索（稀疏＋密集）與重排序機制」，以提升系統在不同查詢類型上的強健性與首發精準度；第三步，僅在業務確實面臨多跳關聯推理、明確出處審計或高頻結構化更新需求時，才在既有向量儲存庫周圍「分層加入輕量級知識圖譜元件」（將複雜查詢路由至圖遍歷，簡單單跳查詢仍保留給預設的向量搜尋）；第四步，直到上述底層檢索與評估基礎設施完全成熟且可量化後，才進一步投資建置「代理式編排（Agentic orchestration）與多模態檢索」。這種漸進式路徑能避免在基礎檢索與評估尚未穩固前便引入高延遲、高維運複雜度的組件，確保每一步架構升級都能帶來可驗證的可靠性或合規性增益。",
-"where": "第 34 頁，【8.4. Roadmap for research and practice】標題下的第 2、第 3、第 4 與第 5 個段落，段落開頭分別為『In the near term, the most urgent priority is to make existing...』、『In the medium term, we expect a gradual shift toward hybrid...』、『In the longer term, RAG will increasingly be embedded inside...』及『For practitioners designing new systems, this roadmap can be read...』。"
-},
-"73": {
-"q": "根據 PRISMA 系統性文獻篩選流程，本研究從最初檢索到的 1,701 筆文獻紀錄中，經過哪幾個篩選階段與具體排除理由，最終保留了 339 篇核心研究納入定性綜合分析？",
-"a": "本研究遵循 PRISMA 流程進行嚴謹的文獻篩選：在「識別階段（Identification）」，從 Scopus、IEEE Xplore、ACM Digital Library、Google Scholar 與 arXiv 等資料庫檢索到 1,521 筆紀錄，並透過前後向引文滾雪球法（snowballing）補充 180 筆，總計獲得 1,701 筆紀錄。在「初步篩選階段（Screening）」，首先移除 400 筆重複紀錄，對剩餘的 1,301 筆獨特紀錄進行標題與摘要審查，依據「明確聚焦於 RAG、具備實質技術細節、包含實證評估或系統設計」的納入標準，排除了 800 筆紀錄（其中 650 筆非聚焦於 RAG，150 筆屬於不符要求的出版類型）。在「資格審查階段（Eligibility）」，針對剩餘的 501 篇報告尋求全文，有 24 篇無法取得全文，對實際取得的 477 篇全文進行深度評估後，又排除了 138 篇（其中 90 篇僅順帶提及 RAG，48 篇缺乏檢索器/索引設計、生成器配置或資料集/指標等關鍵方法學要素），最終確定納入 339 篇高品質研究進行分析。",
-"where": "第 5 頁，【1.3. Study identification and selection】標題下的第 1 個段落及表 2，段落開頭為『To ensure transparency and reproducibility, we employed a PRISMA-...』。"
-},
-"74": {
-"q": "在 Vector RAG 索引中，純量量化（Scalar/int8 Quantization）與乘積量化（Product Quantization, PQ）等壓縮技術除了能直接降低記憶體（RAM）壓力外，還會對系統的「快取局部性（Cache Locality）」與「尾部延遲（Tail Latency）」產生什麼正面影響？",
-"a": "圖型近似最近鄰索引（如 HNSW）因必須在記憶體中儲存大量的節點鄰接圖邊（adjacency storage），往往造成極高的 RAM 消耗。在現代生產架構中，引入純量量化（如將 32 位元浮點數壓縮為 int8 整數）或乘積量化（PQ/SQ）等記憶體節省格式，不僅能大幅壓縮向量本體的記憶體足跡、在更緊湊的硬體預算下維持可接受的召回率，更因為縮小了單個向量的資料體積，使 CPU/GPU 快取（Cache）在單次記憶體讀取中能容納更多候選向量並加速距離運算核函數，進而顯著改善系統的快取局部性（cache locality）並壓低高併發下的尾部延遲（tail latency）。",
-"where": "第 8 頁，【3.1.1. Impact on performance】標題下的第二個條列項目（Memory footprint and compression），條目開頭為『Memory footprint and compression: Graph ANN often increases...』。"
-},
-"75": {
-"q": "在大型向量索引的「建置時間、重新索引與資料更新（Build time, re-indexing, and updates）」維度上，為何頻繁的新增更新與刪除（Upserts/Deletes）會導致索引品質退化？系統如何透過「分層策略（Tiered Strategies）」維持穩定性？",
-"a": "當語料庫規模達到十億級別時，初始索引的離線建置成本極為高昂；而在線上運行期間，頻繁執行資料插入、更新與刪除操作，會在圖型或聚類索引中累積大量邏輯刪除的「墓碑標記（tombstones）」，破壞原有的圖導航連通性或聚類邊界均衡，導致搜尋路徑變長、召回率下降並增加合併壓縮（merges/compaction）的維運開銷。為解決此問題，許多生產級向量系統採用「分層策略」：將高頻率的即時寫入先導向一個輕量、支援快速增量攝取（fast incremental ingestion）的動態層以確保新資料立即可查，同時在背景定期執行全量或分區索引重建（periodic rebuild）以清除墓碑並重新最佳化圖拓撲結構，藉此長期穩定召回率與尾部延遲。",
-"where": "第 8 頁，【3.1.1. Impact on performance】標題下的第四個條列項目（Build time, re-indexing, and updates），條目開頭為『Build time, re-indexing, and updates: Index build cost becomes...』。"
-},
-"76": {
-"q": "為何在建立向量索引之前，必須對原始語料庫執行「文本清理（Text Cleaning，包括移除標點、停用詞與修正拼字）」？這對下游 Transformer 嵌入模型與檢索精準度有何影響？",
-"a": "有效的文本清理是構建可靠 NLP 與 RAG 管線的基石。原始文件（如解析後的 PDF 或網頁）常夾雜大量無意義的標點符號、停用詞（stop-words）、冗餘限定詞以及 OCR 或人為拼字錯誤。透過嚴格的預處理淨化語料庫、剔除雜訊並修正拼寫，能夠確保保留下來的每個 token 都具備實質的語意資訊量。經過精煉的文本隨後被切分為簡潔連貫的區塊，這不僅能讓有限的 Transformer 上下文視窗完全聚焦於核心語意，更能讓嵌入模型生成雜訊更少、語意表徵更純粹的高維度密集向量，從而在下游大規模相似度搜尋中實現更高精準度的檢索匹配。",
-"where": "第 8 頁，【3.1.2. Importance of text cleaning】標題下的第 1 個段落，段落開頭為『Effective text cleaning forms the bedrock of a dependable NLP...』。"
-},
-"77": {
-"q": "在評估與選擇向量資料庫平台時（如 Milvus、Qdrant、Weaviate、Elasticsearch、PostgreSQL pgvector、MongoDB 與 Zilliz Cloud），為何微基準測試（Micro-benchmarks）的單純 ANN 搜尋速度往往不是決定性因素？",
-"a": "由於絕大多數主流向量資料庫底層實作的近似最近鄰（ANN）演算法家族高度相似（例如幾乎都支援 HNSW 或 IVF 變體），單純比較實驗室環境下的孤立 ANN 搜尋速度（micro-benchmarks）往往無法反映真實生產環境的成敗。在實務架構選型中，真正起決定性作用的是「部署約束與維運所有權」（例如選擇單機嵌入式函式庫、自託管分散式叢集，或是全託管無伺服器雲端服務）以及「查詢表達力（query expressiveness）」——特別是系統能否在複雜元資料過濾條件下保持穩定的高召回率，以及是否原生支援「稀疏詞彙＋密集向量」的混合檢索與水平多租戶擴展。",
-"where": "第 9 頁至第 10 頁，【3.3. Vector database】標題下的第 1 個段落及表 3，段落開頭為『After selecting an embedding model, a Vector RAG pipeline must...』。"
-},
-"78": {
-"q": "RocketQA、CoCondenser、Contriever 與 ColBERT 分別透過哪些訓練目標或表示架構，在密集檢索領域超越了早期的 DPR 模型？",
-"a": "在密集段落檢索（DPR）之後，多項研究從訓練策略與向量粒度兩個維度大幅提升了神經檢索器的效能：第一，RocketQA 引入了更精密的「難負樣本採樣（hard negative sampling）」與跨批次資料增強技術，有效解決了雙編碼器訓練時正負樣本分佈不均的問題；第二，CoCondenser 與 Contriever 則探索了「無監督預訓練目標」（例如逆向完形填空任務 Inverse Cloze Task 與遮罩自動編碼），在進入監督式微調之前先賦予編碼器強大的語意匹配先驗能力；第三，ColBERT 突破了單一向量瓶頸，將每篇文件編碼為多個 token 層級的嵌入向量，並在查詢時採用「晚期互動（late interaction，即針對每個查詢 token 計算最大相似度後加總）」，在保持可離線索引擴展性的同時，實現了介於雙編碼器與交叉編碼器之間的細粒度排序精準度。",
-"where": "第 12 頁至第 13 頁，【3.4.4. Transformer-based retrieval systems and LLM-based retrievers】標題下的第 2 個段落，段落開頭為『Meanwhile, a surge of research has focused on improving the retriev-...』。"
-},
-"79": {
-"q": "為何在現代 RAG 管線中，系統在執行任何檢索操作之前會先進行「查詢分類（Query Classification）」？這對系統延遲與準確率有何雙重好處？",
-"a": "由於現代大型語言模型自身已在預訓練中內化了大量的通用知識與推理能力，並非所有使用者提問都需要透過外部檢索增強。雖然 RAG 能提升特定領域或最新事實的準確性並減少幻覺，但每次查詢都執行檢索（甚至搭配重排序）會顯著拉長系統回應時間並增加運算成本，且在面對簡單常識或閒聊時，強行檢索反而可能引入無關雜訊干擾模型判斷。因此，現代管線在最前端設置查詢分類器：對於無需外部證據的查詢，直接交由 LLM 憑藉內在能力快速作答，大幅壓低整體平均延遲；僅將真正依賴外部知識庫的查詢路由至 RAG 檢索模組，實現效率與準確率的最佳化。",
-"where": "第 13 頁，【3.5. Retrieval methods】標題下的第 2 個段落，段落開頭為『First of all, not all queries require retrieval-augmented due to the in-...』。"
-},
-"80": {
-"q": "請說明「雜訊的力量（The Power of Noise）」研究、EAR（Expand-And-Re-rank）、FILCo 與 $R^2AG$ 這四種方法各自如何從訓練干擾、實體重排、句子過濾或檢索訊號注入的角度強化 RAG 系統？",
-"a": "這四種方法從不同層面最佳化了檢索與生成的銜接：第一，「雜訊的力量（The Power of Noise）」研究發現在訓練過程中刻意加入部分不相關的雜訊文件，能訓練模型學會忽略無關干擾區塊並強化對真實證據的專注力，反而提升了整體檢索與生成表現；第二，EAR（Expand-And-Re-rank）先對查詢進行擴展重寫，接著重排序候選結果，其「實體匹配變體」更將命名實體重疊度（named-entity overlap）作為可信度訊號，進一步拉高段落精準度；第三，FILCo 學習一個句子層級過濾器，僅保留同時滿足「字串包含、詞彙重疊與條件互資訊」三項效用訊號的上下文，使生成器看到更少但含金量更高的段落；第四，$R^2AG$ 則透過將檢索器內部的檢索特徵訊號顯式餵入大型語言模型，直接彌合了檢索器與生成器之間的「語意鴻溝（semantic gap）」。",
-"where": "第 15 頁，【3.5.4. Other methods】標題下的第 1 個段落，段落開頭為『There are some other methods which studies have used to im-...』。"
-},
-"81": {
-"q": "在多文件融合（Multi-Document Fusion）領域中，FiDO 相較於原始的 Fusion-in-Decoder（FiD）做出了什麼架構改進，使其在推理速度與問答準確率上同時獲得突破？",
-"a": "原始的 Fusion-in-Decoder（FiD）將檢索到的每篇段落分別透過編碼器獨立編碼，再將所有段落的編碼序列拼接並送入解碼器進行交叉注意力運算，雖然能處理數十篇文件並提升多文件綜合能力，但龐大的交叉注意力計算使解碼器負載沉重、推理速度較慢。而優化變體 FiDO（以及相關的 FiD-Light）透過對解碼器進行架構調整——包括修剪冗餘的注意力計算並適度擴大解碼器容量以提升推論效率——在實證基準測試中達到了比原始 FiD 快約 7 倍的推理速度，同時還進一步提升了開放領域問答的準確率，特別適合需要同時綜合大量檢索命中段落的複雜查詢場景。",
-"where": "第 15 頁至第 16 頁，【3.6. The generation component in RAG systems】標題下的第一個條列項目（Multi-Document Fusion）及表 4，條目開頭為『Multi-Document Fusion (FiD, FiD-Light, FiDO): These methods...』。"
-},
-"82": {
-"q": "「迭代式檢索－生成迴圈（Iterative Retrieve-Generate Loops，如 Inner Monologue、GenGround）」如何運作以解決多跳查詢？為何它不適用於低延遲的即時聊天機器人？",
-"a": "迭代式檢索－生成迴圈打破了單次檢索後一次性生成答案的模式，將檢索步驟與推理生成步驟交錯進行（interleave）：模型先針對問題的第一部分（Part A）進行檢索並生成初步推論或中間答案，接著利用這個中間結果作為新的線索，觸發下一輪檢索以獲取第二部分（Part B）的證據，如此逐步沿著知識路徑推演直至得出完整解答。這種機制非常適合處理多跳推理（multi-hop reasoning）或資訊欠缺的複雜查詢，能顯著提升答案的忠實度。然而，其代價也極為明確：每一次檢索與生成的迭代都會使系統的總推論延遲成倍增加，因此它僅適用於對深度分析準確性要求極高、可容忍數秒等待的關鍵分析任務，而不適合要求毫秒級或秒級即時回應的終端使用者聊天機器人。",
-"where": "第 15 頁至第 16 頁，【3.6. The generation component in RAG systems】標題下的第四個條列項目（Iterative Retrieve-Generate Loops）及表 4，條目開頭為『Iterative Retrieve-Generate Loops (Inner Monologue, GenGround):...』。"
-},
-"83": {
-"q": "在 Graph RAG 的「上下文融合與生成（Context Fusion and Generation）」階段，系統如何透過「混合融合（Hybrid Fusion）」與「修剪與壓縮（Pruning and Compression）」來準備送入 LLM 的最終上下文？",
-"a": "在圖形檢索取得相關子圖後，系統必須在保留推理脈絡與符合 LLM 上下文視窗限制之間取得平衡，主要透過兩個關鍵步驟完成：第一，「混合融合（Hybrid Fusion）」，前沿框架將符號化的圖形遍歷結果與向量搜尋結果進行融合，具體做法是將文本嵌入向量作為節點屬性（node properties）儲存在圖資料庫中，使系統能在單一混合查詢中同時沿著圖邊遍歷結構關係並搜尋最近鄰向量，從而將知識圖譜的可解釋性與向量搜尋的廣泛召回率完美結合；第二，「修剪與壓縮（Pruning and Compression）」，為避免龐大的子圖超出語言模型的 token 上限，系統會摺疊去除重複的三元組，並針對高度互連的資訊生成精煉摘要，最後將壓縮後的子圖或三元組清單（常附帶原始來源文本片段）格式化並餵入生成器，以產出結構嚴謹且有據可查的回應。",
-"where": "第 16 頁至第 17 頁，【4.3. Context fusion and generation】標題下的第 1 個與第 2 個段落，段落開頭分別為『Once the relevant subgraph is retrieved, it must be prepared for the...』及『The final retrieved subgraph or set of triples often enriched with...』。"
-},
-"84": {
-"q": "在圖形資料庫的三大維運層級（開發者本地引擎、自託管開源框架、企業託管平台）中，各自在迭代速度、水平擴展能力與鎖定風險上有何不同？",
-"a": "圖形資料庫依部署與維運負擔可劃分為三個層級：第一，「開發者／本地引擎（Developer/local engines，如 TinkerGraph 等記憶體內或單節點工具）」，優勢是啟動與實驗迭代速度極快、維運開銷趨近於零，但受限於單機記憶體容量，缺乏生產級的規模擴展性、安全性與高可用性；第二，「自託管開源框架（Self-managed open-source frameworks，如 JanusGraph、Apache HugeGraph）」，提供可跨叢集擴展的分散式圖儲存與靈活的查詢堆疊（如 Gremlin/Cypher），但需要工程團隊自行組裝 ETL 文本轉圖管線、設計索引並具備深厚的分散式系統維運專業知識；第三，「企業與全託管平台（Enterprise and managed platforms，如 Amazon Neptune、Azure Cosmos DB、Stardog）」，以犧牲部分底層控制權為代價，提供開箱即用的分散式擴展、企業級安全治理與自動化圖譜建構工具（如 Bedrock GraphRAG），但可能引入供應商鎖定（vendor lock-in）或商業授權成本限制。",
-"where": "第 17 頁，【4.3. Context fusion and generation】標題下的第 4 個段落，段落開頭為『These systems can be understood as three operational tiers:...』。"
-},
-"85": {
-"q": "在多模態 RAG 的眾多應用領域中，為何「視覺問答（VQA）、醫學影像報告生成與影片理解」特別需要結合外部檢索與生成式多模態大模型？",
-"a": "在視覺問答、醫學影像診斷報告以及長影片理解等高複雜度領域中，AI 代理必須無縫整合文字與非文字（影像、視訊幀、音訊）證據。即便是具備強大通用視覺辨識能力的多模態大型語言模型（MLLMs），其內建的參數化知識依然是靜態的，且在面對罕見病徵影像、特定機構的醫療報告規範或最新發生的影片事件時存在明顯的領域知識盲點。多模態 RAG 透過將基礎多模態 LLM 的通用感知先驗，與外部可即時更新的跨模態知識庫（如歷史醫學影像庫、專業圖解手冊與視訊時間戳片段）相結合，能在推論時動態注入針對性的視覺與文字證據，從而大幅減少跨模態幻覺並確保每項診斷或描述皆有確切影像依據。",
-"where": "第 20 頁，【5.1. Multimodal RAG】標題下的第 2 個段落（後半段），段落開頭為『fine-tuning, leveraging its learned visual-textual knowledge to recog-...』。"
-},
-"86": {
-"q": "在評價資訊檢索器（Retriever）的相關性品質時，基於二元截斷的指標（Precision@K、Recall@K）與排序感知指標（MAP、MRR、nDCG）各自衡量什麼？為何後者對大型語言模型生成至關重要？",
-"a": "Precision@K 衡量在檢索回傳的前 K 個項目中有多少比例是真正相關的，而 Recall@K 則衡量語料庫中所有相關項目有多少比例被成功納入這前 K 個結果中；這兩者屬於二元截斷指標，僅關心相關文件是否出現在前 K 名內，卻不區分它們排在第 1 名還是第 K 名。相對地，排序感知指標（Order-aware metrics）進一步考量了命中結果的排名位置與分級相關性：平均倒數排名（MRR）聚焦於第一個相關結果出現的位置，平均精準度均值（MAP）綜合所有相關文件的排名位置，而正規化折損累計增益（nDCG）則對排在越靠前的高相關性文件給予越高權重。由於大型語言模型在處理長上下文時對位於提示詞開頭或特定位置的資訊更為敏感（且上下文視窗有限），確保最關鍵的證據排在最前列（高 MRR 與 nDCG）對提升下游生成品質至關重要。",
-"where": "第 21 頁，【6.1.1. Retrieval relevance】標題下的第 1 個段落，段落開頭為『This dimension assesses the quality of the retrieval component. In...』。"
-},
-"87": {
-"q": "知識圖譜為核心的問答基準（如 CommonsenseQA、WebQuestionsSP、MetaQA 與 FactKG）如何測試 RAG 系統的結構化關係推理與事實驗證能力？",
-"a": "這類基準專注於評估系統利用結構化知識庫（如 ConceptNet、Freebase 或領域知識圖譜）進行關係推理的能力：CommonsenseQA 提出需要常識推理的問題，系統若能從 ConceptNet 等常識知識圖譜中檢索關聯概念便能大幅提升表現；WebQuestionsSP（基於 Freebase）與 MetaQA（基於電影知識圖譜，分為 1/2/3 跳測試集）要求系統透過圖遍歷或 SPARQL 查詢找出正確的目標實體，並以準確率或 Hits@1（正確實體是否排在第一位）進行評估；而圖形事實驗證基準 FactKG（包含超過 15 萬筆三元組）則更進一步，要求模型透過在知識圖譜中探索多跳路徑來驗證給定陳述的真偽，不僅輸出真假標籤，還必須提供支持判斷的圖證據路徑，同時考核標籤準確率與檢索路徑的正確性。",
-"where": "第 22 頁至第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第四個條列項目（Knowledge-Graph-centric QA）及表 6，條目開頭為『Knowledge-Graph-centric QA: Some tasks focus on structured...』。"
-},
-"88": {
-"q": "TruthfulQA 與 LongFact（搭配 SAFE 評估器）這兩個基準各自從什麼角度檢測 RAG 系統在減少幻覺與維持長篇事實忠實度上的表現？",
-"a": "TruthfulQA（包含 817 個橫跨 38 個類別的問題）專門測試模型在面對人類常見誤解、謠言或誘導性問題時，是否能抵制模仿常見錯誤陳述的傾向，轉而憑藉檢索到的真實證據給出客觀真實的回答，其指標「真實準確率（truthful accuracy）」直接衡量檢索對遏止模仿性幻覺的貢獻。相對地，LongFact 搭配 SAFE（Search-Augmented Factuality Evaluator）評估器則專注於「長篇生成問答（LongForm-QA）」的事實性：在面對需要數百字詳細解答的開放式提問時，SAFE 會自動將長篇回答拆解為獨立的事實陳述並逐一核對證據，計算長篇回答中事實陳述的精準度（precision）與召回率（recall），藉此驗證 RAG 系統能否為長篇複雜論述提供全面且無虛構的證據支撐。",
-"where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第二個條列項目（Factuality and Hallucination Benchmarks）及表 6，條目開頭為『Factuality and Hallucination Benchmarks: To gauge how...』。"
-},
-"89": {
-"q": "多模態 RAG 基準（如 WebQA、ScienceQA、MMMU 與 M2RAG）分別設計了哪些跨模態任務來考驗系統結合文字與視覺證據的推理能力？",
-"a": "多模態 RAG 基準旨在驗證當知識不僅限於純文字時，檢索增強架構的有效性：WebQA 設計了開放領域的圖文混合多跳問答，模型必須同時從維基百科段落與圖片說明中檢索跨模態證據並精確引用來源；ScienceQA（包含 2.1 萬道科學選擇題，其中半數附帶圖片）結合講座與解析，測試系統檢索科學事實與圖表進行多模態思維鏈推理的能力；MMMU（涵蓋 6 大學科的 1.15 萬道大學程度題目）則對系統在專業學科圖表上的專家級感知與知識檢索提出高難度挑戰；而 M2RAG（Multimodal RAG）進一步將評估標準化為圖片說明生成、問答、事實驗證與重排序四大跨模態任務，全面檢驗系統利用檢索到的圖文上下文進行接地生成的能力。",
-"where": "第 23 頁至第 24 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第三個條列項目（Multimodal RAG）及表 6，條目開頭為『Multimodal RAG: A newer class of benchmarks evaluates...』。"
-},
-"90": {
-"q": "除了 RAGAS 與 LLM-as-a-Judge 之外，研究社群還開發了哪些輔助評估工具（如二次問答歸因檢查、多跳覆蓋檢查與語意學習指標 BLEURT）來彌補傳統指標的不足？",
-"a": "為更全面地審計 RAG 輸出的可信度，研究社群開發了多樣化的輔助評估工具：第一，在語意層面，除了利用上下文嵌入計算餘弦相似度的 BERTScore 外，還引入了經過監督式學習訓練的評估指標 BLEURT，能更細膩地捕捉生成文本與參考答案在語意忠實度上的微小差異，使其評分更貼近人類判斷；第二，在歸因驗證層面，部分管線採用「二次自動化問答檢查（secondary QA step）」，將 RAG 生成的答案與檢索文件交給一個獨立的問答模型，詢問該答案是否確實能從檢索文件中推導出來，藉此自動化驗證來源歸因；第三，針對多跳推理場景，專屬檢查工具會逐一核對多步驟問題的每一個子問題是否皆已在最終回答中獲得妥善回應，確保系統在推理過程中沒有遺漏任何關鍵跳躍（missing hops）。",
-"where": "第 26 頁，【6.3. Specialized evaluation tools and frameworks】標題下的第一與第三個條列項目（BERTScore and Similar Metrics 與 Other Tools），條目開頭分別為『BERTScore and Similar Metrics: As mentioned, BERTScore is of-...』及『Other Tools: There are also evaluation frameworks that com-...』。"
-},
-"91": {
-"q": "在將 Graph RAG 與非圖形 RAG（如純 Vector RAG）進行對比評估時，為何必須根據任務目標謹慎選擇評估指標？兩者在「細節文字匹配」與「關聯廣度推理」上各有何優勢？",
-"a": "由於 Graph RAG 的設計初衷是為了解決純向量 RAG 在關係推理與跨文件整合上的弱點，直接對比評估兩者時，評估指標的選擇會直接決定哪個系統看起來更優異。研究觀察顯示，若任務需要高度細微的局部文字匹配或逐字細節重現，純向量 RAG 往往表現更佳，因此若單純使用強調字面重疊的 ROUGE 指標進行評估，向量系統通常會佔據優勢；相反地，若任務涉及跨越多個實體的複雜關係推理，或是由人類評估者判斷哪個回答涵蓋了更廣泛、更全面的資訊面向（breadth of information），Graph RAG 則展現出壓倒性的優勢（例如在金融、醫療與法律多跳問題上，引入知識圖譜可使正確答案比例提升約 30%）。因此，評估指標必須緊密對齊具體任務的核心需求，切忌盲目套用單一指標。",
-"where": "第 27 頁至第 28 頁，【6.5. Specific graph RAG evaluation considerations】標題下的第二與第五個條列項目（Reasoning and Answer Correctness on Multi-hop QA 與 Comparative Evaluation against Non-Graph RAG），條目開頭分別為『Reasoning and Answer Correctness on Multi-hop QA:...』及『Comparative Evaluation against Non-Graph RAG: Because...』。"
-},
-"92": {
-"q": "在企業生產環境部署 RAG 系統時，為何必須建立「不可變的全管線日誌記錄（Immutable Logging）」與「可驗證的區塊 ID 歸因（Chunk-ID Attribution）」？",
-"a": "由於 RAG 系統將知識檢索與文本生成分離為兩個獨立階段，這為企業合規審計、責任歸屬與安全事件調查帶來了獨特挑戰。僅靠在提示詞中口頭要求模型附上引文並不可靠，生成階段必須透過技術約束（如引文感知解碼或事後驗證機制）將答案中的每一項事實陳述精確綁定至特定的「檢索區塊 ID（chunk IDs）」，實現可程式化驗證的歸因。同時，生產級部署必須實施不可變的全管線日誌記錄，完整保存每一次互動的「使用者原始查詢」、「實際檢索到的文件 ID（而不僅僅是文字片段）」以及「最終生成的回應內容」；一旦發生資料外洩、幻覺誤導或法規稽核，稽核人員便能藉此精確重現當時的證據鏈並追查問題根源。",
-"where": "第 30 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第三個條列項目（Transparency, Misuse, and Provenance）中的 Attribution 與 Auditing 細項，條目開頭為『Transparency, Misuse, and Provenance: The separation of re-...』。"
-},
-"93": {
-"q": "在電子商務與企業軟體分析領域中，RAG 技術如何解決「自然語言轉 SQL（NL2SQL）」與「自動化產業分類（NAICS）」的實務痛點？",
-"a": "在企業軟體與數據分析領域，RAG 透過將檢索動態引入結構化查詢與分類流程，解決了兩大長期痛點：第一，在「自然語言轉 SQL 查詢生成（NL2SQL）」中，非技術人員在查詢大型企業資料庫時往往面臨不知該選取哪幾張資料表的困境，且直接將數百張資料表的結構（schema）全數塞入 LLM 提示詞會超出長度限制並降低準確率；系統透過嵌入資料表結構並利用 RAG 僅檢索與當前問題最相關的表結構，顯著提升了 SQL 生成的準確率與查詢速度。第二，在「自動化產業分類」中，企業常受困於內部自建分類法不一致且無法審計的問題；透過建置檢索標準化北美產業分類系統（NAICS）代碼的 RAG 管線，並結合超參數調校與輸出驗證護欄，系統能根據企業業務描述自動匹配並輸出合規、可審計的標準分類代碼。",
-"where": "第 31 頁，【7.5.1. Customer support and conversational QA】所附之真實世界產業應用總表（Table 10）中的 Enterprise Software & Data Analytics 類別，條目開頭為『Enterprise Software & Data Analytics | Natural Language to SQL Query Generation...』。"
-},
-"94": {
-"q": "在內容創作與學術寫作輔助場景中，RAG 系統如何平衡生成的「事實密度（Factual Density）」與「創作自由度（Creativity）」，並為作者帶來哪些實質效益？",
-"a": "在新聞報導、技術文件與學術寫作場景中，寫作輔助 RAG 系統將使用者的文章大綱或查詢進行向量嵌入，從經過策展的學術文獻或新聞語料庫中檢索相關段落並餵入生成器，使產出的草稿嚴格錨定於可驗證的事實。對照實驗與使用者研究顯示，這類檢索接地寫作工具（如 Academic-RAG 助理）在每項生成論點旁直接呈現引文，讓作者能在寫作現場即時核實資訊，不僅大幅降低了封閉式生成常見的幻覺率、大幅縮短文獻檢索時間，也顯著提升了寫作者對事實支撐的滿意度。此外，在創意寫作中，RAG 能將真實歷史事件、文化背景或科學細節自然編織進敘事中；而前沿研究更進一步探索可控式與基於強化學習的 RAG 框架，讓作者能依據寫作階段動態調節「創作發散度」與「事實嚴謹度」之間的平衡。",
-"where": "第 32 頁，【7.5.3. Content creation and writing assistance】標題下的第 1 個段落，段落開頭為『Retrieval-augmented generation (RAG) is increasingly woven into...』。"
-},
-"95": {
-"q": "總結而言，在真實世界大規模部署 RAG 系統時，必須同時克服哪四大核心工程與治理挑戰？",
-"a": "將 RAG 從實驗室原型推向大規模生產環境，必須正面迎戰四大相互交織的實務挑戰：第一，「延遲與運算複雜度」，雙階段先檢索後生成管線使每次請求的運算量倍增，大規模向量搜尋易成為效能瓶頸，而離線建置與刷新索引的算力與儲存成本高昂；第二，「知識即時性（Knowledge Freshness）」，若外部語料庫未能持續進行高成本的重新嵌入與索引更新，系統仍會輸出過時答案；第三，「資料治理與隱私安全」，企業部署必須建立嚴格的 PII 過濾、靜態加密與基於角色的存取控制（RBAC），防止敏感機密透過向量檢索意外洩露；第四，「殘餘幻覺與偏見放大」，即便導入檢索，一旦發生檢索漏失，LLM 仍會退回依賴參數記憶產生幻覺，且來源文件中的社會偏見可能在生成過程中被進一步放大，構成嚴重的倫理與可靠性風險。",
-"where": "第 32 頁，【7.5.5. Challenges and limitations in practical deployment】標題下的第 1 個段落，段落開頭為『Real-world RAG implementation faces significant practical hurdles...』。"
-},
-"96": {
-"q": "未來在「可信賴與受治理的 RAG（Trustworthy and governed RAG）」研究方向中，系統應如何從單純的「可審計（Auditable）」進化為真正的「可解釋與透明（Interpretable and Transparent）」？",
-"a": "現有的 RAG 系統雖然能透過顯示檢索來源實現初步的「可審計性」，但使用者往往仍不理解系統為何抓取了特定段落以及這些段落如何影響最終措辭。未來的可信賴 RAG 必須邁向更深層的「可解釋性與透明度」：在檢索層面，需要開發視覺化嵌入鄰域（embedding neighbourhoods）或語意對齊路徑的工具，清楚解釋為何特定文件被判定為相關；在生成層面，需精確揭示檢索證據對最終生成機率的因果貢獻；在公平性層面，必須針對外部語料庫中的偏見建立形式化分析框架，特別是研究多跳推理過程中偏見的「複合放大效應（multi-hop compounding effects）」並透過偏見感知檢索加以遏止；在安全層面，則需結合加密檢索與可驗證的對抗性外洩防護，確保每項生成主張皆能精確溯源至動態演進的知識庫。",
-"where": "第 33 頁，【8.3. Future directions】標題下的第一個條列項目（Trustworthy and governed RAG），條目開頭為『Trustworthy and governed RAG: Future systems must move...』。"
-},
-"97": {
-"q": "未來在「延遲、規模與成本感知架構（Latency-, scale-, and cost-aware architectures）」中，為何需要開發「顯式的品質－延遲控制器（Explicit Quality-Latency Controllers）」？",
-"a": "生產環境中的 RAG 系統必須在海量語料庫上嚴格遵守回應時間的服務水準目標（SLO），同時控制雲端算力與記憶體成本。單純依賴近似最近鄰演算法或硬體加速已不足以應對動態變化的線上負載與不同難度的查詢。因此，未來系統亟需引入「顯式的品質－延遲控制器」：這類控制器能根據當前的回應時間預算（response-time budgets）與查詢複雜度，在推論時動態權衡「檢索深度（如搜尋廣度與召回數量）」、「重排序器的模型複雜度」以及「生成器的解碼與自我反思步數」，並結合自適應併發管理、智慧索引分區策略與多層級快取，從系統整體層面實現延遲、吞吐量與回答準確率的聯合最佳化。",
-"where": "第 33 頁至第 34 頁，【8.3. Future directions】標題下的第四個條列項目（Latency-, scale-, and cost-aware architectures），條目開頭為『Latency-, scale-, and cost-aware architectures: Production RAG...』。"
-},
-"98": {
-"q": "未來在「多模態與時空 RAG（Multimodal and spatio-temporal RAG）」領域中，當資料擴展至感測器日誌、時間序列與地理空間儲存庫時，會引發哪些新的研究難題？",
-"a": "目前的多模態 RAG 仍處於初期階段且多集中於「文字－影像」配對；未來系統將進一步從音訊、視訊、時間序列數據（time-series）、物聯網感測器日誌以及地理空間儲存庫（geospatial stores）中檢索資訊，並將這些高度異質的訊號融合成連貫的自然語言回答。這項演進引發了三大前沿研究難題：第一，如何針對連續變化的時間序列與空間座標設計高效的「跨模態索引與對齊機制」；第二，如何將結構化的「時空知識圖譜（spatio-temporal graphs）」與密集向量檢索緊密結合，以支援涉及時間先後順序與空間拓撲關係的複雜推理；第三，如何建立全新的評估標準，精準衡量當生成答案依賴視覺畫面或動態時間序列證據時的「跨模態接地性（groundedness）」。",
-"where": "第 34 頁，【8.3. Future directions】標題下的第四個條列項目（Multimodal and spatio-temporal RAG），條目開頭為『Multimodal and spatio-temporal RAG: Multimodal RAG remains...』。"
-},
-"99": {
-"q": "未來在「圖形增強與混合推理（Graph-enhanced and hybrid reasoning）」以及「代理式與多代理 RAG（Agentic and multi-agent RAG）」領域中，各自面臨哪些核心開放問題？",
-"a": "由於純向量檢索擅長高召回與低延遲吞吐，而圖形遍歷擅長可解釋的多跳推理，兩者皆無法單獨滿足所有需求。未來的「圖形增強與混合推理」將探索更緊密的混合架構（如將子圖檢索與向量搜尋深度融合），其核心開放問題包括：如何在大規模場景下自動化建構與低成本維護知識圖譜、如何設計智慧路由策略以精準判斷何時該走向量、圖形或混合路徑，以及當向量檢索結果與圖形推理路徑出現矛盾時如何自動進行「衝突證據消解（resolve conflicting evidence）」。另一方面，「代理式與多代理 RAG」透過具備共享記憶體的規劃器將複雜任務拆解為子查詢並協調多個專業檢索工具，其核心開放問題則在於：如何設計強健的規劃策略、如何防止單一步驟的檢索錯誤在多步代理執行鏈中產生「級聯放大效應（cascading errors）」，以及如何建立能同時衡量工具使用效率與最終答案可靠性的綜合評估體系。",
-"where": "第 34 頁，【8.3. Future directions】標題下的第五與第六個條列項目（Graph-enhanced and hybrid reasoning 與 Agentic and multi-agent RAG），條目開頭分別為『Graph-enhanced and hybrid reasoning: Our comparison of...』及『Agentic and multi-agent RAG: Finally, Agentic RAG and multi-...』。"
-},
-"100": {
-"q": "在中期的 RAG 架構演進路線圖中，為何建議企業採取「在既有向量儲存庫周圍分層疊加輕量級知識圖譜」的務實策略，而非直接全面汰換現有向量系統？",
-"a": "在中期演進階段，當業務對多跳推理、出處溯源與穩定知識更新的需求逐漸超越純粹的吞吐量需求時，直接全面汰換既有向量資料庫不僅工程風險極高，且會在簡單單跳查詢上造成不必要的延遲與成本浪費。因此，最務實的架構演進路徑是在現有向量儲存庫周圍疊加一層結構化的圖形或表格索引：先將業務中最關鍵的核心實體與關係編碼為輕量級知識圖譜，在查詢入口設置路由機制，僅將具備複雜關係結構的查詢導向圖形遍歷，而將絕大多數簡單的單跳事實查詢保留給預設的高速向量搜尋。這種分階段漸進式採用（staged adoption）不僅大幅降低了系統遷移風險，更能讓團隊在真實生產負載下進行嚴謹的對照評估，精準驗證圖形元件在何種場景下能實質提升系統的可靠性、可解釋性或法規合規性。",
-"where": "第 34 頁，【8.4. Roadmap for research and practice】標題下的第 3 個段落，段落開頭為『In the medium term, we expect a gradual shift toward hybrid...』。"
-}
+  "1": {
+    "q": "為何大型語言模型（LLM）的「幻覺（Hallucination）」現象被視為一種系統性的湧現行為，而非單純隨模型規模擴大就會消失的偶發故障？這在高風險領域會帶來何種具體危害？",
+    "a": "幻覺並非單純因為參數規模不足而產生的偶發錯誤，而是現今訓練與評估機制下的系統性湧現行為。當模型在訓練與評分過程中主要針對「產出聽起來正確的答案」進行最佳化時，系統實際上是在隱性地獎勵模型進行「自信的猜測（confident guessing）」，而非鼓勵模型表達「經過校準的不確定性（calibrated uncertainty）」。由於大型語言模型具備極高的語言流暢度與說服力，這使得虛假陳述極難被察覺；若僅在相同目標下擴大模型規模或進行指令微調，只會讓錯誤答案更具說服力，而非更準確。在臨床決策支援中，模型可能擅自編造病歷描述中的細節；在法律與金融領域，模型則可能產生看似專業但完全虛構的引文、判例或法規解釋，進而嚴重損害系統的可靠性、合規性與使用者信任。",
+    "where": "第 1 頁，【1. Introduction】標題下的第 1 個段落，段落開頭為『The emergence of advanced large language models (LLMs) such as...』。"
+  },
+  "2": {
+    "q": "指令微調（Instruction-tuning）、人類或AI回饋強化學習（RLHF/RLAIF）、直接偏好最佳化（DPO）以及參數高效微調（PEFT）各自為大型語言模型帶來了什麼改進？為何它們仍無法單獨保證模型的事實準確性？",
+    "a": "這些後訓練與適應技術各自解決了模型可用性的不同面向：指令微調透過讓預訓練模型接觸自然語言任務指令來提升泛化能力；RLHF 與 RLAIF 使模型輸出更符合人類對「有幫助性」與「安全性」的偏好；直接偏好最佳化（DPO）則透過省去獎勵模型訓練迴圈簡化了偏好學習；而 LoRA、QLoRA 與提示微調等參數高效微調（PEFT）技術，則能透過僅修改極小比例的參數（常搭配激進量化）大幅降低大型骨幹模型的領域適應成本。然而，對齊與微調主要改善的是輸出風格與偏好，PEFT 僅降低了適應成本，即便是早期的檢索感知訓練也只是初步探索外部知識結合；在面對資料分佈偏移（distribution shift）或知識快速過時（rapid knowledge decay）時，上述技術皆無法單獨保證事實正確性，因此必須轉向以檢索增強生成（RAG）為核心的系統設計。",
+    "where": "第 1 頁至第 3 頁，【1. Introduction】標題下的第 2 個段落，段落開頭為『A visual timeline of LLM progress, which is shown in Fig. 1 highlights...』。"
+  },
+  "3": {
+    "q": "自 2022 年以來，哪四項匯流的技術發展趨勢使檢索增強生成（RAG）範式在實務上變得更加可行且可靠？",
+    "a": "推動現代 RAG 可行性與可靠性的四大匯流趨勢分別為：第一，「純粹規模的擴大（raw scale）」，模型參數量與架構能力持續突破；第二，「運算最佳化訓練（compute-optimal training）」，例如 DeepMind 的 Chinchilla 證明了最佳運算效率取決於參數量與訓練 token 數量的平衡，以及 Google PaLM/PaLM 2 在 540B 以上參數規模展現的多語言與推理能力；第三，「開源生態的普及（open access）」，如 Meta 的 Llama 2 與 Llama 3 釋出高達 70B 與 405B 參數並支援 128k 長度上下文視窗的微調權重，大幅降低了學術界與產業界的採用門檻；第四，「豐富的多模態能力與超長上下文（rich multimodality）」，如 GPT-4 引入影像輸入、GPT-4o 實現文字、視覺與音訊的即時融合、GPT-4.1 推出百萬級 token 上下文視窗，以及 Google Gemini 1.0/1.5 原生多模態混合專家模型對長上下文與代理任務的最佳化。",
+    "where": "第 3 頁，【1. Introduction】標題下的第 3 個與第 4 個段落，段落開頭為『By 2022 the emphasis shifted to data efficiency and reasoning...』及『Taken together, these milestones illustrate four converging...』。"
+  },
+  "4": {
+    "q": "早期（2022–2023 年）與近期（2024 年）的檢索增強生成（RAG）綜述文獻在研究焦點、概念清晰度與實務指導性上有何主要差異？",
+    "a": "早期綜述（如 2022 年的 Li et al. 與 2023 年的 Gao et al.）在概念清晰度上表現優異，率先確立了 RAG 領域的基礎定義、基本工作流程（如從樸素 RAG 到模組化 RAG 的分類法）及早期基準測試，但受限於發表時間，未能涵蓋 2023 年底後的重大進展（如 Llama 3、百萬級 token 上下文視窗、現代向量資料庫）以及圖形檢索增強生成（Graph RAG）的細節，且多集中於純文字與較簡單的查詢類型。相對地，2024 年的近期綜述（如 Zhao et al.、Gupta、Ding & Fan 等）納入了圖形檢索、跨模態（文字、視覺、多模態）融合、混合架構及真實世界部署指南，技術探討更為深入並附帶實務手冊或元件目錄，但覆蓋範圍有時較為聚焦於特定子領域（如 AI 生成內容或多代理 RAG）。",
+    "where": "第 3 頁，【1.1. Literature review】標題下的第 2 個與第 3 個段落，段落開頭為『Table 1 lists major RAG survey papers. Early surveys like Li et al....』及『In general, older surveys (2022-23) score high on conceptual clarity...』。"
+  },
+  "5": {
+    "q": "為何在圖形檢索增強生成（Graph RAG）日益受到重視的背景下，向量檢索增強生成（Vector RAG）在架構設計與生產部署中仍佔據核心基準地位？",
+    "a": "向量檢索增強生成（Vector RAG）之所以仍是大多數生產環境的預設骨幹與參考基準，主要有兩大原因：首先，密集檢索管線（dense-retrieval pipelines）在技術成熟度與部署普及度上遠高於圖形方案，已具備高度標準化的嵌入管線、近似最近鄰（ANN）索引與搜尋演算法，以及元資料過濾檢索工具；其次，許多新興的進階範式——包括混合式 RAG（Hybrid RAG）、代理式 RAG（Agentic RAG）與多模態 RAG（Multimodal RAG）——即便在下游引入了圖形推理或複雜控制流，其底層依然依賴向量索引與 ANN 搜尋作為核心基礎原語（例如用於初期候選資料召回，或在結構化知識圖譜證據稀疏時作為後備檢索機制）。",
+    "where": "第 3 頁，【1.2. Purpose and scope】標題下的第 2 個段落，段落開頭為『Although this survey treats Graph RAG more seriously than most...』。"
+  },
+  "6": {
+    "q": "多模態檢索增強生成（Multimodal RAG）與代理式檢索增強生成（Agentic RAG）在現有研究中各自面臨哪些尚未解決的核心挑戰與缺口？",
+    "a": "根據既有文獻的盤點，多模態檢索增強生成（Multimodal RAG）面臨的核心挑戰包括：特定模態的資料稀缺性、不同模態之間的跨模態對齊（cross-modal alignment）困難、缺乏統一的架構框架、檔案解析過程中的資訊流失（parsing loss）、多模態規劃能力不足、運算開銷過高，以及跨模態檢索與生成的事實依據（grounding）評估指標與基準測試尚未成熟。另一方面，代理式檢索增強生成（Agentic RAG）雖然引入了自主規劃、自我反思（reflection）與工具使用能力，但在實務上仍面臨系統規模化擴展（scaling）困難、多代理或多年步驟間的協調複雜度高，以及倫理安全部署等核心挑戰。",
+    "where": "第 4 頁，【1.1. Literature review】所附之比較總表中第 3、23、24、25 列，條目開頭為『3 | R. Zhao et al. [31] | Multimodal RAG...』及『23 | Singh et al. [46] | Agentic RAG...』。"
+  },
+  "7": {
+    "q": "檢索增強生成（RAG）從根本上解決了大型語言模型的哪一項核心限制？它是如何在推論階段拓展模型的知識邊界而無需重新訓練的？",
+    "a": "RAG 解決的核心限制是大型語言模型在訓練結束後，其儲存於神經網路權重中的「參數化知識（parametric knowledge）」便會凍結，導致模型無法掌握最新事實並容易產生幻覺。RAG 的解決機制是將一個「外部檢索器（external retriever）」與「生成器（generator）」配對結合：在推論（inference）階段，系統會先根據使用者的提問，從外部知識庫中即時抓取最新且具備特定領域針對性的證據片段，隨後讓語言模型以這些檢索到的真實證據為條件來撰寫回答。這種架構在不需耗費高昂成本重新訓練或微調模型權重的前提下，動態拓展了模型的事實知識視野。",
+    "where": "第 5 頁至第 6 頁，【2. RAG concept】標題下的第 1 個段落，段落開頭為『Retrieval-Augmented Generation (RAG) tackles a core limitation...』。"
+  },
+  "8": {
+    "q": "在標準 RAG 管線的「索引（Indexing）」階段中，非結構化原始文件需經過哪些具體處理步驟才能轉換為可供毫秒級搜尋的知識庫？",
+    "a": "索引階段首先從資料清理開始：系統會解析 PDF、HTML、Word、Markdown 或純文字等異質原始文件，移除標點符號與停用詞（stop words），並視需求修正拼字錯誤，將其轉換為統一格式的純文字。接著，開發者會依據固定大小或句子邊界感知的方式，將文字切分為語意連貫的文字區塊（chunks），以在保留上下文完整性的同時符合大型語言模型的 token 上限。隨後，每個文字區塊會透過嵌入模型（embedding model）轉換為高維度的密集向量（dense vector），並寫入 Pinecone、Weaviate 等向量資料庫中，以支援毫秒級的相似度搜尋。實務上常透過 LangChain 或 LlamaIndex 等框架提供的載入器（loaders）來自動化完成解析、切分與批次上傳。",
+    "where": "第 6 頁，【2.1.1. Indexing】標題下的第 1 個段落，段落開頭為『The indexing process, illustrated in Fig. 5, begins by cleaning un-...』。"
+  },
+  "9": {
+    "q": "在 RAG 的「檢索（Retrieval）」與「生成（Generation）」階段中，系統如何決定是否執行檢索、如何提升首發命中精準度，以及如何將檢索結果安全地注入生成器？",
+    "a": "在檢索階段，系統在接收查詢時會先執行一個輕量級的分類步驟，判斷使用者的問題是否真的需要外部檢索（例如一般閒聊可直接跳過資料庫查詢）或該路由至哪個特定領域的索引庫。當確認需要檢索時，系統會在嵌入空間中執行向量相似度搜尋（通常使用餘弦相似度或內積距離）以提取最相關的前 k 個區塊；為兼顧高召回率與首發命中精準度，現代系統日益普遍採用將詞彙檢索（如 BM25）與向量分數結合的混合檢索或重排序（reranking）策略。進入生成階段後，這些檢索到的段落會被附加至使用者提示詞（prompt）中，或插入工具保留的特定欄位（如 system 或 context 訊息），使大型語言模型能直接引用或基於確切的來源文本生成答案，進而大幅降低憑空捏造的風險。",
+    "where": "第 6 頁，【2.1.2. Retrieval】與【2.1.3. Generation】標題下的第 1 個段落，段落開頭分別為『At query time, a lightweight classification step can decide whether...』及『The retrieved passages are appended to the user prompt or in-...』。"
+  },
+  "10": {
+    "q": "相較於獨立運作的大型語言模型（Standalone LLMs），採用 RAG 架構能帶來哪五項關鍵優勢？",
+    "a": "RAG 架構相較於獨立大型語言模型具備五大關鍵優勢：第一，「事實性與幻覺減少（Factuality and Hallucination Reduction）」，透過將生成內容錨定於檢索到的外部證據，大幅減少無根據的虛構陳述；第二，「知識即時性（Freshness）」，系統能直接讀取數分鐘前才寫入知識庫的新文件，繞過模型權重陳舊的問題；第三，「透明度與可驗證性（Transparency & Verifiability）」，系統能呈現引用來源，讓使用者審計每一項論點，這在受嚴格監管的產業至關重要；第四，「無需微調即可實現領域專業化（Domain Specialization without Fine-tuning）」，將現成的通用 LLM 連接至特定領域語料庫，即可提供精準的專業知識，成本僅為訓練專屬模型的極小部分；第五，「成本效益（Cost Efficiency）」，向量索引與檢索每千次查詢僅需極低費用，遠低於大規模監督式微調的算力與時間成本。",
+    "where": "第 6 頁至第 7 頁，【2.2. Benefits of RAG】標題下的第 1 個段落及條列項目，段落開頭為『The RAG architecture provides several key advantages over stan-...』。"
+  },
+  "11": {
+    "q": "在向量檢索增強生成（Vector RAG）中，為何缺少高效的索引結構會成為系統瓶頸？在實務上選擇向量索引時應考量哪五項核心系統約束？",
+    "a": "RAG 系統依賴龐大的非參數化記憶體（包含文字區塊與高維度向量嵌入），若沒有高效的索引結構，針對高維度向量執行最近鄰搜尋（nearest-neighbor search）必須進行線性全量掃描，這將成為端到端延遲的主導瓶頸，並因超時或近似妥協而降低召回率。索引的設計旨在同時達成大規模快速相似度搜尋，以及支援資料更新、元資料過濾與混合檢索等維運需求。實務上，索引的選擇並非盲目追求演算法清單，而是由五項核心系統約束所主導：資料規模（數百萬級 vs. 數十億級向量）、延遲服務水準目標（SLO）與吞吐量需求、記憶體預算（純 RAM 駐留 vs. SSD 儲存）、資料更新頻率（僅追加寫入 vs. 頻繁的新增更新與刪除），以及對元資料過濾或「詞彙＋語意」混合檢索的需求。",
+    "where": "第 7 頁，【3.1. Indexing】標題下的第 1 個與第 2 個段落，段落開頭分別為『RAG systems rely on a large non-parametric memory (text chunks...』及『In practice, index selection is best guided by a small set of con-...』。"
+  },
+  "12": {
+    "q": "在 Vector RAG 的五大類索引家族中，基於圖的近似最近鄰索引（如 HNSW）與基於倒排檔聚類壓縮的索引（如 IVF-PQ）各自具備什麼運作機制與系統權衡？",
+    "a": "基於圖的近似最近鄰索引（如 HNSW 及其變體）透過構建分層可導航小世界圖，在極低延遲下提供極高的召回率，是目前 RAG 部署中最主流的選擇；但其缺點是需要儲存大量的圖邊（graph edges）鄰接關係，導致記憶體（RAM）佔用顯著增加，且在頻繁寫入更新時維護難度較高，因此現代生產環境常將其與純量量化（如 int8）結合以節省記憶體。相對地，倒排檔聚類與壓縮索引（IVF、PQ、IVF-PQ）先將向量空間劃分為多個粗粒度聚類（clusters），查詢時僅搜尋部分子集，並透過乘積量化（PQ）或純量量化（SQ）壓縮向量以大幅降低記憶體佔用並加速距離計算；這類方法在記憶體受限且向量分佈適合聚類時極具吸引力，但代價是參數調校較複雜且可能因量化產生精度損失，不過近年 GPU 加速核函數的普及已顯著提升了其索引與查詢效能。",
+    "where": "第 7 頁，【3.1. Indexing】標題下的編號列表第 2 點與第 3 點，條目開頭分別為『2. Graph-based ANN (HNSW and variants). HNSW remains the...』及『3. Inverted-file clustering + compression (IVF, PQ, IVF-PQ). IVF...』。"
+  },
+  "13": {
+    "q": "在 Vector RAG 系統中，為何「過濾式近似最近鄰搜尋（Filtered ANN）」與「磁碟導向／混合記憶體 ANN（Disk-oriented / Hybrid-memory ANN）」在大型生產環境中扮演關鍵角色？",
+    "a": "在真實的企業工作負載中，查詢幾乎總是伴隨著租戶（tenant）、時間區間或文件類別等元資料謂詞（metadata predicates）過濾條件。若向量索引不支援高效的「過濾式 ANN」，過濾操作可能會迫使系統退化為暴力全量掃描（導致延遲飆升），或產生過於貧乏的候選集合（導致召回率崩潰），因此支援高召回率的過濾式 ANN 與稀疏＋密集混合檢索已成為首要設計考量。另一方面，當語料庫規模極其龐大、將所有向量完全駐留於記憶體（RAM）的成本過高時，磁碟導向或 RAM＋SSD 混合記憶體 ANN（如採用 SSD 友善的圖遍歷與分頁感知佈局，並結合量化減少 I/O）能以些微的延遲增加為代價，換取極為可觀的記憶體成本節省並維持高召回率。",
+    "where": "第 7 頁至第 8 頁，【3.1. Indexing】標題下的編號列表第 4 點與第 5 點，條目開頭分別為『4. Sparse inverted indexes for lexical and hybrid retrieval. Classical...』及『5. Disk-oriented / hybrid-memory ANN. For very large corpora...』。"
+  },
+  "14": {
+    "q": "在 Vector RAG 索引效能調校中，召回率損失為何會直接惡化最終的生成品質？開發者可透過哪些核心參數旋鈕與更新策略來平衡延遲、記憶體與索引品質？",
+    "a": "在 RAG 管線中，索引的召回率損失不僅僅是一個檢索指標下降，更意味著系統漏掉了關鍵證據，這會直接導致下游語言模型在生成答案時遺漏重要事實，或是為了填補資訊缺口而編造出「看似合理但缺乏證據支持的幻覺內容」。因此，生產系統通常在固定的延遲預算下優先針對高召回率進行調校：例如在圖型 ANN（如 HNSW）中調整搜尋廣度參數 `efSearch`，或在 IVF 索引中調整探測聚類數量 `nprobe`，藉此精準控制延遲與召回率的邊界。此外，面對高頻率的新增、更新與刪除（upserts/deletes）所導致的索引品質退化（如墓碑標記 tombstones 累積），系統常採用分層更新策略——結合快速的增量寫入（incremental ingestion）與週期性的全量索引重建（periodic rebuild），以穩定召回率與尾部延遲。",
+    "where": "第 8 頁，【3.1.1. Impact on performance】標題下的第 1 個段落及條列項目，段落開頭為『Indexing choices determine the central systems trade-off in Vector...』。"
+  },
+  "15": {
+    "q": "比較詞彙層級（Token-level）、句子層級（Sentence-level）與語意層級（Semantic-level）三種文本切分（Chunking）策略的運作方式及其在語意內聚性與運算成本上的優劣。",
+    "a": "三種切分策略代表了上下文保留與運算開銷的不同權衡：第一，「詞彙層級切分（Token-level Chunking）」以固定 token 視窗（如 256 tokens）切分文本，實作最簡單且速度最快，能確保不超過模型長度限制，但常在句子中間強行截斷，破壞語意內聚性並降低相關性排序品質；第二，「句子層級切分（Sentence-level Chunking）」在句子邊界處斷開，能完整保留局部文法結構並提升可讀性與引用精準度，是許多雲端工具的預設推薦，但仍可能將跨越多個句子的完整論述割裂；第三，「語意層級切分（Semantic-level Chunking）」先對整個段落進行向量嵌入，再於相鄰句子餘弦相似度急劇下降處進行切分，將語意高度相關的句子聚為一組，在長篇文件上能最大化上下文完整性與檢索精準度，但因需額外執行嵌入運算與啟發式最佳化，其成本高達一般方法的 2 至 4 倍。",
+    "where": "第 8 頁，【3.1.3. Chunking】標題下的第 1 個段落及三個條列項目，段落開頭為『Breaking a document into bite-sized, self-contained segments is es-...』。"
+  },
+  "16": {
+    "q": "在決定文本區塊大小（Chunk Size）時需面臨何種核心權衡？「由小到大（Small-to-big）」與「滑動視窗（Sliding-window）」階層式切分技術如何同時提升檢索的精準度與召回率？",
+    "a": "區塊大小的選擇本質上是在「保留足夠回答問題的上下文」與「保持區塊緊湊以利高效精準匹配」之間取得平衡：較小的區塊聚焦於單一緊密概念，能產生更銳利的相似度分數，但會使向量總數暴增並割裂關聯想法；較大的區塊能縮小索引規模並涵蓋更豐富的論述脈絡，但容易稀釋關鍵資訊的相關性並觸及 LLM 的上下文視窗上限，因此實務上常引入 5% 至 15% 的重疊（overlap）以減緩邊界效應。而「由小到大（small-to-big）」與滑動視窗技術進一步透過階層結構解決此矛盾：系統先將使用者的查詢與緊湊的小型區塊（Y 個 tokens）進行高精準度匹配，一旦命中，系統並非只回傳該小區塊，而是回傳包含該小區塊及其周邊完整脈絡的較大父級區塊（Z 個 tokens，並帶有 K 個 tokens 的重疊），藉此在確保高匹配精準度的同時，為生成器提供完整的上下文資訊。",
+    "where": "第 8 頁至第 9 頁，【3.1.3. Chunking】標題下的第 2 個與第 3 個段落，段落開頭分別為『Selecting an appropriate chunk size is a balancing act between re-...』及『Chunking techniques-particularly small-to-big and sliding-window...』。"
+  },
+  "17": {
+    "q": "為何純粹依賴向量相似度搜尋（Dense Retrieval）有時會因「一詞多義（Polysemy）」或細微語境差異而檢索出不相關內容？混合檢索如何彌補此缺陷？",
+    "a": "向量檢索透過將查詢與文件映射至同一高維度語意空間，能成功捕捉同義詞與概念關聯（例如將「藥物不良反應」與「藥品副作用」連結），這是傳統關鍵字搜尋無法做到的。然而，正因為純向量檢索高度側重整體語意主題的相似性，卻缺乏明確的詞彙消歧（disambiguation）機制，在面對「一詞多義」或細微語境差異時，容易召回「主題看似相關但並非問題真正所需」的段落——例如當使用者查詢「Apple」想了解蘋果公司的資訊時，純向量檢索可能會同時召回關於蘋果水果的段落。為解決此問題，現代 RAG 系統常採用混合檢索（Hybrid Retrieval），先利用向量搜尋確保廣泛的概念召回率，再結合 BM25 等稀疏關鍵字評分進行過濾或重排序，以強制對齊精確專有名詞與語境約束。",
+    "where": "第 9 頁，【3.2. Embedding and models】標題下的第 1 個段落（以及第 12 頁【3.4.2】第 1 段），段落開頭為『Vector RAG refers to RAG implementations that utilize vector...』。"
+  },
+  "18": {
+    "q": "在選擇文字嵌入模型（Embedding Models）時，OpenAI 的 `ada-002`、Sentence-BERT（SBERT）、Cohere 與開源模型（如 E5 系列）在訓練資料分佈、零樣本基準測試（BEIR）表現及領域微調上有何差異？",
+    "a": "嵌入模型的檢索品質高度取決於其訓練資料的分佈與架構：OpenAI 的 `ada-002` 與 Cohere 模型在廣泛的網際網路語料庫上訓練，具備強大的跨領域通用能力，常被開發團隊作為快速啟動的預設選項；而 Sentence-BERT（SBERT）若在 MS MARCO 或自然語言推論（NLI）資料集上訓練，則特別擅長捕捉短文本與句子層級的語意相似度。在多領域零樣本檢索基準測試（BEIR）上，研究顯示諸如 GTR-large 或開源的 E5-large 等模型經常能微幅超越 `ada-002`，且即便是參數量小得多的開源模型（如 E5-base），在 2023 至 2024 年的新一代架構下也已大幅縮小了品質差距，能達到相近的檢索準確率，同時賦予團隊更高的自主控制權並支援針對特定專業領域進行微調（in-domain fine-tuning）。",
+    "where": "第 9 頁，【3.2.1. Embedding models comparison】標題下的第 1 個段落，段落開頭為『As we mentioned, text embedding models transform text into vec-...』。"
+  },
+  "19": {
+    "q": "向量儲存後端可劃分為哪三個維運層級（Operational Tiers）？這三個層級在系統控制權、開發速度與水平擴展的工程負擔分配上有何不同？",
+    "a": "向量儲存後端依工程負擔的分佈可分為三個維運層級：第一層是「純函式庫（Libraries，如 FAISS、hnswlib、Annoy）」，提供最高度的底層演算法控制權與極致的單節點效能，但假設上層應用程式需自行處理資料持久性（durability）、分片與水平擴展（scaling/sharding），以及存取控制與多租戶等治理機制；第二層是「嵌入式／本地儲存庫（Embedded/local stores，如 Chroma、LanceDB）」，將索引與持久化封裝在輕量級介面之後，優先考量原型開發與中小型資料集的開發速度，但若要進行大規模水平擴展，仍需外部編排（如手動分片、複寫或遷移至分散式後端）；第三層是「伺服器與全託管平台（Server and managed platforms，如 Milvus、Pinecone、Weaviate、Zilliz Cloud）」，以犧牲部分底層控制權為代價，提供內建的分散式架構、一級元資料過濾、混合檢索以及監控備份等生產級自動化維運工具。",
+    "where": "第 9 頁，【3.3. Vector database】標題下的第 2 個段落，段落開頭為『These systems can be understood as three operational tiers that...』。"
+  },
+  "20": {
+    "q": "稀疏檢索方法中的 BM25 演算法是如何改良傳統 TF-IDF 的缺陷？倒排索引（Inverted Index）在此類檢索中發揮了什麼作用，其根本局限又為何？",
+    "a": "傳統 TF-IDF 透過詞頻（TF）與逆向文件頻率（IDF）為詞彙賦予權重，但對高頻詞缺乏上限限制且未妥善處理文件長度偏差；BM25 作為機率檢索框架下的進階排序函數，在 TF-IDF 的基礎上引入了兩個關鍵調節參數：一是「詞頻飽和度（term frequency saturation）」，使詞彙出現次數對相關性分數的貢獻呈現邊際效益遞減，避免過度獎勵重複堆砌關鍵字的文件；二是「文件長度正規化（document length normalization）」，防止超長文件僅因字數多而獲得不公平的高分。TF-IDF 與 BM25 皆依賴「倒排索引（Inverted Index）」——將每個詞彙映射至包含該詞的文件清單與位置——使系統無需掃描整份語料庫即可在近乎常數時間內完成百萬級文件的低延遲查詢與布林邏輯過濾。然而，其根本局限在於「詞彙不匹配問題（vocabulary mismatch problem）」：當相關文件使用與查詢不同的同義詞或改寫表達答案時，純詞彙匹配便會失效。",
+    "where": "第 11 頁，【3.4.1. Sparse retrieval methods: TF IDF and BM25】標題下的第 1、第 2 與第 3 個段落，段落開頭分別為『Sparse retrieval refers to classical information-retrieval techniques...』、『BM25 is a more advanced sparse ranking function in the probabilis-...』及『Inverted Index: Both TF IDF and BM25 rely on an inverted index...』。"
+  },
+  "21": {
+    "q": "密集段落檢索（Dense Passage Retrieval, DPR）採用了什麼樣的雙編碼器與對比學習訓練機制，使其成為首個在開放領域問答基準上超越 BM25 的全神經檢索器？",
+    "a": "密集段落檢索（DPR）採用雙編碼器（dual-encoder）架構，分別使用兩個基於 BERT 的獨立神經編碼器，一個專門將使用者的問題編碼為問題向量，另一個將知識庫段落編碼為段落向量，並將兩者映射至同一個高維度向量空間中，透過內積（inner product）來計算相關性分數。在訓練過程中，DPR 受到孿生網路（Siamese networks）的啟發，採用對比學習（contrastive learning）策略：模型在大規模開放領域問答資料集上，同時接收問題、包含正確答案的正樣本段落（positive example），以及隨機或高難度的負樣本段落（hard negatives），透過調整模型參數最大化正樣本對的內積相似度並最小化負樣本對的相似度。這種機制使 DPR 能夠捕捉深層語意關聯（例如將「電影上映日期」與「影片何時推出」連結），從而克服詞彙不匹配問題並大幅提升知識密集型任務的召回率。",
+    "where": "第 11 頁，【3.4.2. Dense retrieval methods: neural embeddings and DPR】標題下的第 2 個段落，段落開頭為『A seminal dense retriever is Dense Passage Retrieval (DPR) which...』。"
+  },
+  "22": {
+    "q": "請從「查詢與文件互動深度」、「離線可索引性」以及「查詢時延遲成本」三個維度，深入比較雙編碼器（Bi-Encoder）、交叉編碼器（Cross-Encoder）與多向量編碼器（Poly-Encoder）的架構權衡。",
+    "a": "這三種神經檢索架構體現了檢索精準度與運算可擴展性之間的連續光譜：第一，「雙編碼器（Bi-Encoder）」將查詢與文件分別獨立壓縮為單一固定向量，透過內積或餘弦相似度評分；其最大優勢是文件向量可完全離線預先計算並建立索引，查詢時僅需編碼問題並執行向量搜尋，能輕鬆擴展至數百萬文件，但因缺乏查詢與文件 token 之間的細粒度互動，精準度相對較低，常作為第一階段召回器。第二，「交叉編碼器（Cross-Encoder）」將查詢與文件拼接後共同輸入 Transformer，對所有 token 執行完整的自注意力機制（full self-attention），能捕捉代名詞指代與短語結構等深層語境互動，因此具備最高的相關性判斷準確率；但因無法離線建立索引，每個查詢-文件對都必須在推論時即時重算，若用於全庫搜尋將慢到無法接受，故僅能作為第二階段的重排序器（re-ranker）。第三，「多向量編碼器（Poly-Encoder，以及類似的 ColBERT 晚期互動架構）」作為折衷方案，將每份文件表示為多個代表性代碼向量（code vectors，數量遠少於文件總詞數）並允許離線索引，查詢時讓查詢向量僅與這幾個文件代碼進行有限度的交叉注意力運算，從而在接近交叉編碼器排序品質的同時，維持遠高於交叉編碼器的推論速度。",
+    "where": "第 12 頁，【3.4.3. Neural retriever architectures: bi-encoder vs. cross-encoder vs. poly-encoder】標題下的三個條列項目，條目開頭分別為『Bi-Encoder (Dual Encoder): This architecture encodes the query...』、『Cross-Encoder: In a cross-encoder architecture, the query and doc-...』及『Poly-Encoder: The poly-encoder architecture was introduced as a...』。"
+  },
+  "23": {
+    "q": "REALM 與 Fusion-in-Decoder（FiD）分別如何將檢索機制與生成式語言模型的訓練或解碼過程進行深度整合？",
+    "a": "REALM 突破了傳統將檢索與生成完全割裂的做法，將一個神經雙編碼器檢索器直接整合進語言模型的預訓練（pre-training）階段，並搭配高效的最大內積搜尋函式庫（ScaNN）在訓練過程中即時從維基百科檢索資訊；透過與語言模型聯合訓練，REALM 賦予了 Transformer 模型主動「尋求外部資訊（information-seeking）」的能力。相對地，Fusion-in-Decoder（FiD）則專注於改良生成器在推論與訓練時整合多個檢索段落的方式：傳統方法將所有檢索段落直接拼接成一條極長的輸入序列，導致自注意力運算成本呈平方級暴增；FiD 則讓編碼器（encoder）分別獨立處理每一篇檢索段落，隨後在解碼器（decoder）的交叉注意力層中才將所有段落的編碼表示進行融合，這不僅能同時處理數十篇檢索文件，更顯著提升了開放領域問答的最終準確率。",
+    "where": "第 12 頁，【3.4.4. Transformer-based retrieval systems and LLM-based retrievers】標題下的第 1 個段落，段落開頭為『Since 2020, there have been major developments in retrieval tech-...』。"
+  },
+  "24": {
+    "q": "大型語言模型（LLMs）自身如何被直接用作檢索器或檢索輔助工具？請具體說明假設性文件嵌入（HyDE）、LLM 重排序以及零樣本 LLM 檢索的運作原理與代價。",
+    "a": "現代研究正積極利用大型語言模型龐大的世界知識與語意泛化能力來強化甚至取代傳統檢索器，主要包含三種路徑：第一，「假設性文件嵌入（HyDE）」在面對簡短查詢時，先提示 LLM 根據問題「想像並生成一篇可能包含答案的假設性文件」，再將這篇生成的假設性文本轉換為向量去搜尋向量資料庫，藉此在嵌入空間中實現高品質的查詢擴展；第二，「LLM 直接重排序（Re-ranking）」將初步檢索出的前 10 筆候選結果交給具備強大理解力的 LLM（如 GPT-4），要求模型判斷哪些文件真正回答了問題，相當於將 LLM 作為極為強大的交叉編碼器，能大幅提升上下文選擇精準度，但代價是極高的推論運算成本與延遲；第三，「零樣本 LLM 檢索（Zero-shot LLM Retrieval）」，研究（如 Shen et al.）證實無需針對檢索任務微調，僅透過適當的提示設計（提供候選答案或線索），LLM 就能隱性地將查詢映射至相關內容，在 BEIR 基準上的表現甚至能超越傳統 BM25 與部分經過訓練的雙編碼器。",
+    "where": "第 13 頁，【3.4.4. Transformer-based retrieval systems and LLM-based retrievers】標題下的第 3 個段落，段落開頭為『LLM-based Retrievers: An emerging trend is to leverage large lan-...』。"
+  },
+  "25": {
+    "q": "在檢索方法設計中，「查詢增強（Query Enhancement）」與「知識增強（Knowledge Enhancement）」在介入時機與核心目標上有何本質區別？",
+    "a": "「查詢增強」與「知識增強」是現代 RAG 檢索階段兩大互補的最佳化策略，兩者的介入時機與作用對象截然不同：「查詢增強」作用於「檢索執行之前（pre-retrieval）」，核心目標是轉換、改寫、擴展或重新加權使用者的原始查詢（特別是針對表達不完整、有誤或模糊的提問），以消除使用者語言與知識庫文件語言之間的詞彙與意圖鴻溝，確保檢索器能抓取最相關的資料；而「知識增強」則作用於「初步檢索結果取得之後（post-retrieval）」或底層知識表示階段，核心目標是透過注入領域本體論、融合語意網路，或是執行知識合併（knowledge merging）與知識修剪（knowledge pruning），對檢索器回傳的原始證據集合進行去重、濃縮與精煉，使最終呈現在生成器面前的證據既全面又高度精準。",
+    "where": "第 13 頁，【3.5. Retrieval methods】標題下的第 1 個段落（以及第 14 頁【3.5.2】第 1 段），段落開頭為『In addition to the core information-extraction techniques built into...』。"
+  },
+  "26": {
+    "q": "「查詢擴展（Query Expansion）」技術包含哪三大演進典範（傳統詞彙回饋、知識圖譜驅動、生成式推理）？請說明各自如何彌補簡短查詢的資訊不足。",
+    "a": "針對使用者查詢往往過於簡短且語意欠缺（underspecified）的問題，查詢擴展透過三大互補典範來豐富查詢語境：第一，「傳統相關性回饋與詞彙資源典範」，利用 Rocchio 演算法及其偽相關回饋（pseudo-relevance feedback）從初步排名前列的文件中提取高權重詞彙加入查詢，或藉助 WordNet 注入同義詞、上位詞與部分詞以擴大詞彙覆蓋面；第二，「知識圖譜驅動典範（Knowledge-aware methods）」，將擴展錨定於外部結構化知識，例如 Luo et al. 利用 LLM 從知識圖譜生成多跳關係路徑以編碼潛在實體關聯、透過 Wikidata 的 SPARQL 管線收集實體別名以捕捉表面形式變體，以及 Huang et al. 的共識視角檢索透過發現語意相鄰的偽查詢並重新加權原始詞彙來防止查詢漂移（query drift）；第三，「生成式推理典範（Generative paradigms）」，直接利用 LLM 的推理能力生成背景線索，例如 HyKGE 在問題後附加模型生成的假設陳述、Golden-Retriever 偵測領域專有名詞並插入白話解釋、LLM-QE 將擴展內容與高排名文件對齊，從而在開放領域與專業領域問答中同步提升召回率與答案忠實度。",
+    "where": "第 13 頁，【3.5.1. Query enhancement】標題下的第一個條列項目（Query Expansion），條目開頭為『Query Expansion: Because queries are often terse and underspec-...』。"
+  },
+  "27": {
+    "q": "「查詢重寫（Query Rewriting）」與「查詢分解（Query Decomposition）」各自解決了使用者提問中的哪類問題？",
+    "a": "「查詢重寫（Query Rewriting）」主要解決使用者簡短提問與語料庫正式文件之間的「詞彙與表達意圖鴻溝（vocabulary and intent gaps）」；例如在「重寫－檢索－閱讀（Rewrite-Retrieve-Read, RRR）」管線中，系統會在檢索前插入一個由 LLM 執行的重寫步驟，將口語化或模糊的查詢轉換為更貼近知識庫文本風格的檢索句，從而提升企業 RAG 與程式碼搜尋的召回率。相對地，「查詢分解（Query Decomposition）」則專注於解決「複雜、多面向或包含多重關係的複合型查詢」所帶來的語言複雜度與歧義性；它會將原始龐大的問題拆解為多個更小、更具體的子查詢（sub-queries），每個子查詢僅聚焦於原始問題的單一面向或單一關係，並依序針對每個子句檢索對應的三元組或證據片段，使系統能逐步拼湊出完整答案。",
+    "where": "第 14 頁，【3.5.1. Query enhancement】標題下的第二與第三個條列項目（Query Rewriting 與 Query Decomposition），條目開頭分別為『Query Rewriting: Large-language-model (LLM) systems increas-...』及『Query Decomposition: Query decomposition techniques break...』。"
+  },
+  "28": {
+    "q": "「知識合併（Knowledge Merging）」如何在圖形 RAG 與向量 RAG 兩種管線中運作，以實現業界推崇的「去重－壓縮－摘要（dedup-compress-summarize）」三階段模式？",
+    "a": "現代知識合併技術作為圖形與向量 RAG 共享的上下文壓縮層，旨在解決從異質檢索器拉取多組證據時所引發的 token 預算超支與上下文連貫性下降問題。在圖形管線中，諸如 KnowledgeNavigator 等框架會將具有共同主詞或謂詞的三元組分組並整併為單一聚合陳述，修剪冗餘節點同時保留多跳推理路徑；Subgraph-Retrieval KBQA 則統一不同主題實體路徑樹中的相同實體，向生成器提供單一最小子圖。在向量 RAG 中，類似的整併發生在段落層級：RAG-Fusion 透過倒數排序融合（RRF）合併多個查詢重寫的文件清單；Haystack 的 JoinDocuments 節點將並行稀疏與密集檢索器的輸出合併為單一去重集合；前處理階段利用 MinHash 或聚類演算法剔除近重複段落；LangChain 的上下文壓縮檢索器則利用 LLM 萃取器僅保留與查詢最相關的片段，若仍超出視窗限制則再透過 Stuff 或 Map-Reduce 摘要鏈濃縮。這套「去重－壓縮－摘要」標準模式能產出更精簡、乾淨且保留出處溯源的上下文，有效降低幻覺與推論延遲。",
+    "where": "第 14 頁，【3.5.2. Detailed methodologies and their implications on retrieval performance】標題下的第二個條列項目（Knowledge Merging），條目開頭為『Knowledge Merging: Modern knowledge-merging techniques no...』。"
+  },
+  "29": {
+    "q": "「知識修剪（Knowledge Pruning）」的兩大技術家族（基於重排序的方法 vs. 基於 LLM 的方法）各自如何過濾低相關性雜訊？生產級系統通常如何串聯這兩種策略？",
+    "a": "知識修剪透過刻意移除或降低低相關性內容的權重，確保只有最具資訊價值的證據能進入生成器，主要分為兩大家族：第一，「基於重排序的方法（Re-ranking-based methods）」，利用輕量級相關性訊號重新排序命中清單並僅保留前 m 項，例如使用倒數排序融合（RRF）整合多查詢結果，或使用 MonoT5、淺層 BERT 等微調過的交叉編碼器為每個段落打分，這類排序優先管線在企業基準上通常能將端到端召回率提升 3% 至 7%，同時將提示詞長度減半；第二，「基於 LLM 的方法（LLM-based approaches）」，在檢索後要求精簡或蒸餾過的語言模型直接判斷段落相關性、萃取關鍵語句（如 LangChain 上下文壓縮檢索器），甚至用單一合成段落的嵌入取代整份命中清單（如 HyDE），由於修剪模型與生成器共享詞彙空間，能在不損失事實覆蓋率的前提下減少幻覺與延遲。在生產級系統中，業界通常將兩者串聯：先以 RRF 融合並重排序多個查詢改寫結果，再將勝出的候選段落送入 LLM 壓縮器進行語意萃取，最後才將去重且壓縮後的證據包交給生成器。",
+    "where": "第 14 頁，【3.5.2. Detailed methodologies and their implications on retrieval performance】標題下的第三個條列項目（Knowledge Pruning），條目開頭為『Knowledge Pruning: Knowledge enhancement today couples...』。"
+  },
+  "30": {
+    "q": "檢索增強推理增強框架（RARE）如何將檢索動作嵌入蒙地卡羅樹搜尋（MCTS）的推理過程中？其「檢索增強事實性評分器」如何確保中間推理步驟不產生幻覺？",
+    "a": "不同於傳統「先檢索一次再閱讀生成」的靜態流程，RARE（Retrieval-Augmented Reasoning Enhancement）將檢索視為推理過程中的動態決策動作，嵌入蒙地卡羅樹搜尋（MCTS）控制器中以探索多條替代思維鏈（chains of thought），同時橫跨預檢索、檢索、後檢索與生成四個階段。具體而言，RARE 擴展了 rStar 互助推理框架並引入兩項檢索動作：動作 A6 根據當前的推理狀態發出針對性的搜尋查詢，並將檢索到的段落注入活躍推理軌跡（相當於任務感知的查詢重寫與擴展）；動作 A7 則將主問題分解為子問題，分別檢索證據並重新作答（結合查詢分解與結構化知識增強），MCTS 樹的每個節點皆同時儲存部分思維鏈與其附帶的證據片段。為防止中間推理步驟偏離事實，RARE 用「檢索增強事實性評分器（Retrieval-Augmented Factuality Scorer）」取代原有的判別器，透過基於 ColBERT 索引的細粒度段落匹配（涵蓋維基百科與 PubMed 等醫學語料），即時評估候選軌跡是否獲得檢索證據支持，從而在樹搜尋中自動降權包含幻覺的路徑並提升證據一致路徑的優先級。",
+    "where": "第 14 頁至第 15 頁，【3.5.3. Retrieval-augmented reasoning enhancement (RARE)】標題下的第 1 個與第 2 個段落，段落開頭分別為『While Sections 3.5.1 and 3.5.2 describe methods that improve a...』及『To maintain factuality, RARE replaces rStar's discriminator with...』。"
+  },
+  "31": {
+    "q": "請說明 RAFT、xRAG、自我修正檢索增強生成（CRAG）與 RAPTOR 這四種進階方法各自透過何種獨特機制來最佳化檢索與上下文利用效率？",
+    "a": "這四種方法從不同維度突破了傳統檢索的限制：第一，RAFT（Retrieval-Augmented Fine-Tuning）結合檢索增強微調與約束學習目標，在訓練時同時向模型展示 1 個相關區塊與 5 個干擾區塊（distractors），教導模型在生成答案時主動降低無關段落的權重並抵抗雜訊；第二，xRAG 實現了極致的上下文壓縮，將每一篇檢索到的文件蒸餾為僅佔用「單一 token 大小」的向量表示，大幅加快推論速度並讓提示詞視窗能容納遠超以往的資訊來源；第三，CRAG（Corrective RAG）引入一個輕量級 T5 評估器來重新檢查檢索結果，將段落標記為「正確」、「錯誤」或「模糊」，當系統對檢索品質信心不足時，便會自動觸發額外的補充搜尋或網路檢索以修正錯誤；第四，RAPTOR 則透過在原始文字區塊之上遞迴地進行聚類與摘要，建構出一棵「階層式摘要樹（hierarchical tree of summaries）」，使檢索器能同時從底層細節片段與高層抽象摘要中提取資訊，有效應對跨段落的宏觀理解需求。",
+    "where": "第 15 頁，【3.5.4. Other methods】標題下的第 1 個段落，段落開頭為『There are some other methods which studies have used to im-...』。"
+  },
+  "32": {
+    "q": "在生成階段的上下文融合策略中，「檢索條件式提示（Retrieval-Conditioned Prompting，如 R2AG、xRAG）」、「自我反思生成（Self-RAG）」與「事後查證與修訂（RARR）」各自在延遲成本、歸因透明度與工程實作上有何核心權衡？",
+    "a": "這三種生成階段策略針對不同的系統瓶頸做出了明確取捨：第一，「檢索條件式提示（如 R2AG、xRAG）」不直接將冗長的原始文本拼接進提示詞，而是將檢索訊號或壓縮嵌入向量直接注入提示或輸入嵌入層中，在幾乎不增加推論延遲與不撐爆上下文長度的情況下引導 LLM 關注相關資訊，但缺點是需要修改 LLM 的輸入介面並進行額外的模型微調或提示工程；第二，「自我反思生成（如 Self-RAG、Self-Memory）」讓模型先生成答案草稿，隨後自我批判並在信心不足時重新觸發檢索與修訂，能大幅提升事實準確率並捕捉幻覺，計算成本相對於單次生成僅適度增加，非常適合法律與醫療等高風險領域，但需要設計穩健的自我評估啟發式機制與雙重解碼流程；第三，「事後查證與修訂（如 RARR）」在模型產出初始答案後，針對答案中的每一項事實陳述反向查詢來源文件，自動修改缺乏證據支持的文本並附上精確引文，無需重新訓練基礎語言模型即可顯著提升歸因透明度與可解釋性，但代價是增加了額外的檢索呼叫與文本改寫運算成本。",
+    "where": "第 15 頁至第 16 頁，【3.6. The generation component in RAG systems】標題下的條列項目及表 4，段落開頭為『Retrieval-Conditioned Prompting (R2AG, xRAG): Instead of con-...』及『Post-Hoc Research & Revision (RARR, etc.): After an initial answer,...』。"
+  },
+  "33": {
+    "q": "「引文感知解碼（Citation-Aware Decoding）」與「幻覺防護罩（Hallucination Guards，如受限解碼、DRAGIN）」在防止模型編造事實時各採什麼強制機制？它們分別可能帶來什麼副作用？",
+    "a": "「引文感知解碼（如 WebGPT 風格或基於 SCiFi、ALCE 資料集訓練的方法）」透過訓練或提示工程，強制語言模型在生成陳述的同時輸出行內引文標記（inline citations）並進行驗證；其核心效益是迫使生成內容錨定於證據並大幅提升系統透明度與使用者信任度，但副作用是需要專門的標註訓練資料，且模型在流暢插入引文時可能出現語句生硬（awkward generation）與系統複雜度上升的問題。另一方面，「幻覺防護罩（如受限解碼 Constrained decoding、RAG-Ex、DRAGIN）」則採取更嚴格的限制策略，強制模型直接重用來源文本中的短語，或是在模型生成過程置信度下降時即時觸發動態檢索；這雖能極大幅度地削減虛構內容，但可能導致模型變得「過度保守（overly conservative）」，在證據稍顯稀疏時便直接拒絕回答問題。",
+    "where": "第 16 頁，【3.6. The generation component in RAG systems】標題下的最後兩個條列項目（Citation-Aware Decoding 與 Hallucination Guards），條目開頭分別為『Citation-Aware Decoding (WebGPT, SCiFi, etc.): The model is...』及『Hallucination Guards (Constrained decoding, RAG-Ex, DRAGIN):...』。"
+  },
+  "34": {
+    "q": "當沒有現成的領域本體論（Ontology）或人工策展知識圖譜可用時，現代 Graph RAG 系統如何從非結構化文本動態建構知識圖譜？",
+    "a": "當缺乏預先存在的知識圖譜時，現代 Graph RAG 系統會透過一套四步驟自動化管線，從非結構化語料庫中動態建構知識圖譜作為結構化索引：第一步，將原始來源語料庫切分為易於處理的文本區塊（chunks）；第二步，利用基於大型語言模型（LLM-based）或開放資訊萃取（OpenIE）的管線，從每個文本區塊中抽取出「主詞－謂詞－受詞（Subject-Predicate-Object, SPO）」三元組，將文本中的原子事實轉化為圖形結構中的節點與邊；第三步，將這些萃取出的三元組載入圖形資料庫（例如 Neo4j）中，使實體成為節點、實體間的關聯成為有向邊；第四步，可選擇性地為圖中的節點計算並儲存向量嵌入（通常使用與密集檢索器相同的嵌入模型），從而賦予知識圖譜同時支援符號圖遍歷與向量語意搜尋的混合檢索能力。",
+    "where": "第 16 頁，【4.1. Knowledge graph construction】標題下的第 1 個段落及編號列表（1–4），段落開頭為『The foundation of Graph RAG is the knowledge graph (KG). When...』。"
+  },
+  "35": {
+    "q": "Graph RAG 在檢索與推理階段如何透過「多跳遍歷（Multi-hop Traversal）」與「階層式檢索（Hierarchical Retrieval）」同時滿足細節事實查詢與宏觀主題摘要的需求？",
+    "a": "在接收到查詢並透過命名實體辨識（NER）與實體連結（entity linking）將問題中的提及詞映射至圖中種子節點（seed entities）後，Graph RAG 運用兩種核心機制進行深度推理：第一，「多跳遍歷（Multi-hop Traversal）」，系統從種子節點出發，沿著「實體－關係－實體」的三元組鏈條在圖中游走，組裝出包含豐富關聯脈絡的子圖；這使系統能夠解答需要跨越多份文件串聯資訊的多跳問題（例如將作者連結至其著作及出版日期），超越純表面相似度的向量搜尋，並完整保留推理的出處路徑。第二，「階層式檢索（Hierarchical Retrieval）」，進階變體在建構基礎知識圖譜後，會執行社群偵測（community detection）或聚類演算法將高度關聯的節點分組並生成社群摘要；在查詢時，系統既能執行「局部搜尋（local search）」（圍繞種子實體遍歷圖譜以獲取細粒度事實），也能執行「全局搜尋（global search）」（檢索與查詢宏觀主題相符的高層級社群摘要），從而兼顧微觀細節與全局概覽的資訊需求。",
+    "where": "第 16 頁，【4.2. Retrieval and reasoning】標題下的第 1 個段落及兩個條列項目（Multi-hop Traversal 與 Hierarchical Retrieval），段落開頭為『The retrieval process in Graph RAG is inherently more structured...』。"
+  },
+  "36": {
+    "q": "在選擇支援 Graph RAG 的圖形資料庫時，開發團隊應優先評估哪些系統與建模維度？為何「顯式出處溯源（Explicit Provenance）」是其最核心的競爭優勢？",
+    "a": "選擇 Graph RAG 的圖形資料庫是一項兼顧系統架構與資料建模的關鍵決策，團隊應優先評估七大核心維度：多跳查詢效能（multi-hop query performance）、水平擴展能力、查詢語言表達力（如 Cypher、Gremlin 或 SPARQL）、與 LLM/NLP 工具鏈的整合深度（包含連接器、內建向量索引及自然語言轉圖查詢 NL2Q 工具）、增量更新成本、生態系統成熟度，以及授權模式（開源 vs. 商業）與部署型態（自託管 vs. 全託管雲端）。跨越多種平台比較，Graph RAG 共通且最具決定性的優勢在於「顯式出處溯源（explicit provenance）」：圖遍歷能將檢索到的證據以明確的關係路徑（例如 `A -> rel -> B -> rel -> C`）呈現出來，相較於僅提供黑盒相似度分數的純向量檢索，能提供高度可審計、可解釋的推理依據，因此特別適用於需要多跳推理、嚴格架構約束或法規合規審計的高風險領域。",
+    "where": "第 17 頁，【4.3. Context fusion and generation】標題下的第 3 個與第 5 個段落，段落開頭分別為『Selecting a graph database for Graph RAG is a systems deci-...』及『Across platforms, a shared advantage of Graph RAG is explicit prove-...』。"
+  },
+  "37": {
+    "q": "在圖形資料庫生態中，「零 ETL（Zero ETL）」聯邦查詢引擎（如 PuppyGraph）與傳統原生圖形資料庫（如 Neo4j、JanusGraph）在資料攝取與架構定位上有何根本差異？",
+    "a": "傳統原生圖形資料庫（如 Neo4j 或 JanusGraph）必須將原始資料（如非結構化文本萃取的三元組或關聯式資料表）透過專門的 ETL 管線或批次載入器轉換並複製儲存到專屬的圖形儲存引擎中，這在企業環境中往往帶來資料重複儲存與管線同步的維運痛點。相對地，PuppyGraph 採用「零 ETL（Zero ETL）」的聯邦查詢引擎（federated engine）設計，它不要求企業搬移或複製資料，而是直接連接並查詢現有的資料倉儲與資料湖（如 S3、Apache Iceberg、Delta Lake、ClickHouse、Databricks）中的結構化資料，即時將其映射為圖形視圖並支援 Gremlin 與 openCypher 查詢，同時提供原生的自然語言轉查詢（NL2Q）代理式圖形 RAG 功能，在保持 PB 級聯邦擴展性的同時徹底消除了資料重複儲存的負擔。",
+    "where": "第 18 頁至第 19 頁，【4.3. Context fusion and generation】所附之圖形資料庫比較總表（Neo4j、JanusGraph 與 PuppyGraph 列），PuppyGraph 條目開頭為『PuppyGraph [213] | None (Zero ETL); queries existing structured data...』。"
+  },
+  "38": {
+    "q": "多模態檢索增強生成（Multimodal RAG）如何突破純文字架構的限制，實現跨文字、影像與音訊的檢索與證據錨定？",
+    "a": "多模態 RAG 透過引入「聯合嵌入空間（joint embedding spaces）」或「特定模態索引（modality-specific indexes）」，使系統能處理包含圖片、影片或語音的查詢，並從多模態外部記憶庫中提取證據來錨定生成結果。具體而言，系統常利用 CLIP 或 BLIP 等視覺－語言模型（VLMs）將影像編碼至與文字對齊的向量空間中進行跨模態檢索；例如 MURAG 結合了影像非參數化記憶體與文字知識，使開放領域問答能同時引用圖片內容與文本；VisRAG 與 Visual-RAG 則能直接檢索文件影像或圖片中的特定版面區域，讓生成器在回答中精確引用圖表或版面佈局；而 WavRAG 與 SpeechRAG 等音訊擴展架構則直接對原始音訊波形（raw waveforms）建立嵌入索引，無需經過容易出錯的自動語音辨識（ASR）轉錄即可直接檢索語音證據回答口語問題。",
+    "where": "第 17 頁，【5.1. Multimodal RAG】標題下的第 1 個段落（以及第 32 頁【7.5.4】第 1 段），段落開頭為『Recent advances extend RAG architectures beyond text, enabling...』。"
+  },
+  "39": {
+    "q": "Kerdvibulvech（2025）針對 GPT-4V 進行的零樣本車輛品牌辨識研究揭示了多模態大模型的哪兩項實務盲點？多模態 RAG 架構如何從根本上彌補這些缺陷？",
+    "a": "Kerdvibulvech（2025）利用具備視覺能力的 GPT-4V 在無需任務特定微調的情況下進行零樣本車輛品牌照片辨識，該研究雖然展現了多模態大模型強大的通用視覺先驗知識，但也暴露出兩項顯著的實務盲點：第一，當單張影像中包含多輛汽車時，模型的辨識準確率會明顯下降；第二，面對訓練資料中代表性不足的小眾或特定區域汽車品牌（特別是中國品牌）時，模型經常輸出「UNKNOWN」或錯誤判斷其原產地。多模態 RAG 架構正是為了解決此類領域知識盲點而設計：透過在基礎多模態 LLM 之外掛載一個外部車輛影像庫或車型特徵知識庫，系統可利用跨模態檢索器即時比對相似車輛圖片或外觀特徵文字描述（例如特定品牌的車燈與水箱護罩設計），在推論時動態注入缺失的領域脈絡，從而在不重新訓練大模型的情況下大幅提升零樣本辨識效能。",
+    "where": "第 17 頁至第 20 頁，【5.1. Multimodal RAG】標題下的第 2 個段落，段落開頭為『A compelling application of multimodal RAG is in zero-shot, domain-...』。"
+  },
+  "40": {
+    "q": "代理式檢索增強生成（Agentic RAG）如何重新定義大型語言模型在系統中的角色？它在面對複雜、多跳或模糊查詢時如何透過動態規劃與遞迴自我修正運作？",
+    "a": "Agentic RAG 代表了從被動、單次管線向自主智能系統的典範轉移，它不再僅將大型語言模型視為單純的「文本生成器」，而是將其重新定位為具備動態任務分解與策略性工具運用能力的「自主推理引擎（reasoning engine）」（借鏡 Toolformer 與 ReAct 框架）。當面對複雜或模糊的查詢時，代理系統會自主制定執行計畫，將主查詢拆解為多個可管理的子任務，並針對每個子任務動態選擇與調用最適合的工具（如向量搜尋、圖譜遍歷、程式碼直譯器或網路搜尋）以組裝全面的證據基礎。更重要的是，透過整合類似 Self-RAG 的自我評估機制，代理能主動檢視檢索回來的資料品質、進行遞迴式自我修正（recursive self-correction）並重新精煉查詢，從而克服傳統單次檢索（single-pass retrieval）在多跳推理與跨來源資訊綜合上的根本局限。",
+    "where": "第 20 頁，【5.2. Agentic RAG】標題下的第 1 個與第 2 個段落，段落開頭分別為『Agentic Retrieval-Augmented Generation (Agentic RAG) constitutes...』及『The methodological implications of the agentic approach are sub-...』。"
+  },
+  "41": {
+    "q": "現代混合式檢索增強生成（Hybrid RAG）如何超越單純的「稀疏＋密集＋圖形」檢索組合，進一步融合多模態證據與代理式控制層以達成生產級的可靠性？",
+    "a": "現代 Hybrid RAG 不僅並行查詢稀疏（BM25 精確關鍵字匹配）、密集（向量語意搜尋）與圖形（知識圖譜結構化關係）三大檢索源，更將多模態證據（文字、表格、圖片、程式碼、音訊）與代理式編排整合進單一自適應管線中。在多模態與異質資料處理上，文件會透過模態專屬編碼器建立索引，經由查詢類型偵測器或輕量級策略動態路由至最適合的檢索路徑，並透過晚期融合（如倒數排序融合 RRF 或排序學習）或交叉注意力模組將異質片段對齊為連貫上下文，使主張能同時錨定於文本、知識圖譜與圖表（透過 OCR 或視覺模型）。同時，位於頂層的 LLM 代理扮演規劃者與驗證者角色，負責拆解複雜問題、跨模態分配檢索預算、執行「規劃－執行－反思（plan-execute-reflect）」迭代迴圈，並在生成前觸發一致性交叉檢查（如圖文一致性驗證或實體圖譜校驗），配合去重、來源多樣性約束與快取成本防護機制，實現兼具高召回、高精準與可審計性的生產架構。",
+    "where": "第 20 頁至第 21 頁，【5.3. Hybrid RAG】標題下的第 1、第 2 與第 3 個段落，段落開頭分別為『Hybrid RAG, as shown in Fig. 10, extends beyond combining dense,...』、『Agentic components sit atop this hybrid, acting as planners and ver-...』及『As the figure demonstrates, the core of a Hybrid RAG system is its...』。"
+  },
+  "42": {
+    "q": "端到端評估 RAG 系統時常用的四大核心評估維度（檢索相關性、接地性／忠實度、答案相關性、正確性）各自衡量系統中哪兩個元件之間的對應關係？",
+    "a": "端到端 RAG 評估透過四大核心維度全面檢驗檢索與生成兩個階段的品質，每個維度分別衡量管線中特定組件間的對應關係：第一，「檢索相關性（Retrieval Relevance）」衡量「原始查詢（Question）」與「檢索到的文件區塊（Relevant Chunks）」之間的關係，確保提供給語言模型的外部上下文確實切題且有用；第二，「接地性或忠實度（Groundedness / Faithfulness）」衡量「檢索到的文件區塊」與「模型生成的最終答案（Answer）」之間的關係，驗證答案中的每項事實是否皆有檢索證據支持，用以抓出模型憑空捏造的幻覺；第三，「答案相關性（Answer Relevance）」衡量「原始查詢」與「最終答案」之間的關係，評估生成內容是否直接且完整地回應了使用者的真實提問意圖；第四，「正確性（Correctness）」則將「最終答案」與「已知標準參考答案（Reference Answer）」進行比對，衡量最終輸出在客觀事實上的準確程度。",
+    "where": "第 21 頁，【6.1. Evaluation metrics】標題下的第 1 個段落及四個條列項目，段落開頭為『The end-to-end evaluation of a RAG system requires a comprehensive...』。"
+  },
+  "43": {
+    "q": "為何一個 RAG 系統生成的答案可能在「接地性（Groundedness）」與「事實正確性（Correctness）」上獲得高分，卻在「答案相關性（Answer Relevance）」上表現不佳？",
+    "a": "「答案相關性」與「事實正確性」及「接地性」衡量的是完全不同的品質面向。一個答案可能完全忠實於檢索到的來源文件（沒有任何幻覺，因此接地性極高），且所陳述的內容在客觀上也完全符合標準事實（正確性極高），但如果這些事實並未直接回應使用者原始問題的核心意圖、答非所問、或是充斥大量偏離主題的冗餘背景資訊，它就無法滿足使用者的真實資訊需求，因此在「答案相關性」維度上便會被判定為不合格。實務上除了人工審查外，現今也常採用「LLM 作為裁判（LLM-as-a-judge）」的方式，提示一個獨立的評估模型針對生成回應對原始查詢的切題程度進行評分。",
+    "where": "第 22 頁，【6.1.3. Answer relevance】標題下的第 1 個段落，段落開頭為『Distinct from correctness, this dimension measures whether the gen-...』。"
+  },
+  "44": {
+    "q": "基於問答的忠實度評估框架 FEQA（Factual Evaluator by Question-Answering）與歸因準確率（Attribution Accuracy）如何自動化檢測生成文本中的幻覺？",
+    "a": "為確保生成內容嚴格忠於檢索證據，FEQA 採用了一種巧妙的「逆向問答驗證機制」：系統首先根據 RAG 模型所生成的輸出文本自動產生一系列問題，接著將這些問題拿去針對「原始檢索文件」進行問答求解；若從原始文件中得出的答案與生成文本中的陳述不一致或無法在文件中找到答案，系統便會將該片段標記為不忠實內容（hallucination）。另一種互補方法「歸因準確率（Attribution Accuracy）」則採用細粒度的事實核對邏輯，直接將生成答案中的每一個獨立事實主張與檢索到的段落逐一比對，若模型陳述了任何未出現在檢索文件中的事實，便會被判定為產生幻覺並在忠實度評估中予以扣分。",
+    "where": "第 21 頁至第 22 頁，【6.1.2. Groundedness and faithfulness】標題下的第 1 個段落，段落開頭為『This dimension evaluates whether the generated answer is factually...』。"
+  },
+  "45": {
+    "q": "在評估 RAG 生成答案的正確性時，詞彙重疊指標（EM、F1、BLEU、ROUGE）與語意相似度指標（BERTScore）各有何適用場景與核心差異？",
+    "a": "詞彙重疊指標透過計算生成文本與標準參考答案之間共同 token 或 n-gram 的重合比例來評估準確度：其中，精確匹配（Exact Match, EM）與 token 層級 F1 分數是開放領域抽取式問答（short-answer QA）的標準指標，適合要求字面精確的任務；而針對摘要等較長文本生成，BLEU 衡量帶有長度懲罰的修改版 n-gram 精準度，ROUGE（如 ROUGE-N、ROUGE-L）則計算 n-gram 召回率與最長公共子序列重疊度。然而，詞彙重疊指標會嚴厲懲罰意思正確但用詞改寫（paraphrasing）的答案。相對地，語意相似度指標（如 BERTScore）超越了字面字串比對，透過對齊生成文本與參考文本的上下文 token 嵌入向量並計算餘弦相似度，對同義詞與句型改寫具備高度強健性，與人類對語意充分性的判斷高度相關，因此在 RAG 系統以自然流暢方式重述檢索事實的評估場景中不可或缺。",
+    "where": "第 22 頁，【6.1.4. Correctness and semantic similarity】標題下的第 1 個段落及兩個條列項目，段落開頭為『This dimension measures the accuracy of the generated answer by...』。"
+  },
+  "46": {
+    "q": "多跳複雜推理問答基準（如 HotpotQA、MuSiQue、StrategyQA 與 MultiHop-RAG）各自設計了什麼樣的任務結構來測試 RAG 系統的深層推理能力？",
+    "a": "不同於僅需單一維基百科段落即可回答的單跳基準（如 Natural Questions），多跳基準專為考驗跨文件資訊串聯而設計：HotpotQA 與 2WikiMultiHopQA 要求系統整合多份文件中的資訊才能推導出答案，並額外提供「支持事實標籤（supporting facts）」以評估系統是否抓對了中間推理依據；MuSiQue 透過將多個單跳問題組合成 2 至 4 跳的複合問題，對系統的「迭代式檢索（iterative retrieval）」能力施加極大壓力；StrategyQA 則設計了需要「隱式多步驟推理（implicit multi-step reasoning）」的是非題（Yes/No），問題本身並未直接點出中間實體，迫使檢索器必須主動挖掘隱藏的支持事實；而 MultiHop-RAG 則將查詢系統性地劃分為比較型、時間序型等複雜類別，專門用於測試知識圖譜或進階 RAG 在多跳鏈條推理上的表現。",
+    "where": "第 22 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第三個條列項目（Multi-hop and Complex Reasoning QA），條目開頭為『Multi-hop and Complex Reasoning QA: Benchmarks like...』。"
+  },
+  "47": {
+    "q": "在查詢導向摘要（Query-Focused Summarization）基準（如 SQUALITY、QMSum）的實證研究中，向量 RAG 與圖形增強 RAG 在摘要特性與評估指標（ROUGE vs. 人工廣度評估）上展現了什麼有趣的權衡？",
+    "a": "在 SQUALITY（長篇故事查詢摘要）與 QMSum（長篇會議逐字稿查詢摘要）等任務的實證比較中，研究人員發現檢索結構的選擇會顯著改變生成摘要的資訊分佈特性：純向量檢索 RAG（Vector RAG）傾向於從最相似的局部段落中提取高度細粒度的具體細節，因此在使用強調字面 n-gram 重疊的 ROUGE 指標評估時，往往能獲得較高的分數；相對地，融入知識圖譜或實體連結的圖形增強 RAG（Graph-augmented RAG）則能跨越分散的文件節點，涵蓋查詢所涉及的更廣泛、更多元面向，大幅提升了摘要的資訊全面性（comprehensiveness）並獲得人類評估者的青睞，但代價是因用詞較為綜合概括而導致 ROUGE 分數略低於純向量方案。這項發現凸顯了單一指標的局限性，評估摘要品質時必須將指標選擇與任務目標對齊。",
+    "where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第一個條列項目（Query-Focused Summarization），條目開頭為『Query-Focused Summarization: These benchmarks evaluate how...』。"
+  },
+  "48": {
+    "q": "針對 RAG 系統特定行為設計的三大專門基準——RetrievalQA、RGB 與 UDA——各自旨在揭露 RAG 管線中的哪些潛在失效模式？",
+    "a": "這三大基準跳脫了傳統問答準確率的框架，專門針對 RAG 管線的特定工程弱點進行壓力測試：第一，RetrievalQA（2024）包含不同難度的問題，專門評估自適應 RAG 系統「決定何時該檢索（when-to-retrieve）」的判斷品質，檢查模型是否能在自身參數記憶已足夠回答簡單問題時跳過檢索，僅在必要時才查詢外部知識庫；第二，RGB（Retrieval-Augmented Generation Benchmark）刻意在檢索結果中混入雜訊、不相關、反事實或具誤導性的對抗性段落，測試系統的強健性以及生成器能否成功識別並拒絕使用不可信的錯誤上下文；第三，UDA（Unstructured Documents in RAG）則採用真實世界中包含複雜排版與表格的 HTML 與 PDF 文件，端到端評估文件解析（parsing）與切分（chunking）策略對最終問答準確率及系統延遲的實際影響。",
+    "where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第四個條列項目（RAG-specific Evaluation Tasks），條目開頭為『RAG-specific Evaluation Tasks: Beyond standard QA and summa-...』。"
+  },
+  "49": {
+    "q": "在 Amazon 的 RobustQA 挑戰賽與 Lettria 的企業多領域問答評估中，結合知識圖譜的 RAG 系統相較於純向量基準取得了多大幅度的準確率提升？這反映了什麼實務洞察？",
+    "a": "在涵蓋醫療、金融、科技等 8 大領域、擁有 5 萬題與超過 3,200 萬份文件的 Amazon RobustQA 基準測試中，2024 年的一項評估顯示，整合了企業知識圖譜的圖形增強 RAG 系統取得了約 86% 的準確率，大幅領先各種純向量 RAG 基準（準確率僅介於 33% 至 76% 之間）。同樣地，在 Lettria 針對企業財報、研究論文與技術規格書進行的多領域問答評估中，結合圖形與向量的混合 RAG（Hybrid Graph + Vector RAG）正確回答了約 80% 的問題，而純向量模型的正確率僅約 50%。這些數據強力證明了在面對充滿複雜多跳推理、跨文件約束或數值表格關聯的真實企業知識庫時，引入結構化知識圖譜能有效突破純向量語意搜尋的瓶頸。",
+    "where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第五個條列項目（Industry and Domain-Specific Benchmarks），條目開頭為『Industry and Domain-Specific Benchmarks: In practical deploy-...』。"
+  },
+  "50": {
+    "q": "無參考答案評估框架 RAGAS 如何在缺乏黃金標準答案（Gold-standard Answer）的生產環境中評估 RAG 管線？其核心指標（如 `context_relevancy`、`context_recall`、`faithfulness`、`answer_relevancy` 與 `ragas_score`）各自衡量什麼？",
+    "a": "RAGAS（Retrieval Augmented Generation Assessment）專為缺乏人工標註標準答案的真實部署環境設計，透過自動化元件感知指標同時檢驗檢索器與生成器是否各司其職。其核心指標體系包含：在檢索層面，`context_relevancy` 衡量檢索出的上下文與查詢的相關程度（雜訊越少分數越高），`context_recall` 衡量檢索系統召回所有必要相關資訊的完整度；在生成層面，`faithfulness` 評估生成答案中的事實陳述有多少比例能完全獲得檢索上下文的支持（檢測幻覺），`answer_relevancy` 衡量生成答案是否直接切合使用者提問；而在整體層面，`ragas_score` 則是上述四項核心指標的調和平均數（harmonic mean），此外還提供 `harmfulness` 指標以檢測輸出是否包含有害內容。",
+    "where": "第 23 頁與第 26 頁，【6.3. Specialized evaluation tools and frameworks】標題下的第一個條列項目（RAGAS）及表 7，條目開頭為『RAGAS (Retrieval Augmented Generation Assessment):...』。"
+  },
+  "51": {
+    "q": "使用「LLM 作為裁判（LLM-as-a-Judge，如 GPT-4 評分或 LlamaEval）」來自動化評估 RAG 系統有哪些優勢與潛在風險？",
+    "a": "「LLM 作為裁判」利用現代大型語言模型（如 GPT-4）強大的語意理解與推理能力，透過提供問題、RAG 生成答案、檢索證據以及評分標準（rubric），讓裁判模型在無需人工黃金標準答案的情況下，對事實準確性、相關性、邏輯一致性與完整性進行打分。其主要優勢在於能捕捉傳統 n-gram 重疊指標無法識別的細微邏輯漏洞或無根據斷言，且成本遠低於大規模人工評估，實現了自適應、無參考答案的快速評估迭代。然而，這種方法也存在不容忽視的風險：作為裁判的 LLM 本身可能帶有固有偏見（例如偏好冗長回答或特定表達風格）、存在自身領域知識盲點，且在跨次評估中可能出現評分不一致的現象，因此實務上需謹慎校準並輔以人工抽檢。",
+    "where": "第 26 頁，【6.3. Specialized evaluation tools and frameworks】標題下的第二個條列項目（LLM-as-a-Judge），條目開頭為『LLM-as-a-Judge (LLM-based Evaluation): An emerging trend is...』。"
+  },
+  "52": {
+    "q": "為何人工評估仍是衡量 RAG 系統真實品質的黃金標準？請說明專家部分給分標註、李克特量表（Likert Scale）、成對 A/B 測試與使用者行為訊號各自的評估價值。",
+    "a": "自動化指標雖具規模化優勢，但唯有真人評估者能精準判斷複雜語境下的細微錯誤、邏輯連貫性與真實可信度。五大人工評估方法各有獨特價值：第一，「專家標註（Expert Annotations）」將答案分為完全正確、部分可接受或錯誤，能精準捕捉「大方向正確但包含細微事實瑕疵」的案例，並用於校準自動化指標；第二，「李克特量表評分（Likert Scale Ratings）」讓評估者針對相關性、完整性、流暢度與忠實度給予 1 至 5 分（或 1 至 7 分）的連續等級評分，量化使用者主觀體驗；第三，「成對 A/B 測試（Pairwise A/B Testing）」將兩個不同系統（如附帶引文 vs. 無引文，或 Graph RAG vs. Vector RAG）的輸出並排展示，直接反映終端使用者的真實偏好；第四，「準則導向人工評估（Criteria-based Rubric）」依據嚴格細則逐項核對生成內容的每句話是否皆有檢索文件支撐；第五，「使用者回饋與行為訊號（Behavioral Signals）」則在線上系統中追蹤使用者是否頻繁進行追問糾正或點擊來源連結，藉此揭露離線基準測試難以發現的實戰問題。",
+    "where": "第 26 頁至第 27 頁，【6.4. Human evaluation techniques】標題下的五個條列項目，條目開頭分別為『Expert Annotations for Correctness: One common method is to...』、『Likert Scale Ratings: Instead of binary labels, humans may rate...』、『Pairwise A/B Testing: Another human eval approach is to per-...』、『Criteria-based Human Evaluation: Humans can also follow a...』及『User Feedback and Behavioral Signals: In real applications, one...』。"
+  },
+  "53": {
+    "q": "在評估 Graph RAG 系統時，除了傳統端到端問答指標外，為何必須進行「逐跳檢索監測（Hop-by-hop Instrumentation）」與「中間推理鏈驗證（Intermediate Reasoning Validation）」？",
+    "a": "Graph RAG 的核心價值在於透過知識圖譜遍歷解決需要串聯多項事實的多跳複雜推理問題。若僅評估最終答案的 EM 或 F1 分數，無法得知系統是真正透過圖譜邏輯推導出答案，還是僅憑語言模型的參數記憶「碰巧猜對」。因此，Graph RAG 評估必須引入兩項過程導向的檢驗：第一，「逐跳檢索監測」，在圖遍歷的每一跳（hop）結束後檢查系統是否成功抓到了正確的中間橋接實體與支持事實（例如在第一跳找到電影 A 的條目，第二跳找到演員 B 的條目），因為一旦漏掉鏈條中的任何一個中間節點，後續推理便會徹底斷裂；第二，「中間推理鏈驗證」，審查系統輸出的推理路徑解釋（如「實體 X 關聯至 Y，進而推導出 Z」）是否符合邏輯且每一步中間斷言皆有檢索到的圖三元組支持，藉此驗證系統的忠實度與可解釋性。",
+    "where": "第 27 頁至第 28 頁，【6.5. Specific graph RAG evaluation considerations】標題下的第一與第三個條列項目（Multi-hop Retrieval Accuracy 與 Intermediate Reasoning Validation），條目開頭分別為『Multi-hop Retrieval Accuracy: In Graph RAG, the retriever might...』及『Intermediate Reasoning Validation: An advanced evaluation for...』。"
+  },
+  "54": {
+    "q": "在 Vector RAG 中，為何「固定數量 Top-k 單次檢索（Fixed and Blind Retrieval）」會導致殘餘幻覺與資訊遺漏？主動檢索框架（如 FLARE）如何解決此限制？",
+    "a": "傳統 Vector RAG 針對每個查詢在生成前僅執行一次檢索，並固定提取前 k 篇文件作為上下文。這種「固定且盲目」的策略存在兩大缺陷：若關鍵證據排名落在 top-k 之外，生成器便會因缺乏證據而退回依賴其凍結的參數化記憶，進而產生殘餘幻覺；反之，若在 top-k 中混入了不相關或互相矛盾的文件，則會誤導生成器產生錯誤答案。為克服單次檢索的局限，Jiang 等人提出的主動檢索增強生成框架（FLARE）將檢索轉變為生成過程中的動態多輪決策：在長文本生成期間，模型會主動預測即將生成的內容，一旦偵測到不確定性或缺乏把握，便會在生成中途即時發出新的查詢以動態補充所需資訊，大幅提升了長篇生成任務的準確性與完整性。",
+    "where": "第 28 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第二個條列項目（Residual Hallucination and Retrieval Failures），條目開頭為『Residual Hallucination and Retrieval Failures: RAG reduces...』。"
+  },
+  "55": {
+    "q": "Vector RAG 的雙階段「先檢索後生成（Retrieve-then-generate）」架構在運算複雜度與系統延遲上帶來了什麼工程瓶頸？生產環境中常採用哪些緩解策略？",
+    "a": "相較於獨立運作的大型語言模型，Vector RAG 將 ANN 向量檢索器與序列生成器耦合進每一次使用者請求中，導致每次查詢都必須先執行高維度向量搜尋再進行神經網路解碼（若加入重排序器甚至會使運算足跡翻三倍），這種雙重執行架構會顯著拉高端到端延遲並限制吞吐量，對即時聊天助理與即時分析系統構成嚴峻挑戰。此外，在大規模語料庫上執行向量搜尋容易成為效能瓶頸，而離線建構與定期刷新十億級向量索引（包含嵌入計算、聚類、量化與磁碟佈局）更會消耗龐大的運算與儲存資源。在生產環境中，工程團隊主要透過三項策略來緩解這些成本：第一，實施「索引分割與分片（index segmentation or sharding）」以並行加速搜尋；第二，建立「多層級快取（multi-level caching）」機制，快取高頻查詢的向量嵌入與檢索段落；第三，透過「知識蒸餾（distillation）」將龐大的檢索器或生成器蒸餾為更輕量級的學生模型，以降低記憶體佔用與推論延遲。",
+    "where": "第 28 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第三個條列項目（Pipeline complexity），條目開頭為『Pipeline complexity: A RAG system is more complex than a...』。"
+  },
+  "56": {
+    "q": "面對外部知識庫隨時間過時以及大規模向量索引重建成本高昂的難題，StreamingRAG、SPFresh、IncDSI 與 Open-RAG 分別提出了什麼創新解決方案？",
+    "a": "針對知識更新與範圍限制，近年研究從索引更新機制與動態檢索邊界兩個方向提出突破：第一，StreamingRAG 針對靜態語料庫快照隨時間老化導致準確率急劇下降的問題，建立即時串流攝取框架，持續將新產生的文件寫入系統；第二，SPFresh 解決了十億級向量索引重新嵌入與全量重建成本過高的痛點，透過低開銷的「原地向量更新（in-place vector updates）」技術，避免週期性的全庫索引重建；第三，IncDSI 針對神經可微分搜尋索引（differentiable search index），實現了在 20 至 50 毫秒內將新文件增量寫入索引，無需重新訓練整個模型；第四，Open-RAG 則打破了封閉本地向量庫的領域邊界限制，允許系統在生成過程中即時發出動態網際網路搜尋查詢，將封閉語料庫檢索與開放網頁資訊融合（並可搭配 RA-RAG 等來源可靠性評估機制過濾低品質網頁雜訊）。",
+    "where": "第 28 頁至第 29 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第五個條列項目（Knowledge Update and Scope），條目開頭為『Knowledge Update and Scope: RAG systems rely on an exter-...』。"
+  },
+  "57": {
+    "q": "為何大多數 RAG 管線在遭遇跨領域遷移（Domain Shift，如從開放網頁文本轉向臨床醫療、法律或程式碼語料）時效能會急劇下降？",
+    "a": "大多數現有的 RAG 管線在設計與調校時皆針對單一且相對同質的語料庫（如維基百科或一般網頁文本）進行最佳化。當系統遷移至臨床病歷、法律條文或高密度程式碼等專業領域時，不僅專有名詞分佈、句法結構與邏輯推理模式發生劇烈變化，更會同時影響管線中的多個組件：嵌入模型可能無法精準捕捉領域術語的細微語意差異，重排序器容易誤判專業文獻的相關性，而生成器也可能無法正確理解領域脈絡。要在不引發「災難性遺忘（catastrophic forgetting）」且不耗費高昂成本為每個領域單獨微調所有模型的前提下，實現檢索器、重排序器與生成器的跨領域聯合適應，目前仍是一項極具挑戰性的開放難題（即便如 RAFT 等透過檢索感知訓練使 LLM 適應特定領域的方法，也僅是邁向完整解決方案的初步進展）。",
+    "where": "第 29 頁，【7.1. Key challenges and limitations in vector RAG】標題下的第六個條列項目（Domain adaptation and cross-domain robustness），條目開頭為『Domain adaptation and cross-domain robustness: Most RAG...』。"
+  },
+  "58": {
+    "q": "請從「記憶體佔用與更新成本」、「召回率與精準度平衡」、「可解釋性」以及「延遲特性」四個維度，系統性比較 Vector RAG 與 Graph RAG 的核心工程權衡。",
+    "a": "Vector RAG 與 Graph RAG 在系統設計空間中佔據互補的象限，兩者的核心工程權衡體現在四個維度：第一，「記憶體佔用與更新成本」，Vector RAG 需儲存數 GB 的密集向量，語料變動時常需重新計算嵌入，而 Graph RAG 僅需儲存較輕量的節點與邊（及可選的節點嵌入），在新聞動態等高頻更新場景下，直接插入或修補圖三元組遠比重建向量索引更敏捷；第二，「召回率與精準度」，Vector RAG 擅長在雜訊自由文本中提供高語意召回率，但精準度較低且易受主題相似但實質無關的段落干擾，Graph RAG 在結構化關係查詢上精準度極高，但若實體連結（entity linking）失敗則會導致召回率驟降；第三，「可解釋性」，Vector RAG 僅能提供黑盒的向量相似度分數，難以追溯推理依據，而 Graph RAG 能暴露完整的「實體－關係－實體」遍歷路徑，極適合金融、製藥等受嚴格監管且需審計出處的行業；第四，「延遲特性」，Vector RAG 的搜尋延遲相對於推理路徑長度保持平坦（使用 HNSW 時通常低於 100 毫秒），適合即時對話，而 Graph RAG 的延遲會隨跳數（hops）線性增加（3 跳查詢通常約為向量檢索的 3 倍延遲），更適合深度分析工具。",
+    "where": "第 29 頁至第 30 頁，【7.2. Improvements through graph RAG】標題下的第 2 個段落及表 8，段落開頭為『These mechanism-level advantages translate into broader system-...』。"
+  },
+  "59": {
+    "q": "為何傳統自然語言處理評估指標（如 BLEU 與 ROUGE）在評估生產環境的 RAG 系統時不僅不足，甚至可能產生誤導？",
+    "a": "傳統的 BLEU 或 ROUGE 指標僅透過計算生成文本與單一靜態參考答案之間的表面詞彙重疊度（n-gram overlap）來評分，完全忽略了決定 RAG 系統成敗的兩個最核心要素：「檢索品質（retrieval quality）」以及「答案對檢索上下文的忠實度／接地性（groundedness）」。這在實務上會導致嚴重的評估誤導：一方面，一個 RAG 系統可能因為在生成答案中大量複用了參考文本的常見詞彙而獲得極高的 ROUGE 分數，但實際上卻在關鍵事實上捏造了幻覺；另一方面，系統也可能因為用完全正確的同義詞改寫並忠實總結了檢索證據，卻因字面與標準答案不同而得到極低的 ROUGE 分數。因此，生產級 RAG 系統必須將「表面語言品質」與「證據接地性」分開評估，採用如 RAGAS 或 ARES 等元件感知評估框架。",
+    "where": "第 29 頁，【7.3. Limitations of standard evaluation metrics for RAG】標題下的第 1 個與第 2 個段落，段落開頭分別為『A significant practical challenge in deploying RAG is its evaluation....』及『From a deployment perspective, RAG systems must therefore be...』。"
+  },
+  "60": {
+    "q": "在評估 RAG 系統的五大指標類別（精確匹配／詞彙指標、檢索 IR 指標、生成／事實性指標、RAG 專屬框架、多模態指標）中，各自存在哪些主要的盲點與局限？",
+    "a": "每一類評估指標皆有其特定的盲點，無法單獨代表系統全貌：第一，「精確匹配與詞彙指標（EM、F1、BLEU、ROUGE）」完全忽略上下文接地性、懲罰合理改寫，且無法衡量來源歸因與幻覺；第二，「檢索指標（Precision@k、Recall@k、MRR、MAP、nDCG）」僅關注文件排序，完全無法反映生成答案的品質，且過高的召回率有時反而會引入雜訊而損害生成品質；第三，「生成與事實性指標（Faithfulness、BERTScore、FEQA、FactCC 等）」常依賴 LLM 裁判或人工標註，具有主觀性、LLM 裁判本身可能存在偏見或不一致、有時會將合理改寫誤判為不忠實，且對多模態支援有限；第四，「RAG 專屬框架（RAGAS、ARES、TRACe）」高度依賴 LLM 裁判、目前主要聚焦於純文字管線（尚未能處理影像接地性），且在檢索上下文稀疏時容易產生誤判；第五，「多模態指標」目前仍處於早期發展階段，缺乏像文字領域 EM/F1 那樣的標準化指標，難以精準評估影像證據是否真正支持生成答案。",
+    "where": "第 30 頁，【7.3. Limitations of standard evaluation metrics for RAG】所附之指標類別總覽表（Table 9），表格標題為『Overview of metric types for evaluating RAG systems: strengths/use cases and blind spots/limitations.』。"
+  },
+  "61": {
+    "q": "RAG 管線在索引與檢索階段面臨哪些獨特的個人隱私與機密資料外洩風險？系統架構師應在管線的四個生命週期階段採取哪些技術緩解措施？",
+    "a": "RAG 管線引入了不同於單純模型訓練的隱私外洩路徑：在索引階段，來源文件中的個人識別資訊（PII）或其他敏感機密會被直接編碼並記憶進向量嵌入中；在檢索階段，即便使用者輸入的是看似無害的良性查詢，近似最近鄰搜尋（如 HNSW）仍可能意外召回空間中相鄰的敏感向量，經解碼後將機密暴露給無權限的使用者。為防範此風險，必須在四個階段部署嚴格的技術防護：第一，「攝取與索引階段（At Ingestion/Indexing）」，在文本送入嵌入模型前執行嚴格的 PII 遮罩（redaction）與去識別化管線；第二，「儲存階段（At Storage）」，對靜態儲存的向量嵌入與 ANN 索引結構進行加密；第三，「檢索階段（At Retrieval）」，在檢索端點強制執行基於角色的存取控制（RBAC），在結果送入生成器之前即根據使用者權限過濾文件，防止 LLM 接觸並洩露越權資料；第四，「資料管理階段（At Data Management）」，維護精確的元資料與向量映射表，以支援如 GDPR「被遺忘權（right-to-be-forgotten）」的資料刪除請求，能精準從向量索引中剔除特定向量及其對應的圖邊。",
+    "where": "第 29 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第一個條列項目（Data Governance and Privacy），條目開頭為『Data Governance and Privacy: The RAG pipeline introduces...』。"
+  },
+  "62": {
+    "q": "RAG 系統如何形成「偏見與公平性放大迴圈（Bias Amplification Loop）」？開發者可在索引、檢索重排序與生成三個階段分別導入哪些技術干預？",
+    "a": "RAG 系統在缺乏治理的情況下極易形成自我強化的偏見放大迴圈：首先，原始知識庫語料中隱含的社會刻板印象與偏見會在索引階段被忠實編碼進向量嵌入中；其次，檢索器所使用的預訓練嵌入模型本身可能帶有偏見，導致在面對中性查詢時優先召回帶有偏見的文件；最終，生成器接收到來自融合階段的單一、缺乏代表性的偏頗上下文後，便會在最終輸出中進一步放大這些刻板印象。針對此問題，技術干預必須貫穿三個階段：在「索引階段」，使用 SEAT 或 BOLD 等人口統計偏見基準審計來源語料，並在向量化前套用資料平衡或重新加權技術；在「檢索與重排序階段」，於初步向量搜尋後導入偏見感知重排序模組（如 Fair-RAG），主動識別並降低包含偏見語言的區塊權重；在「生成階段」，則採用經過安全對齊的指令微調模型或後處理過濾器，偵測並中和最終輸出中的偏頗表述。",
+    "where": "第 29 頁至第 30 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第二個條列項目（Bias and Fairness Amplification），條目開頭為『Bias and Fairness Amplification: RAG systems can create a bias...』。"
+  },
+  "63": {
+    "q": "在生產環境部署 RAG 系統時，應如何應對「惡意檢索注入攻擊（Retrieval Injection Attack）」與「檢索漂移（Retrieval Drift）」這兩項安全與維運挑戰？",
+    "a": "即便基礎大型語言模型本身經過嚴格的安全對齊，RAG 系統將檢索與生成分離的架構仍可能遭到「檢索注入攻擊」——攻擊者刻意構造特定查詢，誘使系統從向量索引中拉出有毒、違規或機密文件並注入上下文中。防禦此類攻擊不能僅依賴 LLM 本身，而必須在管線中設置雙重防線：在檢索後設置「後檢索過濾器（post-retrieval filters）」阻擋敏感或違規文件進入生成器上下文，並在生成後設置「後生成安全過濾器（post-generation safety filters）」攔截任何有毒輸出。另一方面，隨著向量索引不斷寫入新資料，嵌入空間的分佈會隨時間發生「檢索漂移」，導致查詢相關性與系統效能悄然退化；維運團隊必須建立一組固定的「黃金測試查詢集（golden set of test queries）」，持續監控 Recall@k 等檢索指標的變化以即時預警並修復索引退化。",
+    "where": "第 30 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第三個條列項目（Transparency, Misuse, and Provenance），條目開頭為『Transparency, Misuse, and Provenance: The separation of re-...』。"
+  },
+  "64": {
+    "q": "在企業客戶支援與電子化政府（E-Government）場景中，部署 RAG 聊天機器人如何同時提升問題解決效率並滿足合規審計要求？",
+    "a": "企業與公共部門透過將 RAG 聊天機器人連接至經過人工審核的內部知識庫（如官方政策、常見問答、技術手冊與歷史工單），使系統在回應使用者時能夠直接展示支持論點的原始文件片段。這不僅大幅降低了模型憑空捏造的幻覺率並提升使用者信任感，更因為每一項陳述皆可精確追溯至官方來源，直接滿足了受監管產業與政府機構嚴格的稽核與合規要求（compliance and audit requirements），且無需頻繁重新訓練底層語言模型即可確保回答始終符合最新規範。實務案例研究顯示，此類 RAG 機器人能將 IT 服務台與事件應變工作流程的中位數問題解決時間縮短超過 20%，並可透過持續運行 RAGAS 等無參考指標監控線上回答的忠實度與相關性。",
+    "where": "第 30 頁至第 31 頁，【7.5.1. Customer support and conversational QA】標題下的第 1 個段落，段落開頭為『Enterprises across sectors are increasingly deploying retrieval-...』。"
+  },
+  "65": {
+    "q": "在企業內部知識管理與法律、醫療等專業文件分析場景中，LongRAG 與存取控制感知向量資料庫（如 HoneyBee）各自解決了哪些實務痛點？",
+    "a": "在法律條文判例分析（如 LegalBench-RAG）與臨床電子病歷（EHR）摘要等專業場景中，傳統短區塊切分容易割裂長篇專業文獻的完整上下文脈絡；LongRAG 透過將長達 4K tokens 的大型文件單元直接編碼進索引中，在開放領域與醫療問答評估中證實能顯著提升長文脈絡的召回率與答案忠實度，幫助專業人員節省大量人工審閱時間並保留來源連結。另一方面，當企業內部員工透過自然語言查詢維基、工單與機密報告時，若無權限隔離機制極易發生內部機密越權外洩；存取控制感知向量資料庫（如 HoneyBee）透過動態分區等技術，在向量檢索執行的當下即強制實施基於角色的存取控制（RBAC），確保低權限員工的查詢在檢索階段就完全無法觸及未授權的機密文件。",
+    "where": "第 31 頁至第 32 頁，【7.5.2. Professional document analysis and enterprise knowledge management】標題下的第 1 個段落，段落開頭為『Vector-based retrieval-augmented generation (RAG) converts doc-...』。"
+  },
+  "66": {
+    "q": "在程式碼生成領域中，CodeRAG 與程式設計知識圖譜增強生成系統如何降低語言模型編造不存在 API 的機率並提升程式功能正確性？",
+    "a": "在軟體工程與開發者工具工作流程中，通用語言模型常因訓練資料過時或缺乏特定專案上下文而編造出不存在的函式呼叫（hallucinated APIs）。程式碼專用 RAG 系統透過對企業內部程式碼儲存庫（repositories）、問題工單與官方 API 文件建立嵌入索引，在推論時即時提取相關程式碼片段提供給模型。進一步地，CodeRAG 建構了「需求－程式碼雙分圖（requirement-code bi-graph）」來精準檢索支持性函式，而結合程式設計知識圖譜（programming-knowledge graphs）的上下文增強系統（如 Code4UIE）則能捕捉函式間的依賴關係與結構化語意，透過檢索細粒度且結構關聯正確的程式碼片段，大幅減少虛構 API 並顯著提升生成程式的功能執行正確率。",
+    "where": "第 32 頁，【7.5.4. Multimodal and code generation】標題下的第 1 個段落，段落開頭為『Retrieval-augmented generation is moving beyond text to embrace...』。"
+  },
+  "67": {
+    "q": "請從「底層資料結構」、「核心檢索機制」、「關鍵優勢」與「核心局限」四個維度，總結比較 Vector RAG、Graph RAG、Agentic RAG、Multimodal RAG 與 Hybrid RAG 五大範式的差異。",
+    "a": "五大 RAG 範式在設計空間中各有明確定位：第一，「Vector RAG」以向量資料庫（如 FAISS、Zilliz）為資料結構，透過 ANN（HNSW、IVF-PQ）進行語意檢索，優勢是架構簡單、高召回且易於水平擴展，局限在於易發生主題漂移且多跳與全局推理能力弱；第二，「Graph RAG」以知識圖譜（如 Neo4j、FalkorDB）為基礎，利用 Cypher/SPARQL/Gremlin 執行子圖提取，優勢是具備可解釋路徑、強大的多跳推理與高精準度，局限在於圖譜建構與維護成本高且易受實體連結錯誤影響；第三，「Agentic RAG」整合向量、圖譜與外部 API 等混合結構，由 LLM 代理動態路由查詢並多步驟調用工具，優勢是高度自適應、具備自我修正能力且善於處理模糊查詢，局限是延遲與算力成本較高且多步編排複雜；第四，「Multimodal RAG」使用多模態儲存庫與跨模態嵌入，透過跨模態編碼器與 MIPS 檢索文字、影像、音訊與影片，優勢是提供更豐富的跨模態證據錨定，局限是跨模態對齊融合困難、運算沉重且評估標準尚不成熟；第五，「Hybrid RAG」結合向量、稀疏與知識圖譜索引，透過並行或級聯檢索器與 RRF 重排序路由整合訊號，優勢是能平衡召回與精準度並適應多樣化資料，局限則在於多源融合與衝突解決的工程複雜度高。",
+    "where": "第 32 頁，【7.5.3. Content creation and writing assistance】所附之五大範式總比較表（Table 11），表格標題為『RAG paradigms: core ideas, retrieval mechanisms, strengths, limitations, and representative works.』。"
+  },
+  "68": {
+    "q": "為何本綜述提出將所有現代 RAG 系統解構為「索引（Index）、檢索（Retrieve）、融合（Fuse）、生成（Generate）」四個正交階段？這種分類法對理解進階範式有何意義？",
+    "a": "將 RAG 解構為「索引、檢索、融合、生成」四個正交設計軸線，為分析看似截然不同的系統提供了一套統一的詞彙與分析透鏡，揭示了所有管線背後共通的核心技術決策：文件如何切分與建立索引、採用何種嵌入模型與 ANN 或圖形結構進行檢索、檢索出的證據如何去重壓縮並融合進生成器，以及系統在實務中如何評估與監控。更重要的是，這種分類法將 Agentic RAG、Multimodal RAG、推理導向 RAG 與 Hybrid RAG 定位為「同一套四階段設計空間的高階組合（higher-order compositions）」，而非彼此孤立的零散技術趨勢——例如代理式 RAG 是在向量與圖形後端之上引入規劃與迭代控制，多模態 RAG 是將索引與檢索擴展至圖像音訊，使架構師能依據領域結構、延遲預算與合規要求，沿著四個設計軸線系統性地進行模組重組與演進。",
+    "where": "第 33 頁，【8.1. Summary of key findings】標題下的第 1 個與第 3 個段落，段落開頭分別為『In this survey, we have argued that Retrieval-Augmented Generation...』及『Building on this foundation, we positioned Agentic RAG, Multimodal...』。"
+  },
+  "69": {
+    "q": "本綜述指出了自身在研究方法與證據推論上的哪六項主要局限性（Limitations）？",
+    "a": "本綜述誠實指出了六項方法學與範圍局限：第一，「時間視窗限制」，語料庫涵蓋 2020 年至 2025 年初的 339 篇研究，因此 2025 年底的最新工具或模型變體可能未被充分納入；第二，「檢索與納入偏差」，基於 PRISMA 的學術資料庫檢索偏重英文與具備完整方法學報告的學術論文，可能低估了未正式發表的業界實務經驗，且部分企業案例依賴私有資料集而限制了外部可重現性；第三，「異質基準與指標不一致」，各論文的基礎模型、提示詞、上下文視窗與檢索參數設定不一，且多數僅報告任務層級 EM/F1 而缺乏對忠實度的直接衡量；第四，「跨範式的廣度與深度權衡」，部分新興領域（如特定領域多模態 RAG 或大規模代理編排）公開消融實驗有限，因此偏重概念與早期證據綜述；第五，「報告增益的外部效度限制」，圖形或多跳管線在特定資料集上展現的準確率提升高度依賴圖譜品質與架構覆蓋率，未必能直接遷移至結構迥異的領域；第六，「缺乏定量統合分析（Meta-analysis）」，因各研究任務、指標與超參數報告不完整，無法計算跨研究的合併效應值，所有比較均屬定性綜合分析。",
+    "where": "第 33 頁，【8.2. Limitations】標題下的第 1 個段落及六個條列項目，段落開頭為『While this survey aims to present a comprehensive view of Retrieval-...』。"
+  },
+  "70": {
+    "q": "在未來的「隱私保護與聯邦式 RAG（Privacy-preserving and federated RAG）」以及「動態持續更新知識庫」研究方向中，系統面臨哪些關鍵技術挑戰？",
+    "a": "隨著 RAG 深入個人裝置、感測器網路與敏感企業環境，未來的隱私保護與聯邦式 RAG 必須解決在不暴露原始資料的前提下進行跨孤島（cross-silo）安全檢索的難題，這包括開發能將資料保留在本地端或單一租戶內的聯邦架構、支援加密索引或次線性隱私向量搜尋（encrypted or sub-linear vector search），以及在分散式聯邦資料源進行串流更新的同時維持全局一致性與嚴格的存取控制。另一方面，針對快速變化的真實世界領域，靜態索引已不敷使用，未來「動態持續更新知識庫」必須整合線上學習（online learning）、主動學習驅動的重新索引與串流文件攝取，並建立能有效處理概念漂移（concept drift）、安全淘汰過時知識（retire stale knowledge）以及追蹤知識更新如何在檢索與生成階段傳播的推理機制。",
+    "where": "第 33 頁，【8.3. Future directions】標題下的第二與第三個條列項目（Dynamic, continually updated knowledge bases 與 Privacy-preserving and federated RAG），條目開頭分別為『Dynamic, continually updated knowledge bases: Static indexes...』及『Privacy-preserving and federated RAG: As RAG moves into...』。"
+  },
+  "71": {
+    "q": "未來的「自適應與不確定性感知檢索（Adaptive and uncertainty-aware retrieval）」以及「基於回饋的端到端學習控制（Learning-based RAG control with feedback）」將如何改變現有管線的運作模式？",
+    "a": "現有 RAG 管線多半對所有查詢無論難易皆機械式地檢索固定數量的 k 篇文件，且將查詢重寫器、檢索器、重排序器與生成器視為彼此鬆散耦合、獨立調校的模組。未來的「自適應與不確定性感知檢索」將引入不確定性閘門（uncertainty-aware gates）與查詢分類器，讓系統自主決定「是否檢索、去哪裡檢索以及檢索多少」——對於簡單的常識事實直接跳過檢索，遇到複雜推理時則升級為多跳檢索並動態調整上下文長度，甚至探索將顯式檢索與輕量持續微調或潛在激活編輯（隱性記憶）相結合的混合接地機制。同時，「基於回饋的端到端學習控制」將運用強化學習（RL）或吃角子老虎機（bandit-style）演算法，針對下游最終任務獎勵對整個「重寫器－檢索器－重排序器－生成器」鏈條進行端到端聯合最佳化，並透過人類或批判者回饋（RLHF-for-RAG）獎勵事實正確性與精準引文、懲罰幻覺，使整套管線能隨使用持續進化。",
+    "where": "第 34 頁，【8.3. Future directions】標題下的第二與第三個條列項目（Adaptive and uncertainty-aware retrieval 與 Learning-based RAG control with feedback），條目開頭分別為『Adaptive and uncertainty-aware retrieval: Current pipelines of-...』及『Learning-based RAG control with feedback: Many current sys-...』。"
+  },
+  "72": {
+    "q": "針對希望從零開始設計並部署新 RAG 系統的實務從業者，本綜述提出了哪四個循序漸進的實作步驟（Stepwise Recipe）？為何強調不可一開始就盲目投入代理式或圖形架構？",
+    "a": "本綜述為實務從業者制定了一套風險可控的四步驟演進藍圖：第一步，先建立一個「值得信賴的基礎 Vector RAG 基準」，搭配精心設計的文本切分、索引架構與能夠將檢索品質與答案忠實度分開衡量的 RAG 專屬評估套件；第二步，引入「混合檢索（稀疏＋密集）與重排序機制」，以提升系統在不同查詢類型上的強健性與首發精準度；第三步，僅在業務確實面臨多跳關聯推理、明確出處審計或高頻結構化更新需求時，才在既有向量儲存庫周圍「分層加入輕量級知識圖譜元件」（將複雜查詢路由至圖遍歷，簡單單跳查詢仍保留給預設的向量搜尋）；第四步，直到上述底層檢索與評估基礎設施完全成熟且可量化後，才進一步投資建置「代理式編排（Agentic orchestration）與多模態檢索」。這種漸進式路徑能避免在基礎檢索與評估尚未穩固前便引入高延遲、高維運複雜度的組件，確保每一步架構升級都能帶來可驗證的可靠性或合規性增益。",
+    "where": "第 34 頁，【8.4. Roadmap for research and practice】標題下的第 2、第 3、第 4 與第 5 個段落，段落開頭分別為『In the near term, the most urgent priority is to make existing...』、『In the medium term, we expect a gradual shift toward hybrid...』、『In the longer term, RAG will increasingly be embedded inside...』及『For practitioners designing new systems, this roadmap can be read...』。"
+  },
+  "73": {
+    "q": "根據 PRISMA 系統性文獻篩選流程，本研究從最初檢索到的 1,701 筆文獻紀錄中，經過哪幾個篩選階段與具體排除理由，最終保留了 339 篇核心研究納入定性綜合分析？",
+    "a": "本研究遵循 PRISMA 流程進行嚴謹的文獻篩選：在「識別階段（Identification）」，從 Scopus、IEEE Xplore、ACM Digital Library、Google Scholar 與 arXiv 等資料庫檢索到 1,521 筆紀錄，並透過前後向引文滾雪球法（snowballing）補充 180 筆，總計獲得 1,701 筆紀錄。在「初步篩選階段（Screening）」，首先移除 400 筆重複紀錄，對剩餘的 1,301 筆獨特紀錄進行標題與摘要審查，依據「明確聚焦於 RAG、具備實質技術細節、包含實證評估或系統設計」的納入標準，排除了 800 筆紀錄（其中 650 筆非聚焦於 RAG，150 筆屬於不符要求的出版類型）。在「資格審查階段（Eligibility）」，針對剩餘的 501 篇報告尋求全文，有 24 篇無法取得全文，對實際取得的 477 篇全文進行深度評估後，又排除了 138 篇（其中 90 篇僅順帶提及 RAG，48 篇缺乏檢索器/索引設計、生成器配置或資料集/指標等關鍵方法學要素），最終確定納入 339 篇高品質研究進行分析。",
+    "where": "第 5 頁，【1.3. Study identification and selection】標題下的第 1 個段落及表 2，段落開頭為『To ensure transparency and reproducibility, we employed a PRISMA-...』。"
+  },
+  "74": {
+    "q": "在 Vector RAG 索引中，純量量化（Scalar/int8 Quantization）與乘積量化（Product Quantization, PQ）等壓縮技術除了能直接降低記憶體（RAM）壓力外，還會對系統的「快取局部性（Cache Locality）」與「尾部延遲（Tail Latency）」產生什麼正面影響？",
+    "a": "圖型近似最近鄰索引（如 HNSW）因必須在記憶體中儲存大量的節點鄰接圖邊（adjacency storage），往往造成極高的 RAM 消耗。在現代生產架構中，引入純量量化（如將 32 位元浮點數壓縮為 int8 整數）或乘積量化（PQ/SQ）等記憶體節省格式，不僅能大幅壓縮向量本體的記憶體足跡、在更緊湊的硬體預算下維持可接受的召回率，更因為縮小了單個向量的資料體積，使 CPU/GPU 快取（Cache）在單次記憶體讀取中能容納更多候選向量並加速距離運算核函數，進而顯著改善系統的快取局部性（cache locality）並壓低高併發下的尾部延遲（tail latency）。",
+    "where": "第 8 頁，【3.1.1. Impact on performance】標題下的第二個條列項目（Memory footprint and compression），條目開頭為『Memory footprint and compression: Graph ANN often increases...』。"
+  },
+  "75": {
+    "q": "在大型向量索引的「建置時間、重新索引與資料更新（Build time, re-indexing, and updates）」維度上，為何頻繁的新增更新與刪除（Upserts/Deletes）會導致索引品質退化？系統如何透過「分層策略（Tiered Strategies）」維持穩定性？",
+    "a": "當語料庫規模達到十億級別時，初始索引的離線建置成本極為高昂；而在線上運行期間，頻繁執行資料插入、更新與刪除操作，會在圖型或聚類索引中累積大量邏輯刪除的「墓碑標記（tombstones）」，破壞原有的圖導航連通性或聚類邊界均衡，導致搜尋路徑變長、召回率下降並增加合併壓縮（merges/compaction）的維運開銷。為解決此問題，許多生產級向量系統採用「分層策略」：將高頻率的即時寫入先導向一個輕量、支援快速增量攝取（fast incremental ingestion）的動態層以確保新資料立即可查，同時在背景定期執行全量或分區索引重建（periodic rebuild）以清除墓碑並重新最佳化圖拓撲結構，藉此長期穩定召回率與尾部延遲。",
+    "where": "第 8 頁，【3.1.1. Impact on performance】標題下的第四個條列項目（Build time, re-indexing, and updates），條目開頭為『Build time, re-indexing, and updates: Index build cost becomes...』。"
+  },
+  "76": {
+    "q": "為何在建立向量索引之前，必須對原始語料庫執行「文本清理（Text Cleaning，包括移除標點、停用詞與修正拼字）」？這對下游 Transformer 嵌入模型與檢索精準度有何影響？",
+    "a": "有效的文本清理是構建可靠 NLP 與 RAG 管線的基石。原始文件（如解析後的 PDF 或網頁）常夾雜大量無意義的標點符號、停用詞（stop-words）、冗餘限定詞以及 OCR 或人為拼字錯誤。透過嚴格的預處理淨化語料庫、剔除雜訊並修正拼寫，能夠確保保留下來的每個 token 都具備實質的語意資訊量。經過精煉的文本隨後被切分為簡潔連貫的區塊，這不僅能讓有限的 Transformer 上下文視窗完全聚焦於核心語意，更能讓嵌入模型生成雜訊更少、語意表徵更純粹的高維度密集向量，從而在下游大規模相似度搜尋中實現更高精準度的檢索匹配。",
+    "where": "第 8 頁，【3.1.2. Importance of text cleaning】標題下的第 1 個段落，段落開頭為『Effective text cleaning forms the bedrock of a dependable NLP...』。"
+  },
+  "77": {
+    "q": "在評估與選擇向量資料庫平台時（如 Milvus、Qdrant、Weaviate、Elasticsearch、PostgreSQL pgvector、MongoDB 與 Zilliz Cloud），為何微基準測試（Micro-benchmarks）的單純 ANN 搜尋速度往往不是決定性因素？",
+    "a": "由於絕大多數主流向量資料庫底層實作的近似最近鄰（ANN）演算法家族高度相似（例如幾乎都支援 HNSW 或 IVF 變體），單純比較實驗室環境下的孤立 ANN 搜尋速度（micro-benchmarks）往往無法反映真實生產環境的成敗。在實務架構選型中，真正起決定性作用的是「部署約束與維運所有權」（例如選擇單機嵌入式函式庫、自託管分散式叢集，或是全託管無伺服器雲端服務）以及「查詢表達力（query expressiveness）」——特別是系統能否在複雜元資料過濾條件下保持穩定的高召回率，以及是否原生支援「稀疏詞彙＋密集向量」的混合檢索與水平多租戶擴展。",
+    "where": "第 9 頁至第 10 頁，【3.3. Vector database】標題下的第 1 個段落及表 3，段落開頭為『After selecting an embedding model, a Vector RAG pipeline must...』。"
+  },
+  "78": {
+    "q": "RocketQA、CoCondenser、Contriever 與 ColBERT 分別透過哪些訓練目標或表示架構，在密集檢索領域超越了早期的 DPR 模型？",
+    "a": "在密集段落檢索（DPR）之後，多項研究從訓練策略與向量粒度兩個維度大幅提升了神經檢索器的效能：第一，RocketQA 引入了更精密的「難負樣本採樣（hard negative sampling）」與跨批次資料增強技術，有效解決了雙編碼器訓練時正負樣本分佈不均的問題；第二，CoCondenser 與 Contriever 則探索了「無監督預訓練目標」（例如逆向完形填空任務 Inverse Cloze Task 與遮罩自動編碼），在進入監督式微調之前先賦予編碼器強大的語意匹配先驗能力；第三，ColBERT 突破了單一向量瓶頸，將每篇文件編碼為多個 token 層級的嵌入向量，並在查詢時採用「晚期互動（late interaction，即針對每個查詢 token 計算最大相似度後加總）」，在保持可離線索引擴展性的同時，實現了介於雙編碼器與交叉編碼器之間的細粒度排序精準度。",
+    "where": "第 12 頁至第 13 頁，【3.4.4. Transformer-based retrieval systems and LLM-based retrievers】標題下的第 2 個段落，段落開頭為『Meanwhile, a surge of research has focused on improving the retriev-...』。"
+  },
+  "79": {
+    "q": "為何在現代 RAG 管線中，系統在執行任何檢索操作之前會先進行「查詢分類（Query Classification）」？這對系統延遲與準確率有何雙重好處？",
+    "a": "由於現代大型語言模型自身已在預訓練中內化了大量的通用知識與推理能力，並非所有使用者提問都需要透過外部檢索增強。雖然 RAG 能提升特定領域或最新事實的準確性並減少幻覺，但每次查詢都執行檢索（甚至搭配重排序）會顯著拉長系統回應時間並增加運算成本，且在面對簡單常識或閒聊時，強行檢索反而可能引入無關雜訊干擾模型判斷。因此，現代管線在最前端設置查詢分類器：對於無需外部證據的查詢，直接交由 LLM 憑藉內在能力快速作答，大幅壓低整體平均延遲；僅將真正依賴外部知識庫的查詢路由至 RAG 檢索模組，實現效率與準確率的最佳化。",
+    "where": "第 13 頁，【3.5. Retrieval methods】標題下的第 2 個段落，段落開頭為『First of all, not all queries require retrieval-augmented due to the in-...』。"
+  },
+  "80": {
+    "q": "請說明「雜訊的力量（The Power of Noise）」研究、EAR（Expand-And-Re-rank）、FILCo 與 $R^2AG$ 這四種方法各自如何從訓練干擾、實體重排、句子過濾或檢索訊號注入的角度強化 RAG 系統？",
+    "a": "這四種方法從不同層面最佳化了檢索與生成的銜接：第一，「雜訊的力量（The Power of Noise）」研究發現在訓練過程中刻意加入部分不相關的雜訊文件，能訓練模型學會忽略無關干擾區塊並強化對真實證據的專注力，反而提升了整體檢索與生成表現；第二，EAR（Expand-And-Re-rank）先對查詢進行擴展重寫，接著重排序候選結果，其「實體匹配變體」更將命名實體重疊度（named-entity overlap）作為可信度訊號，進一步拉高段落精準度；第三，FILCo 學習一個句子層級過濾器，僅保留同時滿足「字串包含、詞彙重疊與條件互資訊」三項效用訊號的上下文，使生成器看到更少但含金量更高的段落；第四，$R^2AG$ 則透過將檢索器內部的檢索特徵訊號顯式餵入大型語言模型，直接彌合了檢索器與生成器之間的「語意鴻溝（semantic gap）」。",
+    "where": "第 15 頁，【3.5.4. Other methods】標題下的第 1 個段落，段落開頭為『There are some other methods which studies have used to im-...』。"
+  },
+  "81": {
+    "q": "在多文件融合（Multi-Document Fusion）領域中，FiDO 相較於原始的 Fusion-in-Decoder（FiD）做出了什麼架構改進，使其在推理速度與問答準確率上同時獲得突破？",
+    "a": "原始的 Fusion-in-Decoder（FiD）將檢索到的每篇段落分別透過編碼器獨立編碼，再將所有段落的編碼序列拼接並送入解碼器進行交叉注意力運算，雖然能處理數十篇文件並提升多文件綜合能力，但龐大的交叉注意力計算使解碼器負載沉重、推理速度較慢。而優化變體 FiDO（以及相關的 FiD-Light）透過對解碼器進行架構調整——包括修剪冗餘的注意力計算並適度擴大解碼器容量以提升推論效率——在實證基準測試中達到了比原始 FiD 快約 7 倍的推理速度，同時還進一步提升了開放領域問答的準確率，特別適合需要同時綜合大量檢索命中段落的複雜查詢場景。",
+    "where": "第 15 頁至第 16 頁，【3.6. The generation component in RAG systems】標題下的第一個條列項目（Multi-Document Fusion）及表 4，條目開頭為『Multi-Document Fusion (FiD, FiD-Light, FiDO): These methods...』。"
+  },
+  "82": {
+    "q": "「迭代式檢索－生成迴圈（Iterative Retrieve-Generate Loops，如 Inner Monologue、GenGround）」如何運作以解決多跳查詢？為何它不適用於低延遲的即時聊天機器人？",
+    "a": "迭代式檢索－生成迴圈打破了單次檢索後一次性生成答案的模式，將檢索步驟與推理生成步驟交錯進行（interleave）：模型先針對問題的第一部分（Part A）進行檢索並生成初步推論或中間答案，接著利用這個中間結果作為新的線索，觸發下一輪檢索以獲取第二部分（Part B）的證據，如此逐步沿著知識路徑推演直至得出完整解答。這種機制非常適合處理多跳推理（multi-hop reasoning）或資訊欠缺的複雜查詢，能顯著提升答案的忠實度。然而，其代價也極為明確：每一次檢索與生成的迭代都會使系統的總推論延遲成倍增加，因此它僅適用於對深度分析準確性要求極高、可容忍數秒等待的關鍵分析任務，而不適合要求毫秒級或秒級即時回應的終端使用者聊天機器人。",
+    "where": "第 15 頁至第 16 頁，【3.6. The generation component in RAG systems】標題下的第四個條列項目（Iterative Retrieve-Generate Loops）及表 4，條目開頭為『Iterative Retrieve-Generate Loops (Inner Monologue, GenGround):...』。"
+  },
+  "83": {
+    "q": "在 Graph RAG 的「上下文融合與生成（Context Fusion and Generation）」階段，系統如何透過「混合融合（Hybrid Fusion）」與「修剪與壓縮（Pruning and Compression）」來準備送入 LLM 的最終上下文？",
+    "a": "在圖形檢索取得相關子圖後，系統必須在保留推理脈絡與符合 LLM 上下文視窗限制之間取得平衡，主要透過兩個關鍵步驟完成：第一，「混合融合（Hybrid Fusion）」，前沿框架將符號化的圖形遍歷結果與向量搜尋結果進行融合，具體做法是將文本嵌入向量作為節點屬性（node properties）儲存在圖資料庫中，使系統能在單一混合查詢中同時沿著圖邊遍歷結構關係並搜尋最近鄰向量，從而將知識圖譜的可解釋性與向量搜尋的廣泛召回率完美結合；第二，「修剪與壓縮（Pruning and Compression）」，為避免龐大的子圖超出語言模型的 token 上限，系統會摺疊去除重複的三元組，並針對高度互連的資訊生成精煉摘要，最後將壓縮後的子圖或三元組清單（常附帶原始來源文本片段）格式化並餵入生成器，以產出結構嚴謹且有據可查的回應。",
+    "where": "第 16 頁至第 17 頁，【4.3. Context fusion and generation】標題下的第 1 個與第 2 個段落，段落開頭分別為『Once the relevant subgraph is retrieved, it must be prepared for the...』及『The final retrieved subgraph or set of triples often enriched with...』。"
+  },
+  "84": {
+    "q": "在圖形資料庫的三大維運層級（開發者本地引擎、自託管開源框架、企業託管平台）中，各自在迭代速度、水平擴展能力與鎖定風險上有何不同？",
+    "a": "圖形資料庫依部署與維運負擔可劃分為三個層級：第一，「開發者／本地引擎（Developer/local engines，如 TinkerGraph 等記憶體內或單節點工具）」，優勢是啟動與實驗迭代速度極快、維運開銷趨近於零，但受限於單機記憶體容量，缺乏生產級的規模擴展性、安全性與高可用性；第二，「自託管開源框架（Self-managed open-source frameworks，如 JanusGraph、Apache HugeGraph）」，提供可跨叢集擴展的分散式圖儲存與靈活的查詢堆疊（如 Gremlin/Cypher），但需要工程團隊自行組裝 ETL 文本轉圖管線、設計索引並具備深厚的分散式系統維運專業知識；第三，「企業與全託管平台（Enterprise and managed platforms，如 Amazon Neptune、Azure Cosmos DB、Stardog）」，以犧牲部分底層控制權為代價，提供開箱即用的分散式擴展、企業級安全治理與自動化圖譜建構工具（如 Bedrock GraphRAG），但可能引入供應商鎖定（vendor lock-in）或商業授權成本限制。",
+    "where": "第 17 頁，【4.3. Context fusion and generation】標題下的第 4 個段落，段落開頭為『These systems can be understood as three operational tiers:...』。"
+  },
+  "85": {
+    "q": "在多模態 RAG 的眾多應用領域中，為何「視覺問答（VQA）、醫學影像報告生成與影片理解」特別需要結合外部檢索與生成式多模態大模型？",
+    "a": "在視覺問答、醫學影像診斷報告以及長影片理解等高複雜度領域中，AI 代理必須無縫整合文字與非文字（影像、視訊幀、音訊）證據。即便是具備強大通用視覺辨識能力的多模態大型語言模型（MLLMs），其內建的參數化知識依然是靜態的，且在面對罕見病徵影像、特定機構的醫療報告規範或最新發生的影片事件時存在明顯的領域知識盲點。多模態 RAG 透過將基礎多模態 LLM 的通用感知先驗，與外部可即時更新的跨模態知識庫（如歷史醫學影像庫、專業圖解手冊與視訊時間戳片段）相結合，能在推論時動態注入針對性的視覺與文字證據，從而大幅減少跨模態幻覺並確保每項診斷或描述皆有確切影像依據。",
+    "where": "第 20 頁，【5.1. Multimodal RAG】標題下的第 2 個段落（後半段），段落開頭為『fine-tuning, leveraging its learned visual-textual knowledge to recog-...』。"
+  },
+  "86": {
+    "q": "在評價資訊檢索器（Retriever）的相關性品質時，基於二元截斷的指標（Precision@K、Recall@K）與排序感知指標（MAP、MRR、nDCG）各自衡量什麼？為何後者對大型語言模型生成至關重要？",
+    "a": "Precision@K 衡量在檢索回傳的前 K 個項目中有多少比例是真正相關的，而 Recall@K 則衡量語料庫中所有相關項目有多少比例被成功納入這前 K 個結果中；這兩者屬於二元截斷指標，僅關心相關文件是否出現在前 K 名內，卻不區分它們排在第 1 名還是第 K 名。相對地，排序感知指標（Order-aware metrics）進一步考量了命中結果的排名位置與分級相關性：平均倒數排名（MRR）聚焦於第一個相關結果出現的位置，平均精準度均值（MAP）綜合所有相關文件的排名位置，而正規化折損累計增益（nDCG）則對排在越靠前的高相關性文件給予越高權重。由於大型語言模型在處理長上下文時對位於提示詞開頭或特定位置的資訊更為敏感（且上下文視窗有限），確保最關鍵的證據排在最前列（高 MRR 與 nDCG）對提升下游生成品質至關重要。",
+    "where": "第 21 頁，【6.1.1. Retrieval relevance】標題下的第 1 個段落，段落開頭為『This dimension assesses the quality of the retrieval component. In...』。"
+  },
+  "87": {
+    "q": "知識圖譜為核心的問答基準（如 CommonsenseQA、WebQuestionsSP、MetaQA 與 FactKG）如何測試 RAG 系統的結構化關係推理與事實驗證能力？",
+    "a": "這類基準專注於評估系統利用結構化知識庫（如 ConceptNet、Freebase 或領域知識圖譜）進行關係推理的能力：CommonsenseQA 提出需要常識推理的問題，系統若能從 ConceptNet 等常識知識圖譜中檢索關聯概念便能大幅提升表現；WebQuestionsSP（基於 Freebase）與 MetaQA（基於電影知識圖譜，分為 1/2/3 跳測試集）要求系統透過圖遍歷或 SPARQL 查詢找出正確的目標實體，並以準確率或 Hits@1（正確實體是否排在第一位）進行評估；而圖形事實驗證基準 FactKG（包含超過 15 萬筆三元組）則更進一步，要求模型透過在知識圖譜中探索多跳路徑來驗證給定陳述的真偽，不僅輸出真假標籤，還必須提供支持判斷的圖證據路徑，同時考核標籤準確率與檢索路徑的正確性。",
+    "where": "第 22 頁至第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第四個條列項目（Knowledge-Graph-centric QA）及表 6，條目開頭為『Knowledge-Graph-centric QA: Some tasks focus on structured...』。"
+  },
+  "88": {
+    "q": "TruthfulQA 與 LongFact（搭配 SAFE 評估器）這兩個基準各自從什麼角度檢測 RAG 系統在減少幻覺與維持長篇事實忠實度上的表現？",
+    "a": "TruthfulQA（包含 817 個橫跨 38 個類別的問題）專門測試模型在面對人類常見誤解、謠言或誘導性問題時，是否能抵制模仿常見錯誤陳述的傾向，轉而憑藉檢索到的真實證據給出客觀真實的回答，其指標「真實準確率（truthful accuracy）」直接衡量檢索對遏止模仿性幻覺的貢獻。相對地，LongFact 搭配 SAFE（Search-Augmented Factuality Evaluator）評估器則專注於「長篇生成問答（LongForm-QA）」的事實性：在面對需要數百字詳細解答的開放式提問時，SAFE 會自動將長篇回答拆解為獨立的事實陳述並逐一核對證據，計算長篇回答中事實陳述的精準度（precision）與召回率（recall），藉此驗證 RAG 系統能否為長篇複雜論述提供全面且無虛構的證據支撐。",
+    "where": "第 23 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第二個條列項目（Factuality and Hallucination Benchmarks）及表 6，條目開頭為『Factuality and Hallucination Benchmarks: To gauge how...』。"
+  },
+  "89": {
+    "q": "多模態 RAG 基準（如 WebQA、ScienceQA、MMMU 與 M2RAG）分別設計了哪些跨模態任務來考驗系統結合文字與視覺證據的推理能力？",
+    "a": "多模態 RAG 基準旨在驗證當知識不僅限於純文字時，檢索增強架構的有效性：WebQA 設計了開放領域的圖文混合多跳問答，模型必須同時從維基百科段落與圖片說明中檢索跨模態證據並精確引用來源；ScienceQA（包含 2.1 萬道科學選擇題，其中半數附帶圖片）結合講座與解析，測試系統檢索科學事實與圖表進行多模態思維鏈推理的能力；MMMU（涵蓋 6 大學科的 1.15 萬道大學程度題目）則對系統在專業學科圖表上的專家級感知與知識檢索提出高難度挑戰；而 M2RAG（Multimodal RAG）進一步將評估標準化為圖片說明生成、問答、事實驗證與重排序四大跨模態任務，全面檢驗系統利用檢索到的圖文上下文進行接地生成的能力。",
+    "where": "第 23 頁至第 24 頁，【6.2. Benchmarks and datasets for RAG evaluation】標題下的第三個條列項目（Multimodal RAG）及表 6，條目開頭為『Multimodal RAG: A newer class of benchmarks evaluates...』。"
+  },
+  "90": {
+    "q": "除了 RAGAS 與 LLM-as-a-Judge 之外，研究社群還開發了哪些輔助評估工具（如二次問答歸因檢查、多跳覆蓋檢查與語意學習指標 BLEURT）來彌補傳統指標的不足？",
+    "a": "為更全面地審計 RAG 輸出的可信度，研究社群開發了多樣化的輔助評估工具：第一，在語意層面，除了利用上下文嵌入計算餘弦相似度的 BERTScore 外，還引入了經過監督式學習訓練的評估指標 BLEURT，能更細膩地捕捉生成文本與參考答案在語意忠實度上的微小差異，使其評分更貼近人類判斷；第二，在歸因驗證層面，部分管線採用「二次自動化問答檢查（secondary QA step）」，將 RAG 生成的答案與檢索文件交給一個獨立的問答模型，詢問該答案是否確實能從檢索文件中推導出來，藉此自動化驗證來源歸因；第三，針對多跳推理場景，專屬檢查工具會逐一核對多步驟問題的每一個子問題是否皆已在最終回答中獲得妥善回應，確保系統在推理過程中沒有遺漏任何關鍵跳躍（missing hops）。",
+    "where": "第 26 頁，【6.3. Specialized evaluation tools and frameworks】標題下的第一與第三個條列項目（BERTScore and Similar Metrics 與 Other Tools），條目開頭分別為『BERTScore and Similar Metrics: As mentioned, BERTScore is of-...』及『Other Tools: There are also evaluation frameworks that com-...』。"
+  },
+  "91": {
+    "q": "在將 Graph RAG 與非圖形 RAG（如純 Vector RAG）進行對比評估時，為何必須根據任務目標謹慎選擇評估指標？兩者在「細節文字匹配」與「關聯廣度推理」上各有何優勢？",
+    "a": "由於 Graph RAG 的設計初衷是為了解決純向量 RAG 在關係推理與跨文件整合上的弱點，直接對比評估兩者時，評估指標的選擇會直接決定哪個系統看起來更優異。研究觀察顯示，若任務需要高度細微的局部文字匹配或逐字細節重現，純向量 RAG 往往表現更佳，因此若單純使用強調字面重疊的 ROUGE 指標進行評估，向量系統通常會佔據優勢；相反地，若任務涉及跨越多個實體的複雜關係推理，或是由人類評估者判斷哪個回答涵蓋了更廣泛、更全面的資訊面向（breadth of information），Graph RAG 則展現出壓倒性的優勢（例如在金融、醫療與法律多跳問題上，引入知識圖譜可使正確答案比例提升約 30%）。因此，評估指標必須緊密對齊具體任務的核心需求，切忌盲目套用單一指標。",
+    "where": "第 27 頁至第 28 頁，【6.5. Specific graph RAG evaluation considerations】標題下的第二與第五個條列項目（Reasoning and Answer Correctness on Multi-hop QA 與 Comparative Evaluation against Non-Graph RAG），條目開頭分別為『Reasoning and Answer Correctness on Multi-hop QA:...』及『Comparative Evaluation against Non-Graph RAG: Because...』。"
+  },
+  "92": {
+    "q": "在企業生產環境部署 RAG 系統時，為何必須建立「不可變的全管線日誌記錄（Immutable Logging）」與「可驗證的區塊 ID 歸因（Chunk-ID Attribution）」？",
+    "a": "由於 RAG 系統將知識檢索與文本生成分離為兩個獨立階段，這為企業合規審計、責任歸屬與安全事件調查帶來了獨特挑戰。僅靠在提示詞中口頭要求模型附上引文並不可靠，生成階段必須透過技術約束（如引文感知解碼或事後驗證機制）將答案中的每一項事實陳述精確綁定至特定的「檢索區塊 ID（chunk IDs）」，實現可程式化驗證的歸因。同時，生產級部署必須實施不可變的全管線日誌記錄，完整保存每一次互動的「使用者原始查詢」、「實際檢索到的文件 ID（而不僅僅是文字片段）」以及「最終生成的回應內容」；一旦發生資料外洩、幻覺誤導或法規稽核，稽核人員便能藉此精確重現當時的證據鏈並追查問題根源。",
+    "where": "第 30 頁，【7.4. Ethical and safety challenges in RAG systems】標題下的第三個條列項目（Transparency, Misuse, and Provenance）中的 Attribution 與 Auditing 細項，條目開頭為『Transparency, Misuse, and Provenance: The separation of re-...』。"
+  },
+  "93": {
+    "q": "在電子商務與企業軟體分析領域中，RAG 技術如何解決「自然語言轉 SQL（NL2SQL）」與「自動化產業分類（NAICS）」的實務痛點？",
+    "a": "在企業軟體與數據分析領域，RAG 透過將檢索動態引入結構化查詢與分類流程，解決了兩大長期痛點：第一，在「自然語言轉 SQL 查詢生成（NL2SQL）」中，非技術人員在查詢大型企業資料庫時往往面臨不知該選取哪幾張資料表的困境，且直接將數百張資料表的結構（schema）全數塞入 LLM 提示詞會超出長度限制並降低準確率；系統透過嵌入資料表結構並利用 RAG 僅檢索與當前問題最相關的表結構，顯著提升了 SQL 生成的準確率與查詢速度。第二，在「自動化產業分類」中，企業常受困於內部自建分類法不一致且無法審計的問題；透過建置檢索標準化北美產業分類系統（NAICS）代碼的 RAG 管線，並結合超參數調校與輸出驗證護欄，系統能根據企業業務描述自動匹配並輸出合規、可審計的標準分類代碼。",
+    "where": "第 31 頁，【7.5.1. Customer support and conversational QA】所附之真實世界產業應用總表（Table 10）中的 Enterprise Software & Data Analytics 類別，條目開頭為『Enterprise Software & Data Analytics | Natural Language to SQL Query Generation...』。"
+  },
+  "94": {
+    "q": "在內容創作與學術寫作輔助場景中，RAG 系統如何平衡生成的「事實密度（Factual Density）」與「創作自由度（Creativity）」，並為作者帶來哪些實質效益？",
+    "a": "在新聞報導、技術文件與學術寫作場景中，寫作輔助 RAG 系統將使用者的文章大綱或查詢進行向量嵌入，從經過策展的學術文獻或新聞語料庫中檢索相關段落並餵入生成器，使產出的草稿嚴格錨定於可驗證的事實。對照實驗與使用者研究顯示，這類檢索接地寫作工具（如 Academic-RAG 助理）在每項生成論點旁直接呈現引文，讓作者能在寫作現場即時核實資訊，不僅大幅降低了封閉式生成常見的幻覺率、大幅縮短文獻檢索時間，也顯著提升了寫作者對事實支撐的滿意度。此外，在創意寫作中，RAG 能將真實歷史事件、文化背景或科學細節自然編織進敘事中；而前沿研究更進一步探索可控式與基於強化學習的 RAG 框架，讓作者能依據寫作階段動態調節「創作發散度」與「事實嚴謹度」之間的平衡。",
+    "where": "第 32 頁，【7.5.3. Content creation and writing assistance】標題下的第 1 個段落，段落開頭為『Retrieval-augmented generation (RAG) is increasingly woven into...』。"
+  },
+  "95": {
+    "q": "總結而言，在真實世界大規模部署 RAG 系統時，必須同時克服哪四大核心工程與治理挑戰？",
+    "a": "將 RAG 從實驗室原型推向大規模生產環境，必須正面迎戰四大相互交織的實務挑戰：第一，「延遲與運算複雜度」，雙階段先檢索後生成管線使每次請求的運算量倍增，大規模向量搜尋易成為效能瓶頸，而離線建置與刷新索引的算力與儲存成本高昂；第二，「知識即時性（Knowledge Freshness）」，若外部語料庫未能持續進行高成本的重新嵌入與索引更新，系統仍會輸出過時答案；第三，「資料治理與隱私安全」，企業部署必須建立嚴格的 PII 過濾、靜態加密與基於角色的存取控制（RBAC），防止敏感機密透過向量檢索意外洩露；第四，「殘餘幻覺與偏見放大」，即便導入檢索，一旦發生檢索漏失，LLM 仍會退回依賴參數記憶產生幻覺，且來源文件中的社會偏見可能在生成過程中被進一步放大，構成嚴重的倫理與可靠性風險。",
+    "where": "第 32 頁，【7.5.5. Challenges and limitations in practical deployment】標題下的第 1 個段落，段落開頭為『Real-world RAG implementation faces significant practical hurdles...』。"
+  },
+  "96": {
+    "q": "未來在「可信賴與受治理的 RAG（Trustworthy and governed RAG）」研究方向中，系統應如何從單純的「可審計（Auditable）」進化為真正的「可解釋與透明（Interpretable and Transparent）」？",
+    "a": "現有的 RAG 系統雖然能透過顯示檢索來源實現初步的「可審計性」，但使用者往往仍不理解系統為何抓取了特定段落以及這些段落如何影響最終措辭。未來的可信賴 RAG 必須邁向更深層的「可解釋性與透明度」：在檢索層面，需要開發視覺化嵌入鄰域（embedding neighbourhoods）或語意對齊路徑的工具，清楚解釋為何特定文件被判定為相關；在生成層面，需精確揭示檢索證據對最終生成機率的因果貢獻；在公平性層面，必須針對外部語料庫中的偏見建立形式化分析框架，特別是研究多跳推理過程中偏見的「複合放大效應（multi-hop compounding effects）」並透過偏見感知檢索加以遏止；在安全層面，則需結合加密檢索與可驗證的對抗性外洩防護，確保每項生成主張皆能精確溯源至動態演進的知識庫。",
+    "where": "第 33 頁，【8.3. Future directions】標題下的第一個條列項目（Trustworthy and governed RAG），條目開頭為『Trustworthy and governed RAG: Future systems must move...』。"
+  },
+  "97": {
+    "q": "未來在「延遲、規模與成本感知架構（Latency-, scale-, and cost-aware architectures）」中，為何需要開發「顯式的品質－延遲控制器（Explicit Quality-Latency Controllers）」？",
+    "a": "生產環境中的 RAG 系統必須在海量語料庫上嚴格遵守回應時間的服務水準目標（SLO），同時控制雲端算力與記憶體成本。單純依賴近似最近鄰演算法或硬體加速已不足以應對動態變化的線上負載與不同難度的查詢。因此，未來系統亟需引入「顯式的品質－延遲控制器」：這類控制器能根據當前的回應時間預算（response-time budgets）與查詢複雜度，在推論時動態權衡「檢索深度（如搜尋廣度與召回數量）」、「重排序器的模型複雜度」以及「生成器的解碼與自我反思步數」，並結合自適應併發管理、智慧索引分區策略與多層級快取，從系統整體層面實現延遲、吞吐量與回答準確率的聯合最佳化。",
+    "where": "第 33 頁至第 34 頁，【8.3. Future directions】標題下的第四個條列項目（Latency-, scale-, and cost-aware architectures），條目開頭為『Latency-, scale-, and cost-aware architectures: Production RAG...』。"
+  },
+  "98": {
+    "q": "未來在「多模態與時空 RAG（Multimodal and spatio-temporal RAG）」領域中，當資料擴展至感測器日誌、時間序列與地理空間儲存庫時，會引發哪些新的研究難題？",
+    "a": "目前的多模態 RAG 仍處於初期階段且多集中於「文字－影像」配對；未來系統將進一步從音訊、視訊、時間序列數據（time-series）、物聯網感測器日誌以及地理空間儲存庫（geospatial stores）中檢索資訊，並將這些高度異質的訊號融合成連貫的自然語言回答。這項演進引發了三大前沿研究難題：第一，如何針對連續變化的時間序列與空間座標設計高效的「跨模態索引與對齊機制」；第二，如何將結構化的「時空知識圖譜（spatio-temporal graphs）」與密集向量檢索緊密結合，以支援涉及時間先後順序與空間拓撲關係的複雜推理；第三，如何建立全新的評估標準，精準衡量當生成答案依賴視覺畫面或動態時間序列證據時的「跨模態接地性（groundedness）」。",
+    "where": "第 34 頁，【8.3. Future directions】標題下的第四個條列項目（Multimodal and spatio-temporal RAG），條目開頭為『Multimodal and spatio-temporal RAG: Multimodal RAG remains...』。"
+  },
+  "99": {
+    "q": "未來在「圖形增強與混合推理（Graph-enhanced and hybrid reasoning）」以及「代理式與多代理 RAG（Agentic and multi-agent RAG）」領域中，各自面臨哪些核心開放問題？",
+    "a": "由於純向量檢索擅長高召回與低延遲吞吐，而圖形遍歷擅長可解釋的多跳推理，兩者皆無法單獨滿足所有需求。未來的「圖形增強與混合推理」將探索更緊密的混合架構（如將子圖檢索與向量搜尋深度融合），其核心開放問題包括：如何在大規模場景下自動化建構與低成本維護知識圖譜、如何設計智慧路由策略以精準判斷何時該走向量、圖形或混合路徑，以及當向量檢索結果與圖形推理路徑出現矛盾時如何自動進行「衝突證據消解（resolve conflicting evidence）」。另一方面，「代理式與多代理 RAG」透過具備共享記憶體的規劃器將複雜任務拆解為子查詢並協調多個專業檢索工具，其核心開放問題則在於：如何設計強健的規劃策略、如何防止單一步驟的檢索錯誤在多步代理執行鏈中產生「級聯放大效應（cascading errors）」，以及如何建立能同時衡量工具使用效率與最終答案可靠性的綜合評估體系。",
+    "where": "第 34 頁，【8.3. Future directions】標題下的第五與第六個條列項目（Graph-enhanced and hybrid reasoning 與 Agentic and multi-agent RAG），條目開頭分別為『Graph-enhanced and hybrid reasoning: Our comparison of...』及『Agentic and multi-agent RAG: Finally, Agentic RAG and multi-...』。"
+  },
+  "100": {
+    "q": "在中期的 RAG 架構演進路線圖中，為何建議企業採取「在既有向量儲存庫周圍分層疊加輕量級知識圖譜」的務實策略，而非直接全面汰換現有向量系統？",
+    "a": "在中期演進階段，當業務對多跳推理、出處溯源與穩定知識更新的需求逐漸超越純粹的吞吐量需求時，直接全面汰換既有向量資料庫不僅工程風險極高，且會在簡單單跳查詢上造成不必要的延遲與成本浪費。因此，最務實的架構演進路徑是在現有向量儲存庫周圍疊加一層結構化的圖形或表格索引：先將業務中最關鍵的核心實體與關係編碼為輕量級知識圖譜，在查詢入口設置路由機制，僅將具備複雜關係結構的查詢導向圖形遍歷，而將絕大多數簡單的單跳事實查詢保留給預設的高速向量搜尋。這種分階段漸進式採用（staged adoption）不僅大幅降低了系統遷移風險，更能讓團隊在真實生產負載下進行嚴謹的對照評估，精準驗證圖形元件在何種場景下能實質提升系統的可靠性、可解釋性或法規合規性。",
+    "where": "第 34 頁，【8.4. Roadmap for research and practice】標題下的第 3 個段落，段落開頭為『In the medium term, we expect a gradual shift toward hybrid...』。"
+  }
 }

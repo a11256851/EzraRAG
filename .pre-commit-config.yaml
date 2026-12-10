@@ -22,6 +22,7 @@ repos:
     rev: v4.0.0-alpha.8
     hooks:
       - id: prettier
+        language_version: "22.14.0"
         # 包含 react, typescript 和 markdown 檔案
         types_or: [javascript, tsx, ts, markdown, css, json]
         additional_dependencies:

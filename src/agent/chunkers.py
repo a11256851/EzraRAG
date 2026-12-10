@@ -1,6 +1,6 @@
-from abc import ABC, abstractmethod
 import json
 import re
+from abc import ABC, abstractmethod
 from typing import Dict, List, Tuple
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -53,6 +53,8 @@ class ChunkingStrategy(ABC):
     @abstractmethod
     def chunk(self, text: str) -> Tuple[Dict, List[Dict]]:
         pass
+
+
 class Plain_text_chunker(ChunkingStrategy):
     def __init__(self):
         self.text_splitter = RecursiveCharacterTextSplitter(
@@ -146,65 +148,8 @@ class Plain_text_chunker(ChunkingStrategy):
                 part_idx += 1
 
         return metadata, chunks
-"""
-class Plain_text_chunker(ChunkingStrategy):
 
-    def __init__(self):
-        self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=800,
-            chunk_overlap=100,
-            separators=["\n\n", "\n", "。", "，", " ", ""],
-        )
 
-    def chunk(self, text: str, filename: str = "Unknown") -> Tuple[Dict, List[Dict]]:
-        metadata = {"title": filename}
-        chunks = []
-
-        if not text or not text.strip():
-            print(f"[Warning] File {filename} is empty.")
-            return metadata, chunks
-
-        # 1. 先以 PAGE_VISUAL_META 為邊界拆分，保留捕獲組以便提取每段所屬的雙圖路徑
-        split_pattern = re.compile(r"(<!--\s*PAGE_VISUAL_META:\s*\{.*?\}\s*-->)")
-        segments = split_pattern.split(text)
-
-        # 建立 (區塊純文字, 繼承的 visual_meta) 清單
-        inherited_blocks: List[Tuple[str, Dict[str, str]]] = []
-        current_meta = {"pages": "", "full_images": "", "crop_images": ""}
-
-        for seg in segments:
-            if not seg or not seg.strip():
-                continue
-
-            if VISUAL_META_PATTERN.match(seg.strip()):
-                # 更新當前區段所屬的圖片 metadata
-                _, current_meta = extract_and_clean_visual_meta(seg)
-            else:
-                # 清除殘留的 tmp 圖片連結，並與當前 visual_meta 綁定
-                clean_seg = TMP_IMG_LINK_PATTERN.sub("", seg)
-                clean_seg = re.sub(r"\n{3,}", "\n\n", clean_seg).strip()
-                if clean_seg:
-                    inherited_blocks.append((clean_seg, dict(current_meta)))
-
-        # 2. 對每個區塊進行細粒度切分，所有子 Chunk 皆繼承該區塊的 visual_meta
-        part_idx = 1
-        for block_text, block_meta in inherited_blocks:
-            sub_docs = self.text_splitter.split_text(block_text)
-            for doc in sub_docs:
-                doc = doc.strip()
-                if not doc:
-                    continue
-                chunks.append(
-                    {
-                        "article": f"{filename} _ Part {part_idx}",
-                        "content": doc,
-                        **block_meta,
-                    }
-                )
-                part_idx += 1
-
-        return metadata, chunks
-"""
 class School_rules_chunker(ChunkingStrategy):
     def chunk(self, text: str) -> Tuple[Dict, List[Dict]]:
         metadata = {}

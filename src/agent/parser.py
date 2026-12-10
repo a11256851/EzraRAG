@@ -1,14 +1,15 @@
 import base64
 import hashlib
-from io import BytesIO
 import json
-from pathlib import Path
 import re
 import traceback
+import uuid
+from io import BytesIO
+from pathlib import Path
 from typing import Dict, List
 from urllib.parse import unquote
-import uuid
 
+import fitz  # PyMuPDF
 from docling.datamodel.base_models import DocumentStream, InputFormat
 from docling.datamodel.pipeline_options import (
     EasyOcrOptions,
@@ -17,7 +18,6 @@ from docling.datamodel.pipeline_options import (
 )
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling_core.types.doc import ImageRef, ImageRefMode, PictureItem, TableItem
-import fitz  # PyMuPDF
 
 from .basic_agent import LangChainAgentManager
 
@@ -91,7 +91,11 @@ class Parser:
                 for item in page.get_xobjects():
                     xref, name = item[0], item[1]
                     if any(k in name.lower() for k in ["watermark", "wm", "bg"]):
-                        page.delete_image(xref) if hasattr(page, "delete_image") else None
+                        (
+                            page.delete_image(xref)
+                            if hasattr(page, "delete_image")
+                            else None
+                        )
 
             text_dict = page.get_text("dict")
             watermark_found = False
@@ -441,9 +445,7 @@ class Parser:
                     png_bytes = _save_visual_pair(
                         page_no, page, clip_rect, "Vector-in-Table"
                     )
-                    flow_img_name = (
-                        f"table_flow_p{page_no:03d}_{page_crop_counter[page_no]:02d}.png"
-                    )
+                    flow_img_name = f"table_flow_p{page_no:03d}_{page_crop_counter[page_no]:02d}.png"
                     (imgs_dir / flow_img_name).write_bytes(png_bytes)
 
                     if tbl_match:
@@ -557,7 +559,9 @@ class Parser:
             actual_img_path = (imgs_dir / img_filename).resolve()
 
             if not actual_img_path.exists():
-                raise FileNotFoundError(f"在 imgs 資料夾中找不到圖片：{actual_img_path}")
+                raise FileNotFoundError(
+                    f"在 imgs 資料夾中找不到圖片：{actual_img_path}"
+                )
 
             img_b64 = base64.b64encode(actual_img_path.read_bytes()).decode("utf-8")
             img_data_url = f"data:image/png;base64,{img_b64}"

@@ -82,7 +82,9 @@ class Exp1(Experiment):
 
                 if chunks and idx < len(chunks):
                     # 抓取 Markdown 標題 (# ...) 或 【...】 標題
-                    headings = re.findall(r"(?:^#+\s*(.+)$|【([^】]+)】)", chunks[idx], re.MULTILINE)
+                    headings = re.findall(
+                        r"(?:^#+\s*(.+)$|【([^】]+)】)", chunks[idx], re.MULTILINE
+                    )
                     for h1, h2 in headings:
                         title = (h1 or h2).strip()
                         if title:
@@ -104,7 +106,9 @@ class Exp1(Experiment):
             for idx, meta in enumerate(sources):
                 if not isinstance(meta, dict) or not meta.get("full_images"):
                     continue
-                pages = [p.strip() for p in meta.get("pages", "").split("|") if p.strip()]
+                pages = [
+                    p.strip() for p in meta.get("pages", "").split("|") if p.strip()
+                ]
                 w = weights[idx] if idx < len(weights) else 1
                 for p in pages:
                     page_scores[p] = page_scores.get(p, 0) + w
@@ -120,16 +124,28 @@ class Exp1(Experiment):
         for meta in sources:
             if not isinstance(meta, dict):
                 continue
-            pages_in_meta = [p.strip() for p in meta.get("pages", "").split("|") if p.strip()]
+            pages_in_meta = [
+                p.strip() for p in meta.get("pages", "").split("|") if p.strip()
+            ]
             if target_page not in pages_in_meta:
                 continue
 
             for p in meta.get("full_images", "").split("|"):
-                if p and Path(p).exists() and p not in selected_full and len(selected_full) < max_full:
+                if (
+                    p
+                    and Path(p).exists()
+                    and p not in selected_full
+                    and len(selected_full) < max_full
+                ):
                     selected_full.append(p)
 
             for p in meta.get("crop_images", "").split("|"):
-                if p and Path(p).exists() and p not in selected_crops and len(selected_crops) < max_crops:
+                if (
+                    p
+                    and Path(p).exists()
+                    and p not in selected_crops
+                    and len(selected_crops) < max_crops
+                ):
                     selected_crops.append(p)
 
         return selected_full, selected_crops
@@ -157,7 +173,7 @@ class Exp1(Experiment):
                     src = []
 
                 # 檢查檢索來源是否命中流程圖雙圖
-                #full_imgs, crop_imgs = self._extract_visual_paths(src)
+                # full_imgs, crop_imgs = self._extract_visual_paths(src)
                 full_imgs, crop_imgs = self._extract_visual_paths(
                     src, chunks=relevant_chunks, question=question
                 )

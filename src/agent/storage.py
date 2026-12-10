@@ -1,15 +1,15 @@
-from pathlib import Path
 import pickle
 import shutil
-from typing import Any, Dict, List, Optional, Tuple
 import uuid
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 import chromadb
-from chromadb import Documents, EmbeddingFunction, Embeddings
 import jieba
+import torch
+from chromadb import Documents, EmbeddingFunction, Embeddings
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
-import torch
 
 from .parser import PAGE_IMAGES_DIR, get_page_image_dir
 
@@ -186,9 +186,7 @@ class SparseManager:
                     self._chunks = pickle.load(f)
 
                 meta_file = (
-                    METADATA_PATH
-                    if METADATA_PATH.exists()
-                    else LEGACY_METADATA_PATH
+                    METADATA_PATH if METADATA_PATH.exists() else LEGACY_METADATA_PATH
                 )
                 if meta_file.exists():
                     with open(meta_file, "rb") as f:
@@ -199,8 +197,7 @@ class SparseManager:
                         f"[SparseDB] Repairing metadata alignment ({len(self._metadatas)} -> {len(self._chunks)} chunks)..."
                     )
                     self._metadatas = [
-                        {"source": "unknown", "article": ""}
-                        for _ in self._chunks
+                        {"source": "unknown", "article": ""} for _ in self._chunks
                     ]
                     with open(METADATA_PATH, "wb") as f:
                         pickle.dump(self._metadatas, f)
@@ -267,9 +264,7 @@ class SparseManager:
                 self._metadatas = kept_metadatas
                 self._rebuild_and_persist()
 
-            print(
-                f"[SparseDB] Deleted {deleted_count} chunk(s) for source '{source}'."
-            )
+            print(f"[SparseDB] Deleted {deleted_count} chunk(s) for source '{source}'.")
             return deleted_count
         except Exception as e:
             print(f"[Error][SparseDB] Failed to delete source '{source}': {e}")
@@ -354,9 +349,7 @@ class RetrievalManager:
         source_map = {}
 
         for chunks, sources in ranked_lists:
-            for rank, (doc_content, source) in enumerate(
-                zip(chunks, sources), start=1
-            ):
+            for rank, (doc_content, source) in enumerate(zip(chunks, sources), start=1):
                 if doc_content not in scores:
                     scores[doc_content] = 0.0
                     source_map[doc_content] = source
