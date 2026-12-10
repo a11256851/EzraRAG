@@ -186,14 +186,17 @@ async def get_web_ui():
     return FileResponse("pages/index.html")
 
 
+"""保留功能，但暫時不使用"""
+
+
 @app.get("/editor")
 async def get_editor_ui():
-    return FileResponse("pages/file_management.html")
+    return FileResponse("pages/editor.html")
 
 
-@app.get("/File_Management")
+@app.get("/file_Management")
 async def get_file_management_ui():
-    return FileResponse("pages/File_Management.html")
+    return FileResponse("pages/file_Management.html")
 
 
 @app.post("/api/store")

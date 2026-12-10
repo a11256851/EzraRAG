@@ -481,7 +481,9 @@ class ServerControlWindow(QMainWindow):
         self.open_editor_btn.setObjectName("LinkBtn")
         self.open_editor_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.open_editor_btn.setEnabled(False)
-        self.open_editor_btn.clicked.connect(lambda: self._open_browser("/editor"))
+        self.open_editor_btn.clicked.connect(
+            lambda: self._open_browser("/file_Management")
+        )
 
         control_layout.addWidget(self.start_btn)
         control_layout.addWidget(self.stop_btn)
