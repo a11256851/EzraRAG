@@ -105,7 +105,7 @@ In the control panel, choose **啟動伺服器** to start the backend, then use 
 
 ```powershell
 uv sync --dev
-uv run pyinstaller --noconfirm --onefile --windowed --name "Ezra_Server_Launcher" --distpath "." server_gui.py
+uv run --no-project --with PyQt6 --with pyinstaller pyinstaller ` --noconfirm --onefile --windowed --distpath "." --name "EzraLauncher" server_gui.py
 ```
 
 The build replaces `Ezra_Server_Launcher.exe` in the project root. PyInstaller builds for the operating system on which it runs, so create the Windows executable on Windows. After confirming the build succeeded, remove its temporary build folders and generated spec files with:

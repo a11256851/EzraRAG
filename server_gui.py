@@ -1,5 +1,6 @@
 import ipaddress
 import json
+import os
 import platform
 import re
 import shutil
@@ -34,6 +35,34 @@ DEFAULT_CONFIG = {
     "server_ips": ["127.0.0.1"],
     "server_port": 9000,
 }
+# 取得安裝根目錄（相容開發環境與 PyInstaller 打包後的路徑）
+if getattr(sys, "frozen", False):
+    ROOT_DIR = Path(sys.executable).resolve().parent.parent
+else:
+    ROOT_DIR = Path(__file__).resolve().parent
+
+APP_DIR = ROOT_DIR / "app"
+UV_EXE = ROOT_DIR / "bin" / "uv.exe"
+VENV_PYTHON = APP_DIR / ".venv" / "Scripts" / "python.exe"
+
+
+def start_backend():
+    # 使用 --no-sync 避免每次啟動都聯網檢查，直接用建好的 .venv 啟動
+    # 並設定 CREATE_NO_WINDOW 隱藏後端黑框，將輸出導向 GUI 的 Log 視窗
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"  # 強制 Windows 下使用 UTF-8，避免中文路徑或 log 編碼炸裂
+
+    process = subprocess.Popen(
+        [str(VENV_PYTHON), "main.py"],
+        cwd=str(APP_DIR),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+    )
+    return process
 
 
 def load_app_config(config_path: Path) -> dict:
