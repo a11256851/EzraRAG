@@ -99,6 +99,19 @@ uv run python server_gui.py
 
 In the control panel, choose **啟動伺服器** to start the backend, then use **開啟問答網頁** or **開啟文件管理** to open the corresponding pages. The panel can query installed Ollama models with `ollama list`. After changing settings while the server is running, restart the server to apply them.
 
+### Windows Executable Launcher
+
+`Ezra_Server_Launcher.exe` is the Windows desktop launcher packaged from `server_gui.py` with PyInstaller. It provides the same control-panel functions as running `uv run python server_gui.py`. To build the executable from the repository root on Windows:
+
+```shell
+uv sync --dev
+uv run pyinstaller --noconfirm --clean --onefile --windowed --name Ezra_Server_Launcher server_gui.py
+```
+
+The output is `dist\Ezra_Server_Launcher.exe`. PyInstaller builds for the operating system on which it runs, so create the Windows executable on Windows.
+
+The executable is a launcher, not a fully self-contained copy of the Ezra backend. Keep it alongside the project files, including `main.py`, `src/`, and `pages/`. To start the backend, the launcher looks for the project `.venv\Scripts\python.exe` first, then `uv` on `PATH`; if neither is available, it cannot start the server. Ollama must also be installed and available for model inference. The launcher reads and writes `config.json` in the same folder as the executable.
+
 The default server address is `http://127.0.0.1:9000`. The control panel saves settings to the project-root `config.json`:
 
 ```json
@@ -127,8 +140,7 @@ The server provides these pages:
 | Path | Purpose |
 | --- | --- |
 | `/` | Document question-answering page |
-| `/editor` | Document management page |
-| `/File_Management` | Alternate document management page |
+| `/File_Management` | document management page |
 
 The main API endpoints are:
 
