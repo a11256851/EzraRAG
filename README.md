@@ -110,7 +110,15 @@ uv run pyinstaller --noconfirm --clean --onefile --windowed --name Ezra_Server_L
 
 The output is `dist\Ezra_Server_Launcher.exe`. PyInstaller builds for the operating system on which it runs, so create the Windows executable on Windows.
 
-The executable is a launcher, not a fully self-contained copy of the Ezra backend. Keep it alongside the project files, including `main.py`, `src/`, and `pages/`. To start the backend, the launcher looks for the project `.venv\Scripts\python.exe` first, then `uv` on `PATH`; if neither is available, it cannot start the server. Ollama must also be installed and available for model inference. The launcher reads and writes `config.json` in the same folder as the executable.
+To update the launcher in the project root after changing `server_gui.py`, first close the running launcher, then run the build commands above. Copy the newly built executable over the existing one:
+
+```powershell
+Copy-Item -Path .\dist\Ezra_Server_Launcher.exe -Destination .\Ezra_Server_Launcher.exe -Force
+```
+
+The root-level `Ezra_Server_Launcher.exe` is the updated launcher to distribute or run.
+
+The launcher does not bundle the Ezra backend or its Python environment. Place `Ezra_Server_Launcher.exe` in the project root, alongside `main.py`, `src/`, and `pages/`. It starts the backend with `.venv\Scripts\python.exe` when available, or with `uv` from `PATH`; if neither is available, the server cannot be started. Ollama must be installed and running for model inference. The launcher reads and saves its settings in the `config.json` beside the executable.
 
 The default server address is `http://127.0.0.1:9000`. The control panel saves settings to the project-root `config.json`:
 
