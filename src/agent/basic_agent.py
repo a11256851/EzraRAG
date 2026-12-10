@@ -14,6 +14,21 @@ from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
 
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+CONFIG_PATH = ROOT_DIR / "config.json"
+DEFAULT_OLLAMA_MODEL = "gemma3:4b"
+
+
+def _load_configured_model() -> str:
+    if CONFIG_PATH.exists():
+        try:
+            data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            model_name = str(data.get("model", "")).strip()
+            if model_name:
+                return model_name
+        except Exception as e:
+            print(f"[Warning] Failed to read model from config.json: {e}")
+    return DEFAULT_OLLAMA_MODEL
 
 class LangChainAgentManager:
     def __init__(
@@ -26,8 +41,16 @@ class LangChainAgentManager:
         self.agent = self._create_agent(system_prompt)
 
     def _create_llm(self) -> ChatOllama:
+        """
+        2024-06-19: 先暫時 hardcode base_url ，之後再改成從 config.json 或環境變數讀取
+        """
+        """
         base_url = "http://100.72.168.34:11434/"
         model = os.getenv("OLLAMA_MODEL", "gemma3:12b")
+        """
+        base_url = os.getenv("OLLAMA_BASE_URL")
+        model = _load_configured_model()
+        print(f"[LLM] Using model: {model} (base_url: {base_url or 'default'})")
 
         kwargs = {
             "model": model,

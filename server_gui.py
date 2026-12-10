@@ -1,45 +1,361 @@
-import os
+import ipaddress
+import json
 import platform
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import webbrowser
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtCore import QProcess, QProcessEnvironment, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QTextCharFormat, QTextCursor
 from PyQt6.QtWidgets import (
     QApplication,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
     QHBoxLayout,
     QLabel,
     QMainWindow,
     QMessageBox,
+    QPlainTextEdit,
     QPushButton,
+    QSpinBox,
     QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
+DEFAULT_CONFIG = {
+    "model": "gemma3:4b",
+    "server_ips": ["127.0.0.1"],
+    "server_port": 9000,
+}
 
-class ProcessReaderThread(QThread):
-    """背景執行緒：即時讀取子進程的 stdout / stderr 並傳回主視窗"""
 
-    output_received = pyqtSignal(str)
-    process_finished = pyqtSignal(int)
+def load_app_config(config_path: Path) -> dict:
+    if not config_path.exists():
+        save_app_config(config_path, DEFAULT_CONFIG)
+        return dict(DEFAULT_CONFIG)
+    try:
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        model = str(data.get("model", DEFAULT_CONFIG["model"])).strip() or DEFAULT_CONFIG["model"]
+        raw_ips = data.get("server_ips", DEFAULT_CONFIG["server_ips"])
+        ips = []
+        if isinstance(raw_ips, list):
+            for ip in raw_ips:
+                val = str(ip).strip()
+                if not val:
+                    continue
+                if val.lower() == "localhost":
+                    val = "127.0.0.1"
+                if val not in ips:
+                    ips.append(val)
+        if not ips:
+            ips = list(DEFAULT_CONFIG["server_ips"])
 
-    def __init__(self, process: subprocess.Popen):
-        super().__init__()
-        self.process = process
+        port = int(data.get("server_port", DEFAULT_CONFIG["server_port"]))
+        if not (1024 <= port <= 65535):
+            port = DEFAULT_CONFIG["server_port"]
+
+        return {
+            "model": model,
+            "server_ips": ips,
+            "server_port": port,
+        }
+    except Exception:
+        return dict(DEFAULT_CONFIG)
+
+
+def save_app_config(config_path: Path, config_data: dict) -> None:
+    config_path.write_text(
+        json.dumps(config_data, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+class OllamaListWorker(QThread):
+    """背景執行 ollama list，避免查詢模型時卡住 PyQt6 主畫面"""
+
+    finished_signal = pyqtSignal(list, str)
 
     def run(self):
-        if self.process.stdout:
-            for line in iter(self.process.stdout.readline, ""):
-                if not line:
-                    break
-                self.output_received.emit(line)
-        return_code = self.process.wait()
-        self.process_finished.emit(return_code)
+        ollama_bin = shutil.which("ollama")
+        if not ollama_bin:
+            self.finished_signal.emit([], "找不到 ollama 指令，請確認已安裝 Ollama 或手動輸入模型名稱。")
+            return
+
+        try:
+            creation_flags = subprocess.CREATE_NO_WINDOW if platform.system() == "Windows" else 0
+            proc = subprocess.run(
+                [ollama_bin, "list"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=8,
+                creationflags=creation_flags,
+            )
+            if proc.returncode != 0:
+                err_msg = (proc.stderr or proc.stdout).strip() or "ollama list 執行失敗"
+                self.finished_signal.emit([], f"無法取得本機模型清單：{err_msg}")
+                return
+
+            models = []
+            for idx, line in enumerate(proc.stdout.splitlines()):
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if idx == 0 and stripped.upper().startswith("NAME"):
+                    continue
+                model_name = stripped.split()[0].strip()
+                if model_name and model_name not in models:
+                    models.append(model_name)
+
+            if models:
+                self.finished_signal.emit(models, f"已從本機 Ollama 載入 {len(models)} 個模型。")
+            else:
+                self.finished_signal.emit([], "本機尚未安裝任何 Ollama 模型，可手動輸入名稱。")
+        except subprocess.TimeoutExpired:
+            self.finished_signal.emit([], "執行 ollama list 逾時，請確認 Ollama 服務狀態或手動輸入。")
+        except Exception as e:
+            self.finished_signal.emit([], f"讀取模型清單發生錯誤：{e}")
+
+
+class SettingsDialog(QDialog):
+    def __init__(self, config_path: Path, parent=None):
+        super().__init__(parent)
+        self.config_path = config_path
+        self.current_config = load_app_config(config_path)
+        self.worker: OllamaListWorker | None = None
+
+        self.setWindowTitle("伺服器與模型設定")
+        self.resize(480, 360)
+        self.setMinimumWidth(420)
+
+        self._init_ui()
+        self._apply_styles()
+        self._refresh_ollama_models()
+
+    def _init_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(14)
+
+        form_layout = QFormLayout()
+        form_layout.setSpacing(12)
+        form_layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+
+        # 1. 模型選擇列
+        model_row = QHBoxLayout()
+        model_row.setSpacing(8)
+
+        self.model_combo = QComboBox()
+        self.model_combo.setEditable(True)
+        self.model_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.model_combo.addItem(self.current_config["model"])
+        self.model_combo.setCurrentText(self.current_config["model"])
+
+        self.refresh_btn = QPushButton("重新整理")
+        self.refresh_btn.setObjectName("SecondaryBtn")
+        self.refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.refresh_btn.setFixedWidth(84)
+        self.refresh_btn.clicked.connect(self._refresh_ollama_models)
+
+        model_row.addWidget(self.model_combo, stretch=1)
+        model_row.addWidget(self.refresh_btn)
+
+        model_container = QVBoxLayout()
+        model_container.setSpacing(4)
+        model_container.addLayout(model_row)
+
+        self.model_hint_label = QLabel("正在執行 ollama list 偵測模型...")
+        self.model_hint_label.setObjectName("HintLabel")
+        model_container.addWidget(self.model_hint_label)
+
+        form_layout.addRow("預設模型：", model_container)
+
+        # 2. 伺服器 IP 設定
+        ip_container = QVBoxLayout()
+        ip_container.setSpacing(4)
+
+        self.ips_input = QPlainTextEdit()
+        self.ips_input.setPlaceholderText("請輸入伺服器監聽 IP，每行一個\n例如：\n127.0.0.1\n0.0.0.0")
+        self.ips_input.setPlainText("\n".join(self.current_config["server_ips"]))
+        self.ips_input.setFixedHeight(105)
+
+        ip_hint = QLabel("可設定多個 IP，請以「換行」分隔（例如 127.0.0.1 或區網 IP）。")
+        ip_hint.setObjectName("HintLabel")
+
+        ip_container.addWidget(self.ips_input)
+        ip_container.addWidget(ip_hint)
+        form_layout.addRow("伺服器 IP：", ip_container)
+
+        # 3. 伺服器 Port 設定
+        self.port_spin = QSpinBox()
+        self.port_spin.setRange(1024, 65535)
+        self.port_spin.setValue(self.current_config["server_port"])
+        self.port_spin.setFixedWidth(120)
+        form_layout.addRow("伺服器 Port：", self.port_spin)
+
+        layout.addLayout(form_layout)
+        layout.addStretch()
+
+        button_box = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
+        )
+        button_box.button(QDialogButtonBox.StandardButton.Save).setText("儲存設定")
+        button_box.button(QDialogButtonBox.StandardButton.Save).setObjectName("PrimaryBtn")
+        button_box.button(QDialogButtonBox.StandardButton.Cancel).setText("取消")
+        button_box.button(QDialogButtonBox.StandardButton.Cancel).setObjectName("SecondaryBtn")
+        button_box.accepted.connect(self._on_save)
+        button_box.rejected.connect(self.reject)
+        layout.addWidget(button_box)
+
+    def _apply_styles(self):
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #f7f9fb;
+            }
+            QLabel {
+                font-size: 13px;
+                color: #191c1e;
+            }
+            QLabel#HintLabel {
+                font-size: 11px;
+                color: #737686;
+            }
+            QComboBox, QPlainTextEdit, QSpinBox {
+                background-color: #ffffff;
+                border: 1px solid #c3c6d7;
+                border-radius: 6px;
+                padding: 6px 8px;
+                font-size: 13px;
+                color: #000000;
+            }
+            QComboBox QLineEdit {
+                background-color: #ffffff;
+                color: #000000;
+                selection-background-color: #dbe1ff;
+                selection-color: #000000;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #ffffff;
+                color: #000000;
+                border: 1px solid #c3c6d7;
+                selection-background-color: #dbe1ff;
+                selection-color: #000000;
+                outline: 0;
+            }
+            QComboBox QAbstractItemView::item {
+                color: #000000;
+                background-color: #ffffff;
+                padding: 6px 8px;
+            }
+            QComboBox QAbstractItemView::item:hover,
+            QComboBox QAbstractItemView::item:selected {
+                background-color: #dbe1ff;
+                color: #000000;
+            }
+            QPushButton {
+                padding: 7px 14px;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            QPushButton#PrimaryBtn {
+                background-color: #004ac6;
+                color: #ffffff;
+                border: none;
+            }
+            QPushButton#PrimaryBtn:hover {
+                background-color: #003ea8;
+            }
+            QPushButton#SecondaryBtn {
+                background-color: #ffffff;
+                color: #434655;
+                border: 1px solid #c3c6d7;
+            }
+            QPushButton#SecondaryBtn:hover {
+                background-color: #eceef0;
+            }
+        """)
+
+    def _refresh_ollama_models(self):
+        if self.worker and self.worker.isRunning():
+            return
+        self.refresh_btn.setEnabled(False)
+        self.model_hint_label.setText("正在執行 ollama list 偵測模型...")
+
+        self.worker = OllamaListWorker(self)
+        self.worker.finished_signal.connect(self._on_models_loaded)
+        self.worker.start()
+
+    def _on_models_loaded(self, models: list, status_msg: str):
+        self.refresh_btn.setEnabled(True)
+        self.model_hint_label.setText(status_msg)
+
+        typed_text = self.model_combo.currentText().strip()
+        self.model_combo.clear()
+
+        combined = list(models)
+        if typed_text and typed_text not in combined:
+            combined.insert(0, typed_text)
+        if not combined:
+            combined = [DEFAULT_CONFIG["model"]]
+
+        self.model_combo.addItems(combined)
+        if typed_text:
+            self.model_combo.setCurrentText(typed_text)
+
+    @staticmethod
+    def _validate_ip(ip_str: str) -> bool:
+        if ip_str.lower() == "localhost":
+            return True
+        try:
+            ipaddress.ip_address(ip_str)
+            return True
+        except ValueError:
+            return False
+
+    def _on_save(self):
+        selected_model = self.model_combo.currentText().strip()
+        if not selected_model:
+            QMessageBox.warning(self, "設定錯誤", "請選擇或輸入一個模型名稱。")
+            return
+
+        raw_lines = self.ips_input.toPlainText().splitlines()
+        cleaned_ips = []
+        for line in raw_lines:
+            ip_val = line.strip()
+            if not ip_val:
+                continue
+            if not self._validate_ip(ip_val):
+                QMessageBox.warning(
+                    self,
+                    "IP 格式錯誤",
+                    f"無效的 IP 位址：「{ip_val}」\n請確認每行僅包含一個合法的 IPv4 / IPv6 位址。",
+                )
+                return
+            if ip_val.lower() == "localhost":
+                ip_val = "127.0.0.1"
+            if ip_val not in cleaned_ips:
+                cleaned_ips.append(ip_val)
+
+        if not cleaned_ips:
+            QMessageBox.warning(self, "設定錯誤", "請至少輸入一個伺服器 IP（例如 127.0.0.1）。")
+            return
+
+        new_config = {
+            "model": selected_model,
+            "server_ips": cleaned_ips,
+            "server_port": self.port_spin.value(),
+        }
+        save_app_config(self.config_path, new_config)
+        self.accept()
 
 
 class ServerControlWindow(QMainWindow):
@@ -50,17 +366,31 @@ class ServerControlWindow(QMainWindow):
         else:
             self.project_dir = Path(__file__).resolve().parent
 
-        self.process: subprocess.Popen | None = None
-        self.reader_thread: ProcessReaderThread | None = None
+        self.config_path = self.project_dir / "config.json"
+        self.config = load_app_config(self.config_path)
+
+        self.process: QProcess | None = None
         self.is_stopping = False
-        self.server_url = "http://127.0.0.1:9000"
+        self.server_url = self._build_default_url()
 
         self.setWindowTitle("AI 知識庫系統 - FastAPI 伺服器控制台")
-        self.resize(880, 540)
-        self.setMinimumSize(720, 440)
+        self.resize(900, 560)
+        self.setMinimumSize(760, 440)
 
         self._init_ui()
         self._apply_styles()
+
+    def _build_default_url(self) -> str:
+        ips = self.config.get("server_ips", [])
+        if not ips:
+            raise ValueError("config.json 尚未設定 server_ips")
+        first_ip = ips[0]
+        if first_ip == "0.0.0.0":
+            first_ip = "127.0.0.1"
+        elif ":" in first_ip and not first_ip.startswith("["):
+            first_ip = f"[{first_ip}]"
+        port = self.config.get("server_port", 9000)
+        return f"http://{first_ip}:{port}"
 
     def _init_ui(self):
         central_widget = QWidget()
@@ -110,6 +440,11 @@ class ServerControlWindow(QMainWindow):
         self.force_stop_btn.setEnabled(False)
         self.force_stop_btn.clicked.connect(self.force_stop_server)
 
+        self.settings_btn = QPushButton("設定")
+        self.settings_btn.setObjectName("SettingsBtn")
+        self.settings_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.settings_btn.clicked.connect(self.open_settings)
+
         self.open_chat_btn = QPushButton("開啟問答網頁")
         self.open_chat_btn.setObjectName("LinkBtn")
         self.open_chat_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -120,11 +455,12 @@ class ServerControlWindow(QMainWindow):
         self.open_editor_btn.setObjectName("LinkBtn")
         self.open_editor_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.open_editor_btn.setEnabled(False)
-        self.open_editor_btn.clicked.connect(lambda: self._open_browser("/File_Management"))
+        self.open_editor_btn.clicked.connect(lambda: self._open_browser("/editor"))
 
         control_layout.addWidget(self.start_btn)
         control_layout.addWidget(self.stop_btn)
         control_layout.addWidget(self.force_stop_btn)
+        control_layout.addWidget(self.settings_btn)
         control_layout.addStretch()
         control_layout.addWidget(self.open_chat_btn)
         control_layout.addWidget(self.open_editor_btn)
@@ -151,6 +487,7 @@ class ServerControlWindow(QMainWindow):
         self.log_output.setReadOnly(True)
         self.log_output.setObjectName("LogConsole")
         self.log_output.setFont(QFont("Consolas", 10))
+        self.log_output.document().setMaximumBlockCount(3000)
         main_layout.addWidget(self.log_output, stretch=1)
 
     def _apply_styles(self):
@@ -179,14 +516,6 @@ class ServerControlWindow(QMainWindow):
             QLabel#StatusStarting {
                 background-color: #fef3c7;
                 color: #92400e;
-                font-weight: 600;
-                font-size: 12px;
-                padding: 0 14px;
-                border-radius: 16px;
-            }
-            QLabel#StatusStopping {
-                background-color: #ffedd5;
-                color: #9a3412;
                 font-weight: 600;
                 font-size: 12px;
                 padding: 0 14px;
@@ -247,6 +576,14 @@ class ServerControlWindow(QMainWindow):
                 background-color: #e0e3e5;
                 color: #8a8d9b;
             }
+            QPushButton#SettingsBtn {
+                background-color: #ffffff;
+                color: #191c1e;
+                border: 1px solid #c3c6d7;
+            }
+            QPushButton#SettingsBtn:hover {
+                background-color: #eceef0;
+            }
             QPushButton#LinkBtn {
                 background-color: #dbe1ff;
                 color: #003ea8;
@@ -279,6 +616,23 @@ class ServerControlWindow(QMainWindow):
             }
         """)
 
+    def open_settings(self):
+        dialog = SettingsDialog(self.config_path, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.config = load_app_config(self.config_path)
+            self.server_url = self._build_default_url()
+            ips_str = ", ".join(self.config["server_ips"])
+            self._append_log(
+                f"\n[System] 設定已更新並儲存至 config.json（模型：{self.config['model']} | IP：{ips_str} | Port：{self.config['server_port']}）\n",
+                "#60a5fa",
+            )
+            if self.process and self.process.state() != QProcess.ProcessState.NotRunning:
+                QMessageBox.information(
+                    self,
+                    "設定已儲存",
+                    "新設定已寫入 config.json，請重新啟動伺服器以套用變更。",
+                )
+
     def _append_log(self, text: str, color: str = "#e5e7eb"):
         if not text:
             return
@@ -295,7 +649,7 @@ class ServerControlWindow(QMainWindow):
         self.log_output.clear()
 
     def _set_ui_state(self, state: str):
-        """state: 'stopped' | 'starting' | 'running' | 'stopping'"""
+        """state: 'stopped' | 'starting' | 'running'"""
         if state == "stopped":
             self.status_badge.setText("● 已停止")
             self.status_badge.setObjectName("StatusStopped")
@@ -320,48 +674,30 @@ class ServerControlWindow(QMainWindow):
             self.force_stop_btn.setEnabled(True)
             self.open_chat_btn.setEnabled(True)
             self.open_editor_btn.setEnabled(True)
-        elif state == "stopping":
-            self.status_badge.setText("● 正在關閉中...")
-            self.status_badge.setObjectName("StatusStopping")
-            self.start_btn.setEnabled(False)
-            self.stop_btn.setEnabled(False)
-            self.force_stop_btn.setEnabled(True)
-            self.open_chat_btn.setEnabled(False)
-            self.open_editor_btn.setEnabled(False)
 
         self.status_badge.style().unpolish(self.status_badge)
         self.status_badge.style().polish(self.status_badge)
 
     def _detect_server_ready(self, text: str):
-        match = re.search(r"Uvicorn running on (https?://[^\s]+)", text)
-        if match:
-            url = match.group(1).rstrip("/")
-            self.server_url = url.replace("://0.0.0.0:", "://127.0.0.1:")
-            self._set_ui_state("running")
-        elif "Application startup complete" in text:
+        if "Application startup complete" in text:
             self._set_ui_state("running")
 
-    def _get_python_executable(self) -> str | None:
-        if not getattr(sys, "frozen", False):
-            return sys.executable
-
-        venv_python = (
-            self.project_dir / ".venv" / "Scripts" / "python.exe"
-            if platform.system() == "Windows"
-            else self.project_dir / ".venv" / "bin" / "python"
-        )
+    def _resolve_python_command(self) -> tuple[str, list[str]] | None:
+        venv_python = self.project_dir / ".venv" / "Scripts" / "python.exe"
         if venv_python.exists():
-            return str(venv_python)
+            return str(venv_python), ["main.py"]
+
+        uv_bin = shutil.which("uv")
+        if uv_bin:
+            return uv_bin, ["run", "python", "main.py"]
+
+        if not getattr(sys, "frozen", False):
+            return sys.executable, ["main.py"]
+
         return None
 
-    def _get_python_command(self) -> list[str]:
-        py_exe = self._get_python_executable()
-        if py_exe:
-            return [py_exe, "main.py"]
-        return ["uv", "run", "python", "main.py"]
-
     def start_server(self):
-        if self.process and self.process.poll() is None:
+        if self.process and self.process.state() != QProcess.ProcessState.NotRunning:
             return
 
         main_file = self.project_dir / "main.py"
@@ -369,102 +705,96 @@ class ServerControlWindow(QMainWindow):
             QMessageBox.critical(self, "找不到檔案", f"在目錄下找不到 main.py：\n{main_file}")
             return
 
+        cmd_info = self._resolve_python_command()
+        if cmd_info is None:
+            QMessageBox.critical(
+                self,
+                "找不到執行環境",
+                f"找不到虛擬環境 Python ({self.project_dir / '.venv' / 'Scripts' / 'python.exe'}) 或 uv 指令，無法啟動 main.py。",
+            )
+            return
+
+        program, args = cmd_info
+        self.config = load_app_config(self.config_path)
+        self.server_url = self._build_default_url()
+
         self.is_stopping = False
         self._set_ui_state("starting")
-        self._append_log("\n[System] 正在啟動伺服器...\n", "#60a5fa")
-
-        env = os.environ.copy()
-        env["PYTHONUNBUFFERED"] = "1"
-        env["PYTHONIOENCODING"] = "utf-8"
-
-        creationflags = 0
-        if platform.system() == "Windows":
-            creationflags = subprocess.CREATE_NO_WINDOW
-
-        try:
-            cmd = self._get_python_command()
-            self.process = subprocess.Popen(
-                cmd,
-                cwd=str(self.project_dir),
-                env=env,
-                stdin=subprocess.DEVNULL,  # 明確隔離 stdin，徹底避免 [WinError 6] 控制代碼無效
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                bufsize=1,
-                creationflags=creationflags,
-            )
-        except Exception as e:
-            self._append_log(f"[System] 啟動失敗：{e}\n", "#f87171")
-            self._set_ui_state("stopped")
-            return
-
-        self.reader_thread = ProcessReaderThread(self.process)
-        self.reader_thread.output_received.connect(self._handle_output)
-        self.reader_thread.process_finished.connect(self._handle_finished)
-        self.reader_thread.start()
-
-    def stop_server(self):
-        """透過獨立子程序發送 Ctrl+C，不污染 GUI 主進程的控制代碼"""
-        if not self.process or self.process.poll() is not None:
-            self._set_ui_state("stopped")
-            return
-
-        self.is_stopping = True
-        pid = self.process.pid
-        self._set_ui_state("stopping")
         self._append_log(
-            f"\n[System] 已發送中斷信號 (Ctrl+C)，等待伺服器優雅關閉 (PID: {pid})...\n",
-            "#fbbf24",
+            f"\n[System] 正在啟動伺服器（模型：{self.config['model']} | IP：{', '.join(self.config['server_ips'])} | Port：{self.config['server_port']}）...\n",
+            "#60a5fa",
         )
 
-        if platform.system() == "Windows":
-            py_exe = self._get_python_executable() or "python"
-            helper_code = (
-                "import ctypes, sys; "
-                "k = ctypes.windll.kernel32; "
-                "k.SetConsoleCtrlHandler(None, True); "
-                "k.FreeConsole(); "
-                "k.AttachConsole(int(sys.argv[1])) and k.GenerateConsoleCtrlEvent(0, 0)"
-            )
-            try:
-                subprocess.run(
-                    [py_exe, "-c", helper_code, str(pid)],
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    creationflags=subprocess.CREATE_NO_WINDOW,
-                    timeout=3,
-                )
-            except Exception as e:
-                self._append_log(
-                    f"[System] 發送中斷信號失敗：{e}，請點擊「強制關閉」。\n",
-                    "#f87171",
-                )
-        else:
-            try:
-                os.kill(pid, signal.SIGINT)
-            except OSError as e:
-                self._append_log(f"[System] 發送中斷信號失敗：{e}，請使用「強制關閉」。\n", "#f87171")
+        self.process = QProcess(self)
+        self.process.setWorkingDirectory(str(self.project_dir))
 
-    def force_stop_server(self):
-        """直接強制終止伺服器進程樹"""
-        if not self.process or self.process.poll() is not None:
+        env = QProcessEnvironment.systemEnvironment()
+        env.insert("PYTHONUNBUFFERED", "1")
+        env.insert("PYTHONIOENCODING", "utf-8")
+        self.process.setProcessEnvironment(env)
+
+        self.process.readyReadStandardOutput.connect(self._handle_stdout)
+        self.process.readyReadStandardError.connect(self._handle_stderr)
+        self.process.finished.connect(self._handle_finished)
+
+        self.process.start(program, args)
+
+    def _send_windows_ctrl_c(self, pid: int):
+        """透過獨立 helper 子行程對目標 PID 附加 Console 並發送 CTRL_C_EVENT，避免誤殺控制台視窗"""
+        cmd_info = self._resolve_python_command()
+        helper_python = cmd_info[0] if cmd_info else sys.executable
+
+        helper_code = (
+            "import ctypes, signal, sys; "
+            "pid = int(sys.argv[1]); "
+            "k32 = ctypes.windll.kernel32; "
+            "k32.FreeConsole(); "
+            "k32.AttachConsole(pid); "
+            "k32.SetConsoleCtrlHandler(None, True); "
+            "k32.GenerateConsoleCtrlEvent(0, 0); "
+            "k32.FreeConsole()"
+        )
+        subprocess.run(
+            [helper_python, "-c", helper_code, str(pid)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+
+    def stop_server(self):
+        """發送 Ctrl+C (SIGINT) 關閉伺服器，讓 FastAPI lifespan 執行清理並安全關閉資料庫"""
+        if not self.process or self.process.state() == QProcess.ProcessState.NotRunning:
             self._set_ui_state("stopped")
             return
 
         self.is_stopping = True
-        pid = self.process.pid
-        self._append_log(f"\n[System] 正在強制終止伺服器進程 (PID: {pid})...\n", "#f87171")
+        pid = self.process.processId()
+        self._append_log(f"\n[System] 正在發送 Ctrl+C 關閉伺服器 (PID: {pid})...\n", "#fbbf24")
+        self.stop_btn.setEnabled(False)
+
+        if platform.system() == "Windows" and pid > 0:
+            self._send_windows_ctrl_c(pid)
+        elif pid > 0:
+            import os
+            os.kill(pid, signal.SIGINT)
+        else:
+            self.process.terminate()
+
+    def force_stop_server(self):
+        """直接終止整棵伺服器行程樹（應對卡死或無法回應 Ctrl+C 的情況）"""
+        if not self.process or self.process.state() == QProcess.ProcessState.NotRunning:
+            self._set_ui_state("stopped")
+            return
+
+        self.is_stopping = True
+        pid = self.process.processId()
+        self._append_log(f"\n[System] 正在強制關閉伺服器 (PID: {pid})...\n", "#f87171")
         self.stop_btn.setEnabled(False)
         self.force_stop_btn.setEnabled(False)
 
-        if platform.system() == "Windows":
+        if platform.system() == "Windows" and pid > 0:
             subprocess.run(
                 ["taskkill", "/F", "/T", "/PID", str(pid)],
-                stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 creationflags=subprocess.CREATE_NO_WINDOW,
@@ -472,16 +802,26 @@ class ServerControlWindow(QMainWindow):
         else:
             self.process.kill()
 
-    def _handle_output(self, data: str):
+    def _handle_stdout(self):
+        if not self.process:
+            return
+        data = bytes(self.process.readAllStandardOutput()).decode("utf-8", errors="replace")
+        self._append_log(data, "#e5e7eb")
+        self._detect_server_ready(data)
+
+    def _handle_stderr(self):
+        if not self.process:
+            return
+        data = bytes(self.process.readAllStandardError()).decode("utf-8", errors="replace")
         self._detect_server_ready(data)
         if "Uvicorn running on" in data or "Application startup complete" in data:
             self._append_log(data, "#34d399")
         elif "ERROR" in data or "Traceback" in data or "Exception" in data:
             self._append_log(data, "#f87171")
         else:
-            self._append_log(data, "#e5e7eb")
+            self._append_log(data, "#d1d5db")
 
-    def _handle_finished(self, exit_code: int):
+    def _handle_finished(self, exit_code: int, _exit_status):
         self._append_log(
             f"\n[System] 伺服器已停止（結束代碼：{exit_code}）。\n",
             "#fbbf24" if self.is_stopping else "#f87171",
@@ -493,7 +833,7 @@ class ServerControlWindow(QMainWindow):
         webbrowser.open(f"{self.server_url}{path}")
 
     def closeEvent(self, event):
-        if self.process and self.process.poll() is None:
+        if self.process and self.process.state() != QProcess.ProcessState.NotRunning:
             reply = QMessageBox.question(
                 self,
                 "確認關閉視窗",
@@ -503,13 +843,10 @@ class ServerControlWindow(QMainWindow):
             )
             if reply == QMessageBox.StandardButton.Yes:
                 self.stop_server()
-                try:
-                    if self.process:
-                        self.process.wait(timeout=3)
-                except subprocess.TimeoutExpired:
+                if self.process and not self.process.waitForFinished(4000):
                     self.force_stop_server()
-                if self.reader_thread:
-                    self.reader_thread.wait(1000)
+                    if self.process:
+                        self.process.waitForFinished(2000)
                 event.accept()
             else:
                 event.ignore()
@@ -522,12 +859,9 @@ if __name__ == "__main__":
     window = ServerControlWindow()
 
     def _sigint_handler(*_args):
-        window.stop_server()
+        window.force_stop_server()
         if window.process:
-            try:
-                window.process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                window.force_stop_server()
+            window.process.waitForFinished(2000)
         app.quit()
 
     signal.signal(signal.SIGINT, _sigint_handler)

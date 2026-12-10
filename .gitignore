@@ -28,3 +28,5 @@ __pycache__/
 *.bin
 
 src/agent/data/
+
+config.json

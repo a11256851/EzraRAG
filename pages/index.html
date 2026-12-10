@@ -200,15 +200,15 @@
     </header>
 
     <!-- Chat Flow Area -->
-    <div id="chat-scroll-container" class="flex-1 overflow-y-auto pb-44 px-4 md:px-section-padding scroll-smooth">
+    <div id="chat-scroll-container" class="flex-1 overflow-y-auto pb-52 px-4 md:px-section-padding scroll-smooth">
       <div id="messages" class="max-w-container-max mx-auto flex flex-col gap-6 pt-6">
         <!-- Messages rendered dynamically -->
       </div>
     </div>
 
     <!-- Bottom Input Area -->
-    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-background dark:from-[#111315] via-background dark:via-[#111315] to-transparent pt-8 pb-6 px-4 md:px-section-padding z-30">
-      <div class="max-w-container-max mx-auto relative">
+    <div class="pointer-events-none absolute bottom-0 left-0 w-full bg-gradient-to-t from-background dark:from-[#111315] via-background dark:via-[#111315] to-transparent pt-8 pb-6 px-4 md:px-section-padding z-30">
+      <div class="pointer-events-auto max-w-container-max mx-auto relative">
         <div class="bg-surface-container-lowest dark:bg-[#1e2124] rounded-[1.5rem] border border-outline-variant dark:border-gray-700 shadow-sm flex flex-col p-2 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition-all duration-300">
           
           <textarea id="question" class="w-full bg-transparent border-none focus:ring-0 resize-none px-4 py-3 font-body-md text-body-md text-on-surface dark:text-gray-100 placeholder-outline min-h-[56px] max-h-[200px]" placeholder="輸入您的問題..." rows="1"></textarea>
@@ -330,7 +330,7 @@
     // ==========================================
     // 1. 狀態與多語系字典 (State & i18n)
     // ==========================================
-    const DOCUMENTS_API_URL = "http://127.0.0.1:9000/api/documents";
+    const DOCUMENTS_API_URL = "/api/documents";
 
     let threadId = generateThreadId();
     let currentLang = "zh-TW";
@@ -366,8 +366,11 @@
         placeholder: "輸入您的問題... (Enter 發送，Shift + Enter 換行)",
         sendBtn: "發送",
         networkErr: "網路連線異常: ",
+        thinking: "思考與檢索中...",
         retrieving: "正在檢索知識庫...",
         retrieved: "參考檢索到的本地知識：",
+        copyBtn: "複製",
+        copiedBtn: "已複製",
         error: "出錯了：",
         historyTitle: "歷史紀錄",
         newThreadTitle: "新對話",
@@ -398,8 +401,11 @@
         placeholder: "Ask a question... (Enter to send, Shift + Enter for newline)",
         sendBtn: "Send",
         networkErr: "Network error: ",
+        thinking: "Thinking & retrieving...",
         retrieving: "Retrieving knowledge base...",
         retrieved: "Retrieved local context:",
+        copyBtn: "Copy",
+        copiedBtn: "Copied",
         error: "Error: ",
         historyTitle: "Chat History",
         newThreadTitle: "New Chat",
@@ -775,6 +781,20 @@
     // ==========================================
     // 5. 串流對話 API (/api/chat) 與訊息渲染
     // ==========================================
+    function createTypingIndicatorElement(labelText) {
+      const el = document.createElement("div");
+      el.className = "bg-surface-container-lowest dark:bg-[#1e2124] text-on-surface-variant dark:text-gray-300 px-5 py-3.5 rounded-xl rounded-tl-[4px] border border-surface-variant dark:border-gray-700 chat-bubble-ai flex items-center gap-3";
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="w-2 h-2 rounded-full bg-primary animate-bounce" style="animation-delay: 0ms;"></span>
+          <span class="w-2 h-2 rounded-full bg-primary animate-bounce" style="animation-delay: 150ms;"></span>
+          <span class="w-2 h-2 rounded-full bg-primary animate-bounce" style="animation-delay: 300ms;"></span>
+        </div>
+        <span class="text-xs font-label-sm tracking-wide">${escapeHTML(labelText)}</span>
+      `;
+      return el;
+    }
+
     async function sendMessage() {
       const t = i18n[currentLang];
       const inputEl = document.getElementById("question");
@@ -801,6 +821,12 @@
       inputEl.disabled = true;
       sendBtn.disabled = true;
 
+      // 立即建立回覆容器並顯示等待動畫
+      const agentMsgWrapper = createMessageWrapper("agent");
+      let typingIndicatorEl = createTypingIndicatorElement(t.thinking);
+      agentMsgWrapper.appendChild(typingIndicatorEl);
+      scrollToBottom();
+
       let contextMessageEl = null;
       let agentMessageContentEl = null;
       let hasSplit = false;
@@ -825,13 +851,19 @@
         const reader = response.body.getReader();
         const decoder = new TextDecoder("utf-8");
 
-        const agentMsgWrapper = createMessageWrapper("agent");
-
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
 
           const chunk = decoder.decode(value, { stream: true });
+          if (!chunk) continue;
+
+          // 收到第一個有效串流片段時，移除等待動畫
+          if (typingIndicatorEl) {
+            typingIndicatorEl.remove();
+            typingIndicatorEl = null;
+          }
+
           receivedBuffer += chunk;
 
           if (!hasSplit) {
@@ -883,6 +915,10 @@
 
         // 若串流結束仍未出現分隔符，將緩衝區視為純文本回覆
         if (!hasSplit && receivedBuffer.trim()) {
+          if (typingIndicatorEl) {
+            typingIndicatorEl.remove();
+            typingIndicatorEl = null;
+          }
           if (contextMessageEl) contextMessageEl.remove();
           agentMessageContentEl = createAgentBubbleElement();
           agentMessageContentEl.innerText = receivedBuffer;
@@ -894,12 +930,23 @@
           saveMessageToStorage(agentMessageContentEl.innerText, "agent", savedContextPart);
         }
       } catch (error) {
+        if (typingIndicatorEl) {
+          typingIndicatorEl.remove();
+          typingIndicatorEl = null;
+        }
         if (agentMessageContentEl) {
           agentMessageContentEl.innerText += "\n" + t.error + error.message;
         } else {
-          appendMessage(t.error + error.message, "agent");
+          const errBubble = createAgentBubbleElement();
+          errBubble.classList.add("text-error");
+          errBubble.innerText = t.error + error.message;
+          agentMsgWrapper.appendChild(errBubble);
         }
       } finally {
+        if (typingIndicatorEl) {
+          typingIndicatorEl.remove();
+          typingIndicatorEl = null;
+        }
         inputEl.disabled = false;
         sendBtn.disabled = false;
         inputEl.focus();
@@ -949,24 +996,60 @@
       return msgDiv;
     }
 
+    // 相容 HTTP 與 HTTPS 環境的文字複製函式
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      textArea.style.top = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      const successful = document.execCommand("copy");
+      document.body.removeChild(textArea);
+      if (!successful) {
+        throw new Error("Fallback copy command failed");
+      }
+    }
+
     function appendCopyButton(wrapperDiv, contentEl) {
+      const t = i18n[currentLang];
       const actionBar = document.createElement("div");
       actionBar.className = "flex gap-2 px-1";
+
       const copyBtn = document.createElement("button");
-      copyBtn.className = "p-1.5 text-outline hover:text-primary transition-colors rounded hover:bg-surface-container-highest dark:hover:bg-gray-800 cursor-pointer flex items-center";
-      copyBtn.title = "Copy";
-      copyBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">content_copy</span>`;
-      copyBtn.onclick = () => {
-        navigator.clipboard.writeText(contentEl.innerText.trim()).then(() => {
-          const icon = copyBtn.querySelector("span");
-          icon.innerText = "check";
-          copyBtn.classList.add("text-green-600");
+      copyBtn.type = "button";
+      copyBtn.className = "px-2 py-1 text-outline hover:text-primary transition-colors rounded hover:bg-surface-container-highest dark:hover:bg-gray-800 cursor-pointer flex items-center gap-1 text-xs font-label-sm";
+      copyBtn.title = t.copyBtn;
+      copyBtn.innerHTML = `<span class="material-symbols-outlined text-[15px]">content_copy</span><span>${escapeHTML(t.copyBtn)}</span>`;
+
+      copyBtn.onclick = async () => {
+        const textToCopy = contentEl.innerText.trim();
+        if (!textToCopy) return;
+
+        try {
+          await copyTextToClipboard(textToCopy);
+          const curT = i18n[currentLang];
+          copyBtn.innerHTML = `<span class="material-symbols-outlined text-[15px]">check</span><span>${escapeHTML(curT.copiedBtn)}</span>`;
+          copyBtn.classList.remove("text-outline");
+          copyBtn.classList.add("text-green-600", "dark:text-green-400");
+
           setTimeout(() => {
-            icon.innerText = "content_copy";
-            copyBtn.classList.remove("text-green-600");
+            const resetT = i18n[currentLang];
+            copyBtn.innerHTML = `<span class="material-symbols-outlined text-[15px]">content_copy</span><span>${escapeHTML(resetT.copyBtn)}</span>`;
+            copyBtn.classList.remove("text-green-600", "dark:text-green-400");
+            copyBtn.classList.add("text-outline");
           }, 1500);
-        });
+        } catch (err) {
+          console.error("複製失敗:", err);
+        }
       };
+
       actionBar.appendChild(copyBtn);
       wrapperDiv.appendChild(actionBar);
     }

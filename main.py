@@ -48,6 +48,8 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime
 import os
+import json
+import socket
 
 
 from pathlib import Path
@@ -189,7 +191,7 @@ async def get_web_ui():
 
 @app.get("/editor")
 async def get_editor_ui():
-    return FileResponse("pages/editor.html")
+    return FileResponse("pages/file_management.html")
 
 
 @app.get("/File_Management")
@@ -823,5 +825,81 @@ async def chat_stream(
     return StreamingResponse(combined_generator(), media_type="text/plain")
 
 
+def _load_server_network_config() -> tuple[list[str], int]:
+    config_file = Path(__file__).resolve().parent / "config.json"
+    default_ips = ["127.0.0.1"]
+    default_port = 9000
+
+    if not config_file.exists():
+        return default_ips, default_port
+
+    try:
+        data = json.loads(config_file.read_text(encoding="utf-8"))
+        raw_ips = data.get("server_ips", default_ips)
+        ips: list[str] = []
+        if isinstance(raw_ips, list):
+            for item in raw_ips:
+                val = str(item).strip()
+                if not val:
+                    continue
+                # 正規化 localhost 為 127.0.0.1 並去除重複項目，避免重複綁定同一連接埠
+                if val.lower() == "localhost":
+                    val = "127.0.0.1"
+                if val not in ips:
+                    ips.append(val)
+        if not ips:
+            ips = default_ips
+
+        port = int(data.get("server_port", default_port))
+        if not (1024 <= port <= 65535):
+            port = default_port
+
+        return ips, port
+    except Exception as e:
+        print(f"[Warning] Failed to read network config from config.json: {e}")
+        return default_ips, default_port
+
+
+async def _serve_multi_ips(ips: list[str], port: int):
+    # 若包含 0.0.0.0 則直接監聽所有 IPv4 網卡，避免與特定 IPv4 位址重複綁定衝突
+    bind_ips = ["0.0.0.0"] if "0.0.0.0" in ips else ips
+    sockets = []
+    bound_urls = []
+    active_ips = []
+
+    for ip in bind_ips:
+        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        sock = socket.socket(family, socket.SOCK_STREAM)
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind((ip, port))
+            sock.set_inheritable(True)
+            sockets.append(sock)
+            active_ips.append(ip)
+
+            display_host = f"[{ip}]" if ":" in ip else ip
+            bound_urls.append(f"http://{display_host}:{port}")
+        except OSError as e:
+            sock.close()
+            print(f"[Warning][Server] 無法綁定 IP {ip}:{port}（該網卡可能未連線或非本機 IP，已自動略過）：{e}")
+
+    if not sockets:
+        raise RuntimeError(f"設定的所有 IP ({', '.join(bind_ips)}) 皆無法在 Port {port} 綁定，請檢查網路狀態或設定檔。")
+
+    print(f"[Server] Listening on active endpoints: {', '.join(bound_urls)}")
+
+    config = uvicorn.Config("main:app", host=active_ips[0], port=port, reload=False)
+    server = uvicorn.Server(config)
+    try:
+        await server.serve(sockets=sockets)
+    finally:
+        for sock in sockets:
+            sock.close()
+
+
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=9000, reload=True)
+    target_ips, target_port = _load_server_network_config()
+    try:
+        asyncio.run(_serve_multi_ips(target_ips, target_port))
+    except KeyboardInterrupt:
+        print("[Server] Received Ctrl+C, exited cleanly.")
