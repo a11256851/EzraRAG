@@ -8,10 +8,12 @@ import signal
 import subprocess
 import sys
 import webbrowser
+import ctypes
 from pathlib import Path
 
+
 from PyQt6.QtCore import QProcess, QProcessEnvironment, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QTextCharFormat, QTextCursor
+from PyQt6.QtGui import QColor, QFont, QTextCharFormat, QTextCursor,QIcon
 from PyQt6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -90,7 +92,7 @@ def load_app_config(config_path: Path) -> dict:
             ips = list(DEFAULT_CONFIG["server_ips"])
 
         port = int(data.get("server_port", DEFAULT_CONFIG["server_port"]))
-        if not (1024 <= port <= 65535):
+        if not (80 <= port <= 65535):
             port = DEFAULT_CONFIG["server_port"]
 
         return {
@@ -743,19 +745,19 @@ class ServerControlWindow(QMainWindow):
             self._set_ui_state("running")
 
     def _resolve_python_command(self) -> tuple[str, list[str]] | None:
+
+        # 1. 優先使用專案內的虛擬環境 Python
         venv_python = self.project_dir / ".venv" / "Scripts" / "python.exe"
-        if venv_python.exists():
-            return str(venv_python), ["main.py"]
 
-        uv_bin = shutil.which("uv")
-        if uv_bin:
-            return uv_bin, ["run", "python", "main.py"]
+        if venv_python.is_file():
+            return str(venv_python), ["-u", "main.py"]
 
+        # 2. 開發環境才允許使用目前執行的 Python
         if not getattr(sys, "frozen", False):
-            return sys.executable, ["main.py"]
+            return sys.executable, ["-u", "main.py"]
 
         return None
-
+    
     def start_server(self):
         if self.process and self.process.state() != QProcess.ProcessState.NotRunning:
             return
@@ -793,6 +795,13 @@ class ServerControlWindow(QMainWindow):
         env = QProcessEnvironment.systemEnvironment()
         env.insert("PYTHONUNBUFFERED", "1")
         env.insert("PYTHONIOENCODING", "utf-8")
+        env.insert("PYTHONUTF8", "1")
+
+        # 避免繼承外部 uv 的 Python 環境設定
+        env.remove("UV_PYTHON")
+        env.remove("UV_PYTHON_INSTALL_DIR")
+        env.remove("UV_PROJECT_ENVIRONMENT")
+        self._append_log(f"[System] 執行指令：{program} {' '.join(args)}\n", "#9ca3af")
         self.process.setProcessEnvironment(env)
 
         self.process.readyReadStandardOutput.connect(self._handle_stdout)
@@ -922,9 +931,22 @@ class ServerControlWindow(QMainWindow):
         else:
             event.accept()
 
+def resource_path(relative_path):
+    """取得打包後的暫存路徑，或是開發時的本地路徑"""
+    base_path = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_path, relative_path)
 
 if __name__ == "__main__":
+    # 1. 設定獨立的 AppUserModelID，強制 Windows 工作列使用自訂圖示
+    if sys.platform == "win32":
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("ezrarag.server.launcher.1")
+
+    # 2. 只保留這一個 QApplication 實例
     app = QApplication(sys.argv)
+    
+    # 3. 設定全局視窗與工作列圖示（記得把檔名換成你實際的 png 檔名）
+    app.setWindowIcon(QIcon(resource_path("app_icon.png")))
+
     window = ServerControlWindow()
 
     def _sigint_handler(*_args):
