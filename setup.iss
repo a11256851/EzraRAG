@@ -31,16 +31,27 @@ Name: "{app}\src\agent\sparse"
 Name: "{group}\巧新 RAG QA系統"; Filename: "{app}\正式版QA問答伺服器啟動器.exe"
 Name: "{autodesktop}\巧新 RAG QA系統"; Filename: "{app}\正式版QA問答伺服器啟動器.exe"
 
- 
+
+
 [Run]
-; 1. 建立 Python 虛擬環境並安裝核心套件
 Filename: "powershell.exe"; \
-    Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$python = Join-Path $env:APPDATA 'uv\python\cpython-3.11.16-windows-x86_64-none\python.exe'; & (Join-Path $env:USERPROFILE '.local\bin\uv.exe') sync --python $python --no-dev; exit $LASTEXITCODE"""; \
+    Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\setup_env.ps1"""; \
     WorkingDir: "{app}"; \
     StatusMsg: "正在建立 Python 環境與安裝核心套件..."; \
     Flags: waituntilterminated
     
+; 1. 建立 Python 虛擬環境並安裝核心套件
+//Filename: "powershell.exe"; \
+    Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$python = Join-Path $env:APPDATA 'uv\python\cpython-3.11.16-windows-x86_64-none\python.exe'; & (Join-Path $env:USERPROFILE '.local\bin\uv.exe') sync --python $python --no-dev; exit $LASTEXITCODE"""; \
+    WorkingDir: "{app}"; \
+    StatusMsg: "正在建立 Python 環境與安裝核心套件..."; \
+    Flags: waituntilterminated
+  //
 [UninstallDelete]
 ; 解除安裝時一併清理執行期間產生的環境與資料夾
 Type: filesandordirs; Name: "{app}\.venv"
-Type: filesandordirs; Name: "{app}\src\agent\chromaDB"
+Type: filesandordirs; Name: "{app}\.python"
+Type: filesandordirs; Name: "{app}\src"
+Type: filesandordirs; Name: "{app}\__pycache__"
+Type: files; Name: "{app}\install_uv.log"
+Type: files; Name: "{app}\config.json"
