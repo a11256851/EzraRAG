@@ -4,7 +4,7 @@ AppName=巧新_RAG_QA系統
 AppVersion=0.1.0
 AppPublisher=NFU_CSIE_MASELAB_318_行動應用與軟體工程實驗室
 ; 預設安裝在使用者 AppData\Local\Ezra，避開 C:\Program Files 寫入權限問題
-DefaultDirName={localappdata}\Ezra
+DefaultDirName={localappdata}\RAGQA
 DefaultGroupName=巧新 RAG QA系統
 OutputDir=installer_output
 OutputBaseFilename=巧新_RAG_QA系統_Setup_v0.1.0
@@ -52,6 +52,7 @@ Filename: "powershell.exe"; \
 Type: filesandordirs; Name: "{app}\.venv"
 Type: filesandordirs; Name: "{app}\.python"
 Type: filesandordirs; Name: "{app}\src"
+Type: filesandordirs; Name: "{app}\tmp"
 Type: filesandordirs; Name: "{app}\__pycache__"
 Type: files; Name: "{app}\install_uv.log"
 Type: files; Name: "{app}\config.json"
